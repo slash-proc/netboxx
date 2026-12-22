@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false}'>
+<title>{{ title }} · netbox-cxx</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/forms.css">
+<link rel="stylesheet" href="/static/history.css">
+<script src="/static/theme.js"></script>
+<script src="/static/htmx.min.js" defer></script>
+<script src="/static/app.js" defer></script>
+<script src="/static/forms.js" defer></script>
+</head>
+<body class="hue-{{ hue }}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <button class="icon menu-button" type="button" data-menu aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="/"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 5h5c6 0 0 12 6 12h5"/><path d="M3 11h16"/><path d="M3 17h5c6 0 0-12 6-12h5"/></svg>netbox<b>cxx</b></a>
+  <form class="find" action="/search/" role="search">
+    <input type="search" name="q" placeholder="Find a device, address, circuit…" aria-label="Search everything" autocomplete="off"
+           hx-get="/search/" hx-trigger="input changed delay:200ms, search" hx-target="#found" hx-sync="this:replace">
+    <kbd>/</kbd>
+    <div id="found"></div>
+  </form>
+  <button class="icon" type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg></button>
+  <a class="me" href="/user/">{{ user.name }}</a>
+  <form method="post" action="/logout/"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="icon out" type="submit">Sign out</button></form>
+</header>
+<nav class="side" id="nav" aria-label="Sections">
+{% for menu in nav %}
+  <details {% if menu.open %}open{% endif %}>
+    <summary class="hue-{{ menu.hue }}">{{ menu.label }}</summary>
+    {% for group in menu.groups %}
+    {% if group.label != "" %}<p>{{ group.label }}</p>{% endif %}
+    <ul>{% for item in group.items %}<li><a href="{{ item.path }}" {% if item.active %}aria-current="page"{% endif %}>{{ item.label }}</a></li>{% endfor %}</ul>
+    {% endfor %}
+  </details>
+{% endfor %}
+  <footer>Tracks NetBox {{ version }}</footer>
+</nav>
+<main id="main">
+{% if banner_top != "" %}<p class="banner">{{ banner_top }}</p>{% endif %}
+{% if notice != "" %}<p class="notice">{{ notice }}</p>{% endif %}
+{% block content %}{% endblock %}
+{% if banner_bottom != "" %}<p class="banner">{{ banner_bottom }}</p>{% endif %}
+</main>
+</body>
+</html>

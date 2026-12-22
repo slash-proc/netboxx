@@ -1,0 +1,11 @@
+{% extends "layout.html" %}
+{% block content %}
+<header class="head"><h1>Settings</h1><a class="button" href="{{ revisions.add }}">Change settings</a></header>
+{% if length(revisions.list) == 0 %}<p class="empty">Everything is at its default.</p>{% else %}
+<ol class="revisions">
+{% for r in revisions.list %}
+  <li class="{% if r.active %}active{% endif %}"><a href="{{ r.href }}"><b>#{{ r.id }}</b><span>{% if r.comment == "" %}<em>No reason given</em>{% else %}{{ r.comment }}{% endif %}</span><small>{{ r.custom }} set</small><time>{{ r.when }}</time></a>{% if r.active %}<i>In use</i>{% endif %}</li>
+{% endfor %}
+</ol>
+{% endif %}
+{% endblock %}

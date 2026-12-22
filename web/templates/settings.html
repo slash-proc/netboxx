@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+{% block content %}
+<nav class="crumbs trail" aria-label="Breadcrumb"><span><a href="/core/config-revisions/">Settings</a></span></nav>
+<h1>Change settings</h1>
+{% if settings.failed %}<p class="notice">Not saved. Check the marked settings.</p>{% endif %}
+{% for e in settings.errors %}<p class="notice">{{ e }}</p>{% endfor %}
+<form method="post" action="/core/config-revisions/add/" class="settings">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="kept" value="{{ settings.kept }}">
+  <div class="columns">
+  {% for section in settings.sections %}
+  <section class="card"><h2>{{ section.title }}</h2>
+  {% for f in section.items %}
+    <div class="setting {% if f.error != "" %}wrong{% else %}right{% endif %}&#32;{{ f.kind }}">
+      <label for="{{ f.name }}">{{ f.label }}</label>
+      {% if f.kind == "flag" %}<input type="checkbox" id="{{ f.name }}" name="{{ f.name }}" value="1" {% if f.on %}checked{% endif %}>
+      {% else if f.kind == "area" or f.kind == "code" %}<textarea id="{{ f.name }}" name="{{ f.name }}" rows="{% if f.kind == "code" %}4{% else %}2{% endif %}" spellcheck="false">{{ f.value }}</textarea>
+      {% else %}<input id="{{ f.name }}" name="{{ f.name }}" value="{{ f.value }}" {% if f.kind == "number" %}type="number"{% else %}type="text"{% endif %}>{% endif %}
+      {% if f.error != "" %}<p class="error">{{ f.error }}</p>{% else if f.help != "" %}<small>{{ f.help }}</small>{% endif %}
+    </div>
+  {% endfor %}
+  </section>
+  {% endfor %}
+  </div>
+  <footer class="save"><input type="text" name="comment" value="{{ settings.comment }}" placeholder="Reason" aria-label="Reason" maxlength="200"><button class="button">Save and use</button><a class="quiet" href="/core/config-revisions/">Cancel</a></footer>
+</form>
+{% endblock %}

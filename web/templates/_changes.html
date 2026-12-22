@@ -1,0 +1,19 @@
+<form class="filters" action="{{ changes.base }}">
+  <input type="search" name="q" value="{{ changes.filters.q }}" placeholder="Name, person or reason" aria-label="Search changes">
+  <label><span>By</span><select name="user"><option value="">Anyone</option>{% for o in changes.filters.users %}<option value="{{ o.value }}" {% if o.on %}selected{% endif %}>{{ o.label }}</option>{% endfor %}</select></label>
+  <label><span>Did</span><select name="action"><option value="">Anything</option>{% for o in changes.filters.actions %}<option value="{{ o.value }}" {% if o.on %}selected{% endif %}>{{ o.label }}</option>{% endfor %}</select></label>
+  {% if not changes.single %}<label><span>To</span><select name="type"><option value="">Any type</option>{% for o in changes.filters.types %}<option value="{{ o.value }}" {% if o.on %}selected{% endif %}>{{ o.label }}</option>{% endfor %}</select></label>{% endif %}
+  <label><span>From</span><input type="date" name="after" value="{{ changes.filters.after }}"></label>
+  <label><span>until</span><input type="date" name="before" value="{{ changes.filters.before }}"></label>
+  <button class="button">Filter</button>
+  {% if changes.filters.request != "" %}<input type="hidden" name="request" value="{{ changes.filters.request }}"><span class="chip">One edit</span>{% endif %}
+  {% if changes.clear != "" %}<a class="quiet" href="{{ changes.clear }}">Clear</a>{% endif %}
+</form>
+{% if changes.error != "" %}<p class="notice">{{ changes.error }}</p>{% endif %}
+{% if changes.total > 0 %}
+<section class="card">{% set groups = changes.groups %}{% include "_change_groups.html" %}</section>
+<footer class="pager">
+  <span>{{ changes.first }}–{{ changes.last }} of {{ changes.total }}</span>
+  <span class="turn">{% if changes.previous != "" %}<a href="{{ changes.previous }}">Newer</a>{% endif %}{% if changes.next != "" %}<a href="{{ changes.next }}">Older</a>{% endif %}</span>
+</footer>
+{% else if changes.error == "" %}<p class="empty">{% if changes.clear != "" %}No changes match.{% else %}No changes yet.{% endif %}</p>{% endif %}

@@ -1,0 +1,16 @@
+<section class="card path {{ object.path.state }}">
+  <h2>Connection <span class="state">{{ object.path.summary }}</span></h2>
+  <ol class="run">
+  {% for hop in object.path.hops %}
+    <li class="{% if hop.wire %}wire{% else %}end{% endif %}">
+    {% for node in hop.nodes %}
+      {% if hop.wire %}
+      <a href="{{ node.href }}" class="cable" {% if existsIn(node, "hex") %}style="--c:#{{ node.hex }}"{% endif %}><span>{{ node.type }} {{ node.text }}</span></a>
+      {% else %}
+      <div class="port">{% if existsIn(node, "parent") %}{% set atom = node.parent %}<small>{% include "_atom.html" %}</small>{% endif %}{% set atom = node %}<strong>{% include "_atom.html" %}</strong><em>{{ node.type }}</em></div>
+      {% endif %}
+    {% endfor %}
+    </li>
+  {% endfor %}
+  </ol>
+</section>

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · netbox-cxx</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/theme.js"></script>
+</head>
+<body class="door hue-coral">
+<main>
+  <h1 class="brand"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 5h5c6 0 0 12 6 12h5"/><path d="M3 11h16"/><path d="M3 17h5c6 0 0-12 6-12h5"/></svg>netbox<b>cxx</b></h1>
+  {% if banner != "" %}<p class="banner">{{ banner }}</p>{% endif %}
+  <form method="post" action="/login/" class="card">
+    <input type="hidden" name="next" value="{{ next }}">
+    {% if error != "" %}<p class="wrong" role="alert">{{ error }}</p>{% endif %}
+    <label>Name<input name="username" value="{{ name }}" autocomplete="username" autocapitalize="none" spellcheck="false" required {% if name == "" %}autofocus{% endif %}></label>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required {% if name != "" %}autofocus{% endif %}></label>
+    <button class="button" type="submit">Sign in</button>
+  </form>
+</main>
+</body>
+</html>

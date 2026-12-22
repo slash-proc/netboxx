@@ -1,0 +1,4 @@
+<div class="scroll"><table class="diff">
+  <thead><tr><th scope="col"></th>{% if show_before %}<th scope="col">{{ before }}</th>{% endif %}{% if show_after %}<th scope="col">{{ after }}</th>{% endif %}</tr></thead>
+  <tbody>{% for row in rows %}<tr><th scope="row">{{ row.label }}</th>{% if show_before %}<td class="was">{% set v = row.before %}{% include "_change_value.html" %}</td>{% endif %}{% if show_after %}<td class="now">{% set v = row.after %}{% include "_change_value.html" %}</td>{% endif %}</tr>{% endfor %}</tbody>
+</table></div>

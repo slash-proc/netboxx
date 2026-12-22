@@ -1,0 +1,16 @@
+<section class="card">
+  <h2>{{ panel.title }}{% if panel.kind == "table" %} <span class="count">{{ panel.count }}</span>{% endif %}</h2>
+  {% if panel.kind == "attrs" %}
+  <dl>{% for item in panel.items %}<div><dt>{{ item.label }}</dt><dd>{% set cell = item.value %}{% include "_cell.html" %}</dd></div>{% endfor %}</dl>
+  {% else if panel.kind == "tags" %}
+  <p class="tags">{% for atom in panel.items %}<span class="tag">{% include "_atom.html" %}</span>{% endfor %}</p>
+  {% else if panel.kind == "counts" %}
+  <ul class="counts">{% for item in panel.items %}<li><a href="{{ item.href }}"><span>{{ item.label }}</span><b>{{ item.count }}</b></a></li>{% endfor %}</ul>
+  {% else if panel.kind == "prose" %}
+  <div class="prose">{{ panel.text }}</div>
+  {% else if panel.kind == "pre" %}
+  <pre>{{ panel.text }}</pre>
+  {% else %}
+  <div hx-get="{{ panel.src }}" hx-trigger="load"><p class="empty">Loading…</p></div>
+  {% endif %}
+</section>

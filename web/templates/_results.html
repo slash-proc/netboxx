@@ -1,0 +1,11 @@
+<form class="filters" action="{{ list }}" hx-get="{{ list }}" hx-target="#results" hx-push-url="true" hx-trigger="input changed delay:250ms from:find input[name=q], change from:find select, submit">
+  <input type="search" name="q" id="filter-q" value="{{ filters.q }}" placeholder="Filter this list" aria-label="Filter this list" autocomplete="off">
+  {% for s in filters.selects %}
+  <label><span>{{ s.label }}</span>
+    <select name="{{ s.name }}" id="filter-{{ s.name }}"><option value="">Any</option>{% for o in s.options %}<option value="{{ o.value }}" {% if o.on %}selected{% endif %}>{{ o.label }} ({{ o.count }})</option>{% endfor %}</select>
+  </label>
+  {% endfor %}
+  {% for h in filters.hidden %}<input type="hidden" name="{{ h.name }}" value="{{ h.value }}">{% endfor %}
+  {% for c in filters.chips %}<a class="chip" href="{{ c.href }}" title="Remove this filter">{{ c.label }}: {{ c.value }} <b aria-hidden="true">×</b></a>{% endfor %}
+</form>
+{% include "_table.html" %}

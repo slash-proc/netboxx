@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% block content %}
+<nav class="crumbs trail" aria-label="Breadcrumb"><span><a href="{{ deletion.list }}">{{ deletion.plural }}</a></span><span><a href="{{ deletion.cancel }}">{{ deletion.title }}</a></span></nav>
+{% if deletion.refusal != "" %}
+<h1>{{ deletion.title }} cannot be deleted</h1>
+<p class="notice">{{ deletion.refusal }}</p>
+<p class="actions"><a class="ghost" href="{{ deletion.cancel }}">Back</a></p>
+{% else %}
+<h1>Delete {{ deletion.title }}?</h1>
+{% if deletion.total > 0 %}
+<section class="card consequences">
+  <h2>Deleted along with it <span class="count">{{ deletion.total }}</span></h2>
+  <ul>{% for g in deletion.groups %}<li><b>{{ g.count }}</b><span>{{ g.label }}<small>{{ join(g.names, ", ") }}{% if g.more %}…{% endif %}</small></span></li>{% endfor %}</ul>
+</section>
+{% endif %}
+<form class="edit" method="post" action="{{ deletion.action }}">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="actions">
+  {% if deletion.logged %}<input type="text" name="changelog_message" maxlength="200" placeholder="Reason for this change" aria-label="Reason for this change">{% endif %}
+  <a class="ghost" href="{{ deletion.cancel }}">Cancel</a>
+  <button class="main danger">Delete</button>
+</div>
+</form>
+{% endif %}
+{% endblock %}

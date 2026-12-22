@@ -1,0 +1,38 @@
+{% extends "layout.html" %}
+{% block content %}
+<header class="head"><div><h1>{{ profile.name }}</h1><p>{% if profile.name != profile.username %}{{ profile.username }}{% endif %}{% if profile.email != "" %}&#32;· {{ profile.email }}{% endif %}</p></div></header>
+<ul class="facts">
+  <li><small>Role</small>{% if profile.superuser %}Administrator{% else %}User{% endif %}</li>
+  {% if length(profile.groups) > 0 %}<li><small>Groups</small>{% for g in profile.groups %}{{ g }}{% if not loop.is_last %},&#32;{% endif %}{% endfor %}</li>{% endif %}
+  <li><small>Since</small>{{ profile.since }}</li>
+</ul>
+{% if profile.notice != "" %}<section class="card fresh"><h2>Your new token</h2><p class="mono">{{ profile.notice }}</p><small>Copy it now. It is not shown again.</small></section>{% endif %}
+<div class="columns">
+<section class="card"><h2>Password</h2>
+  <form method="post" action="/user/password/" class="settings">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="text" name="username" value="{{ profile.username }}" autocomplete="username" hidden>
+    <div class="setting {% if profile.errors.old_password != "" %}wrong{% endif %}"><label for="old_password">Current</label><input type="password" id="old_password" name="old_password" autocomplete="current-password" required>{% if profile.errors.old_password != "" %}<p class="error">{{ profile.errors.old_password }}</p>{% endif %}</div>
+    <div class="setting {% if profile.errors.new_password1 != "" %}wrong{% endif %}"><label for="new_password1">New</label><input type="password" id="new_password1" name="new_password1" autocomplete="new-password" required>{% if profile.errors.new_password1 != "" %}<p class="error">{{ profile.errors.new_password1 }}</p>{% else %}<small>12 characters or more, with a digit and both cases</small>{% endif %}</div>
+    <div class="setting {% if profile.errors.new_password2 != "" %}wrong{% endif %}"><label for="new_password2">Again</label><input type="password" id="new_password2" name="new_password2" autocomplete="new-password" required>{% if profile.errors.new_password2 != "" %}<p class="error">{{ profile.errors.new_password2 }}</p>{% endif %}</div>
+    <footer><button class="button">Change password</button></footer>
+  </form>
+</section>
+<section class="card"><h2>API tokens</h2>
+  <ul class="tokens">
+  {% for t in profile.tokens %}
+    <li><div><b class="mono">{{ t.name }}</b>{% if t.description != "" %}&#32;{{ t.description }}{% endif %}<small>{% if t.state != "" %}{{ t.state }} · {% endif %}{% if t.write %}Can write{% else %}Read only{% endif %}{% if t.expires != "" %}&#32;· until {{ t.expires }}{% endif %}&#32;· {% if t.used != "" %}used {{ t.used }}{% else %}never used{% endif %}</small></div>
+      <form method="post" action="{{ t.remove }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button" aria-label="Delete token {{ t.name }}">Delete</button></form></li>
+  {% endfor %}
+  </ul>
+  <form method="post" action="/user/api-tokens/add/" class="new-token">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="text" name="description" value="{{ profile.description }}" placeholder="What it is for" aria-label="What it is for" maxlength="200">
+    <label><input type="checkbox" name="write_enabled" value="1"> Can write</label>
+    <label>Until <input type="date" name="expires" value="{{ profile.expires }}"></label>
+    <button class="button">New token</button>
+    {% if profile.errors.description != "" %}<p class="error">{{ profile.errors.description }}</p>{% endif %}{% if profile.errors.expires != "" %}<p class="error">{{ profile.errors.expires }}</p>{% endif %}
+  </form>
+</section>
+</div>
+{% if length(profile.changes) > 0 %}<section class="card"><h2><a href="{{ profile.all }}">Your last changes</a></h2>{% set groups = profile.changes %}{% include "_change_groups.html" %}</section>{% endif %}
+{% endblock %}

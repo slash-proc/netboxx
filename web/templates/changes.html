@@ -1,0 +1,6 @@
+{% extends "layout.html" %}
+{% block content %}
+{% if changes.single %}<nav class="crumbs trail" aria-label="Breadcrumb"><span><a href="{{ changes.object.list }}">{{ changes.object.plural }}</a></span><span><a href="{{ changes.object.href }}">{{ changes.object.text }}</a></span></nav>{% endif %}
+<h1>{% if changes.single %}Changes to {{ changes.object.text }}{% else %}Changes{% endif %}</h1>
+{% include "_changes.html" %}
+{% endblock %}

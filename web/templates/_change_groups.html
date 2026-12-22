@@ -1,0 +1,14 @@
+<ol class="log">
+{% for g in groups %}
+  <li>
+    <div class="who"><time>{{ g.when }}</time><b>{% if g.user == "" %}—{% else %}{{ g.user }}{% endif %}</b></div>
+    <div class="what">
+      {% for m in g.messages %}<p class="why">{{ m }}</p>{% endfor %}
+      <ul>
+      {% for item in g.items %}{% if loop.index < 6 or length(g.items) < 8 %}<li>{% include "_change_item.html" %}</li>{% endif %}{% endfor %}
+      </ul>
+      {% if length(g.items) > 7 %}<details><summary>{{ length(g.items) - 6 }} more</summary><ul>{% for item in g.items %}{% if loop.index >= 6 %}<li>{% include "_change_item.html" %}</li>{% endif %}{% endfor %}</ul></details>{% endif %}
+    </div>
+  </li>
+{% endfor %}
+</ol>

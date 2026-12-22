@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+{% block content %}
+<nav class="crumbs trail" aria-label="Breadcrumb"><span><a href="/core/changelog/">Changes</a></span>{% if change.history != "" %}<span><a href="{{ change.history }}">{{ change.title }}</a></span>{% endif %}</nav>
+<header class="head">
+  <div>
+    <h1>{% if change.object != "" %}<a href="{{ change.object }}">{{ change.title }}</a>{% else %}{{ change.title }}{% endif %}</h1>
+    <p><span class="verb hue-{{ change.verb.hue }}">{{ change.verb.text }}</span> {{ change.type }}</p>
+  </div>
+  <span class="turn">{% if change.previous != "" %}<a class="quiet" href="{{ change.previous }}">Earlier change</a>{% endif %}{% if change.next != "" %}<a class="quiet" href="{{ change.next }}">Later change</a>{% endif %}</span>
+</header>
+<ul class="facts"><li><small>By</small>{% if change.user == "" %}—{% else %}{{ change.user }}{% endif %}</li><li><small>When</small>{{ change.when }}</li>{% if change.message != "" %}<li><small>Why</small>{{ change.message }}</li>{% endif %}</ul>
+<section class="card">
+  {% set rows = change.rows %}{% set before = "Before" %}{% set after = "After" %}{% set show_before = change.action != "create" %}{% set show_after = change.action != "delete" %}
+  {% if length(rows) > 0 %}{% include "_change_diff.html" %}{% else %}<p class="empty">No visible fields differ.</p>{% endif %}
+</section>
+{% if change.others > 0 %}
+<section class="card">
+  <h2>In the same edit <span class="count">{{ change.others }}</span></h2>
+  <ul class="along">{% for item in change.along %}<li>{% include "_change_item.html" %}</li>{% endfor %}</ul>
+  {% if change.others > length(change.along) %}<p><a href="{{ change.request }}">See all</a></p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

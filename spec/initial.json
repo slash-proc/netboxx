@@ -1,0 +1,1421 @@
+{
+ "types": [
+  {
+   "id": 1,
+   "app_label": "admin",
+   "model": "logentry",
+   "public": null,
+   "features": null
+  },
+  {
+   "id": 2,
+   "app_label": "auth",
+   "model": "permission",
+   "public": 0,
+   "features": "[]"
+  },
+  {
+   "id": 3,
+   "app_label": "auth",
+   "model": "group",
+   "public": 0,
+   "features": "[]"
+  },
+  {
+   "id": 4,
+   "app_label": "users",
+   "model": "user",
+   "public": 1,
+   "features": "[]"
+  },
+  {
+   "id": 5,
+   "app_label": "contenttypes",
+   "model": "contenttype",
+   "public": 0,
+   "features": "[]"
+  },
+  {
+   "id": 6,
+   "app_label": "sessions",
+   "model": "session",
+   "public": 0,
+   "features": "[]"
+  },
+  {
+   "id": 7,
+   "app_label": "social_django",
+   "model": "association",
+   "public": 0,
+   "features": "[]"
+  },
+  {
+   "id": 8,
+   "app_label": "social_django",
+   "model": "code",
+   "public": 0,
+   "features": "[]"
+  },
+  {
+   "id": 9,
+   "app_label": "social_django",
+   "model": "nonce",
+   "public": 0,
+   "features": "[]"
+  },
+  {
+   "id": 10,
+   "app_label": "social_django",
+   "model": "usersocialauth",
+   "public": 0,
+   "features": "[]"
+  },
+  {
+   "id": 11,
+   "app_label": "social_django",
+   "model": "partial",
+   "public": 0,
+   "features": "[]"
+  },
+  {
+   "id": 12,
+   "app_label": "taggit",
+   "model": "tag",
+   "public": 0,
+   "features": "[]"
+  },
+  {
+   "id": 13,
+   "app_label": "taggit",
+   "model": "taggeditem",
+   "public": 0,
+   "features": "[]"
+  },
+  {
+   "id": 14,
+   "app_label": "core",
+   "model": "datasource",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"jobs\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 15,
+   "app_label": "core",
+   "model": "datafile",
+   "public": 1,
+   "features": "[]"
+  },
+  {
+   "id": 16,
+   "app_label": "core",
+   "model": "autosyncrecord",
+   "public": 0,
+   "features": "[]"
+  },
+  {
+   "id": 17,
+   "app_label": "core",
+   "model": "managedfile",
+   "public": 0,
+   "features": "[\"synced_data\"]"
+  },
+  {
+   "id": 18,
+   "app_label": "core",
+   "model": "job",
+   "public": 1,
+   "features": "[]"
+  },
+  {
+   "id": 19,
+   "app_label": "account",
+   "model": "usertoken",
+   "public": 0,
+   "features": "[]"
+  },
+  {
+   "id": 20,
+   "app_label": "circuits",
+   "model": "circuit",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"image_attachments\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 21,
+   "app_label": "circuits",
+   "model": "circuittermination",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"tags\"]"
+  },
+  {
+   "id": 22,
+   "app_label": "circuits",
+   "model": "circuittype",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 23,
+   "app_label": "circuits",
+   "model": "provider",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 24,
+   "app_label": "circuits",
+   "model": "providernetwork",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 25,
+   "app_label": "circuits",
+   "model": "provideraccount",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 26,
+   "app_label": "dcim",
+   "model": "cable",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 27,
+   "app_label": "dcim",
+   "model": "cablepath",
+   "public": 0,
+   "features": "[]"
+  },
+  {
+   "id": 28,
+   "app_label": "dcim",
+   "model": "consoleport",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 29,
+   "app_label": "dcim",
+   "model": "consoleporttemplate",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_validation\", \"event_rules\"]"
+  },
+  {
+   "id": 30,
+   "app_label": "dcim",
+   "model": "consoleserverport",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 31,
+   "app_label": "dcim",
+   "model": "consoleserverporttemplate",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_validation\", \"event_rules\"]"
+  },
+  {
+   "id": 32,
+   "app_label": "dcim",
+   "model": "device",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"image_attachments\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 33,
+   "app_label": "dcim",
+   "model": "devicebay",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 34,
+   "app_label": "dcim",
+   "model": "devicebaytemplate",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_validation\", \"event_rules\"]"
+  },
+  {
+   "id": 35,
+   "app_label": "dcim",
+   "model": "devicerole",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 36,
+   "app_label": "dcim",
+   "model": "devicetype",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"image_attachments\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 37,
+   "app_label": "dcim",
+   "model": "frontport",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 38,
+   "app_label": "dcim",
+   "model": "frontporttemplate",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_validation\", \"event_rules\"]"
+  },
+  {
+   "id": 39,
+   "app_label": "dcim",
+   "model": "interface",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 40,
+   "app_label": "dcim",
+   "model": "interfacetemplate",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_validation\", \"event_rules\"]"
+  },
+  {
+   "id": 41,
+   "app_label": "dcim",
+   "model": "inventoryitem",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 42,
+   "app_label": "dcim",
+   "model": "location",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"image_attachments\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 43,
+   "app_label": "dcim",
+   "model": "manufacturer",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 44,
+   "app_label": "dcim",
+   "model": "platform",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 45,
+   "app_label": "dcim",
+   "model": "powerfeed",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 46,
+   "app_label": "dcim",
+   "model": "poweroutlet",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 47,
+   "app_label": "dcim",
+   "model": "poweroutlettemplate",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_validation\", \"event_rules\"]"
+  },
+  {
+   "id": 48,
+   "app_label": "dcim",
+   "model": "powerpanel",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"image_attachments\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 49,
+   "app_label": "dcim",
+   "model": "powerport",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 50,
+   "app_label": "dcim",
+   "model": "powerporttemplate",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_validation\", \"event_rules\"]"
+  },
+  {
+   "id": 51,
+   "app_label": "dcim",
+   "model": "rack",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"image_attachments\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 52,
+   "app_label": "dcim",
+   "model": "rackreservation",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 53,
+   "app_label": "dcim",
+   "model": "rackrole",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 54,
+   "app_label": "dcim",
+   "model": "rearport",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 55,
+   "app_label": "dcim",
+   "model": "rearporttemplate",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_validation\", \"event_rules\"]"
+  },
+  {
+   "id": 56,
+   "app_label": "dcim",
+   "model": "region",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 57,
+   "app_label": "dcim",
+   "model": "site",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"image_attachments\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 58,
+   "app_label": "dcim",
+   "model": "sitegroup",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 59,
+   "app_label": "dcim",
+   "model": "virtualchassis",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 60,
+   "app_label": "dcim",
+   "model": "moduletype",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"image_attachments\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 61,
+   "app_label": "dcim",
+   "model": "modulebay",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 62,
+   "app_label": "dcim",
+   "model": "module",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 63,
+   "app_label": "dcim",
+   "model": "modulebaytemplate",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_validation\", \"event_rules\"]"
+  },
+  {
+   "id": 64,
+   "app_label": "dcim",
+   "model": "inventoryitemrole",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 65,
+   "app_label": "dcim",
+   "model": "inventoryitemtemplate",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_validation\", \"event_rules\"]"
+  },
+  {
+   "id": 66,
+   "app_label": "dcim",
+   "model": "cabletermination",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_validation\", \"event_rules\"]"
+  },
+  {
+   "id": 67,
+   "app_label": "dcim",
+   "model": "virtualdevicecontext",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 68,
+   "app_label": "ipam",
+   "model": "aggregate",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 69,
+   "app_label": "ipam",
+   "model": "ipaddress",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 70,
+   "app_label": "ipam",
+   "model": "prefix",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 71,
+   "app_label": "ipam",
+   "model": "rir",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 72,
+   "app_label": "ipam",
+   "model": "role",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 73,
+   "app_label": "ipam",
+   "model": "routetarget",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 74,
+   "app_label": "ipam",
+   "model": "vrf",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 75,
+   "app_label": "ipam",
+   "model": "vlangroup",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 76,
+   "app_label": "ipam",
+   "model": "vlan",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 77,
+   "app_label": "ipam",
+   "model": "service",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 78,
+   "app_label": "ipam",
+   "model": "iprange",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 79,
+   "app_label": "ipam",
+   "model": "fhrpgroup",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 80,
+   "app_label": "ipam",
+   "model": "fhrpgroupassignment",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_validation\", \"event_rules\"]"
+  },
+  {
+   "id": 81,
+   "app_label": "ipam",
+   "model": "asn",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 82,
+   "app_label": "ipam",
+   "model": "servicetemplate",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 83,
+   "app_label": "vpn",
+   "model": "l2vpn",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 84,
+   "app_label": "vpn",
+   "model": "l2vpntermination",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 85,
+   "app_label": "ipam",
+   "model": "asnrange",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 87,
+   "app_label": "extras",
+   "model": "script",
+   "public": 1,
+   "features": "[\"event_rules\", \"jobs\"]"
+  },
+  {
+   "id": 88,
+   "app_label": "extras",
+   "model": "configcontext",
+   "public": 1,
+   "features": "[\"change_logging\", \"cloning\", \"custom_links\", \"custom_validation\", \"event_rules\", \"synced_data\"]"
+  },
+  {
+   "id": 89,
+   "app_label": "extras",
+   "model": "tag",
+   "public": 1,
+   "features": "[\"change_logging\", \"cloning\", \"custom_validation\", \"event_rules\", \"export_templates\"]"
+  },
+  {
+   "id": 90,
+   "app_label": "extras",
+   "model": "webhook",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_fields\", \"custom_validation\", \"event_rules\", \"export_templates\", \"tags\"]"
+  },
+  {
+   "id": 91,
+   "app_label": "extras",
+   "model": "taggeditem",
+   "public": 0,
+   "features": "[]"
+  },
+  {
+   "id": 92,
+   "app_label": "core",
+   "model": "objectchange",
+   "public": 1,
+   "features": "[]"
+  },
+  {
+   "id": 93,
+   "app_label": "extras",
+   "model": "journalentry",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"tags\"]"
+  },
+  {
+   "id": 94,
+   "app_label": "extras",
+   "model": "imageattachment",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_validation\", \"event_rules\"]"
+  },
+  {
+   "id": 95,
+   "app_label": "extras",
+   "model": "exporttemplate",
+   "public": 1,
+   "features": "[\"change_logging\", \"cloning\", \"custom_validation\", \"event_rules\", \"export_templates\", \"synced_data\"]"
+  },
+  {
+   "id": 96,
+   "app_label": "extras",
+   "model": "customlink",
+   "public": 1,
+   "features": "[\"change_logging\", \"cloning\", \"custom_validation\", \"event_rules\", \"export_templates\"]"
+  },
+  {
+   "id": 97,
+   "app_label": "extras",
+   "model": "customfield",
+   "public": 1,
+   "features": "[\"change_logging\", \"cloning\", \"custom_validation\", \"event_rules\", \"export_templates\"]"
+  },
+  {
+   "id": 98,
+   "app_label": "core",
+   "model": "configrevision",
+   "public": 1,
+   "features": "[]"
+  },
+  {
+   "id": 99,
+   "app_label": "extras",
+   "model": "savedfilter",
+   "public": 1,
+   "features": "[\"change_logging\", \"cloning\", \"custom_validation\", \"event_rules\", \"export_templates\"]"
+  },
+  {
+   "id": 100,
+   "app_label": "extras",
+   "model": "cachedvalue",
+   "public": 0,
+   "features": "[]"
+  },
+  {
+   "id": 103,
+   "app_label": "extras",
+   "model": "configtemplate",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"synced_data\", \"tags\"]"
+  },
+  {
+   "id": 104,
+   "app_label": "extras",
+   "model": "dashboard",
+   "public": 1,
+   "features": "[]"
+  },
+  {
+   "id": 106,
+   "app_label": "extras",
+   "model": "scriptmodule",
+   "public": 0,
+   "features": "[\"jobs\", \"synced_data\"]"
+  },
+  {
+   "id": 107,
+   "app_label": "extras",
+   "model": "bookmark",
+   "public": 1,
+   "features": "[]"
+  },
+  {
+   "id": 108,
+   "app_label": "extras",
+   "model": "customfieldchoiceset",
+   "public": 1,
+   "features": "[\"change_logging\", \"cloning\", \"custom_validation\", \"event_rules\", \"export_templates\"]"
+  },
+  {
+   "id": 109,
+   "app_label": "tenancy",
+   "model": "tenantgroup",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 110,
+   "app_label": "tenancy",
+   "model": "tenant",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 111,
+   "app_label": "tenancy",
+   "model": "contactrole",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 112,
+   "app_label": "tenancy",
+   "model": "contactgroup",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 113,
+   "app_label": "tenancy",
+   "model": "contact",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 114,
+   "app_label": "tenancy",
+   "model": "contactassignment",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_fields\", \"custom_validation\", \"event_rules\", \"export_templates\", \"tags\"]"
+  },
+  {
+   "id": 115,
+   "app_label": "users",
+   "model": "userconfig",
+   "public": 0,
+   "features": "[]"
+  },
+  {
+   "id": 116,
+   "app_label": "users",
+   "model": "token",
+   "public": 1,
+   "features": "[]"
+  },
+  {
+   "id": 117,
+   "app_label": "users",
+   "model": "objectpermission",
+   "public": 1,
+   "features": "[\"cloning\"]"
+  },
+  {
+   "id": 120,
+   "app_label": "virtualization",
+   "model": "cluster",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 121,
+   "app_label": "virtualization",
+   "model": "clustergroup",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 122,
+   "app_label": "virtualization",
+   "model": "clustertype",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 123,
+   "app_label": "virtualization",
+   "model": "virtualmachine",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"image_attachments\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 124,
+   "app_label": "virtualization",
+   "model": "vminterface",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 125,
+   "app_label": "wireless",
+   "model": "wirelesslangroup",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 126,
+   "app_label": "wireless",
+   "model": "wirelesslan",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 127,
+   "app_label": "wireless",
+   "model": "wirelesslink",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 128,
+   "app_label": "django_rq",
+   "model": "dashboard",
+   "public": 0,
+   "features": "[]"
+  },
+  {
+   "id": 132,
+   "app_label": "secrets",
+   "model": "secret",
+   "public": null,
+   "features": null
+  },
+  {
+   "id": 133,
+   "app_label": "secrets",
+   "model": "secretrole",
+   "public": null,
+   "features": null
+  },
+  {
+   "id": 134,
+   "app_label": "secrets",
+   "model": "userkey",
+   "public": null,
+   "features": null
+  },
+  {
+   "id": 135,
+   "app_label": "secrets",
+   "model": "sessionkey",
+   "public": null,
+   "features": null
+  },
+  {
+   "id": 137,
+   "app_label": "extras",
+   "model": "eventrule",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_fields\", \"custom_validation\", \"event_rules\", \"export_templates\", \"tags\"]"
+  },
+  {
+   "id": 138,
+   "app_label": "virtualization",
+   "model": "virtualdisk",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 139,
+   "app_label": "vpn",
+   "model": "ikeproposal",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 140,
+   "app_label": "vpn",
+   "model": "ikepolicy",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 141,
+   "app_label": "vpn",
+   "model": "ipsecproposal",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 142,
+   "app_label": "vpn",
+   "model": "ipsecpolicy",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 143,
+   "app_label": "vpn",
+   "model": "ipsecprofile",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 146,
+   "app_label": "vpn",
+   "model": "tunnelgroup",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 147,
+   "app_label": "vpn",
+   "model": "tunnel",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 148,
+   "app_label": "vpn",
+   "model": "tunneltermination",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"tags\"]"
+  },
+  {
+   "id": 150,
+   "app_label": "users",
+   "model": "group",
+   "public": 1,
+   "features": "[]"
+  },
+  {
+   "id": 152,
+   "app_label": "core",
+   "model": "objecttype",
+   "public": 1,
+   "features": "[]"
+  },
+  {
+   "id": 154,
+   "app_label": "circuits",
+   "model": "circuitgroup",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 155,
+   "app_label": "circuits",
+   "model": "circuitgroupassignment",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_fields\", \"custom_validation\", \"event_rules\", \"export_templates\", \"tags\"]"
+  },
+  {
+   "id": 156,
+   "app_label": "dcim",
+   "model": "racktype",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"image_attachments\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 157,
+   "app_label": "extras",
+   "model": "notification",
+   "public": 1,
+   "features": "[]"
+  },
+  {
+   "id": 158,
+   "app_label": "extras",
+   "model": "notificationgroup",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_validation\", \"event_rules\"]"
+  },
+  {
+   "id": 159,
+   "app_label": "extras",
+   "model": "subscription",
+   "public": 1,
+   "features": "[]"
+  },
+  {
+   "id": 160,
+   "app_label": "circuits",
+   "model": "virtualcircuittype",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 161,
+   "app_label": "circuits",
+   "model": "virtualcircuit",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 162,
+   "app_label": "circuits",
+   "model": "virtualcircuittermination",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"tags\"]"
+  },
+  {
+   "id": 163,
+   "app_label": "dcim",
+   "model": "macaddress",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 164,
+   "app_label": "ipam",
+   "model": "vlantranslationpolicy",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 165,
+   "app_label": "ipam",
+   "model": "vlantranslationrule",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 166,
+   "app_label": "netbox_devtools",
+   "model": "app",
+   "public": 1,
+   "features": "[]"
+  },
+  {
+   "id": 167,
+   "app_label": "netbox_devtools",
+   "model": "model",
+   "public": 1,
+   "features": "[]"
+  },
+  {
+   "id": 168,
+   "app_label": "netbox_devtools",
+   "model": "field",
+   "public": 1,
+   "features": "[]"
+  },
+  {
+   "id": 169,
+   "app_label": "netbox_devtools",
+   "model": "relation",
+   "public": 1,
+   "features": "[]"
+  },
+  {
+   "id": 170,
+   "app_label": "dcim",
+   "model": "moduletypeprofile",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 171,
+   "app_label": "extras",
+   "model": "tableconfig",
+   "public": 1,
+   "features": "[\"change_logging\", \"cloning\", \"custom_validation\", \"event_rules\"]"
+  },
+  {
+   "id": 173,
+   "app_label": "thumbnail",
+   "model": "kvstore",
+   "public": 0,
+   "features": "[]"
+  },
+  {
+   "id": 174,
+   "app_label": "extras",
+   "model": "configcontextprofile",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"synced_data\", \"tags\"]"
+  },
+  {
+   "id": 175,
+   "app_label": "dcim",
+   "model": "portmapping",
+   "public": 0,
+   "features": "[\"change_logging\"]"
+  },
+  {
+   "id": 176,
+   "app_label": "dcim",
+   "model": "porttemplatemapping",
+   "public": 0,
+   "features": "[\"change_logging\"]"
+  },
+  {
+   "id": 177,
+   "app_label": "users",
+   "model": "ownergroup",
+   "public": 1,
+   "features": "[\"bookmarks\", \"cloning\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"notifications\"]"
+  },
+  {
+   "id": 178,
+   "app_label": "users",
+   "model": "owner",
+   "public": 1,
+   "features": "[\"bookmarks\", \"cloning\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"notifications\"]"
+  },
+  {
+   "id": 179,
+   "app_label": "dcim",
+   "model": "cablebundle",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 180,
+   "app_label": "dcim",
+   "model": "rackgroup",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 181,
+   "app_label": "virtualization",
+   "model": "virtualmachinetype",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"image_attachments\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 182,
+   "app_label": "dcim",
+   "model": "coolingintake",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 183,
+   "app_label": "dcim",
+   "model": "coolingoutflow",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 184,
+   "app_label": "dcim",
+   "model": "coolingsource",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"contacts\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"image_attachments\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 185,
+   "app_label": "dcim",
+   "model": "coolingfeed",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  },
+  {
+   "id": 186,
+   "app_label": "dcim",
+   "model": "coolingintaketemplate",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_validation\", \"event_rules\"]"
+  },
+  {
+   "id": 187,
+   "app_label": "dcim",
+   "model": "coolingoutflowtemplate",
+   "public": 1,
+   "features": "[\"change_logging\", \"custom_validation\", \"event_rules\"]"
+  },
+  {
+   "id": 188,
+   "app_label": "dcim",
+   "model": "modulebaytype",
+   "public": 1,
+   "features": "[\"bookmarks\", \"change_logging\", \"cloning\", \"custom_fields\", \"custom_links\", \"custom_validation\", \"event_rules\", \"export_templates\", \"journaling\", \"notifications\", \"tags\"]"
+  }
+ ],
+ "module_type_profiles": [
+  {
+   "name": "CPU",
+   "schema": {
+    "properties": {
+     "architecture": {
+      "type": "string",
+      "title": "Architecture"
+     },
+     "speed": {
+      "type": "number",
+      "title": "Speed",
+      "description": "Clock speed in GHz"
+     },
+     "cores": {
+      "type": "integer",
+      "description": "Number of cores present"
+     }
+    }
+   }
+  },
+  {
+   "name": "Expansion card",
+   "schema": {
+    "properties": {
+     "connector_type": {
+      "type": "string",
+      "description": "Connector type e.g. PCIe x4"
+     },
+     "bandwidth": {
+      "type": "integer",
+      "description": "Total Bandwidth for this module"
+     }
+    }
+   }
+  },
+  {
+   "name": "Fan",
+   "schema": {
+    "properties": {
+     "rpm": {
+      "type": "integer",
+      "title": "RPM",
+      "description": "Fan speed (RPM)"
+     }
+    }
+   }
+  },
+  {
+   "name": "GPU",
+   "schema": {
+    "properties": {
+     "interface": {
+      "type": "string",
+      "enum": [
+       "PCIe 4.0",
+       "PCIe 4.0 x8",
+       "PCIe 4.0 x16",
+       "PCIe 5.0 x16"
+      ]
+     },
+     "gpu": {
+      "type": "string",
+      "title": "GPU"
+     },
+     "memory": {
+      "type": "integer",
+      "title": "Memory (GB)",
+      "description": "Total memory capacity (in GB)"
+     }
+    },
+    "required": [
+     "memory"
+    ]
+   }
+  },
+  {
+   "name": "Hard disk",
+   "schema": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "title": "Disk type",
+      "enum": [
+       "HD",
+       "SSD",
+       "NVME"
+      ],
+      "default": "SSD"
+     },
+     "size": {
+      "type": "integer",
+      "title": "Size (GB)",
+      "description": "Raw disk capacity"
+     },
+     "speed": {
+      "type": "integer",
+      "title": "Speed (RPM)"
+     }
+    },
+    "required": [
+     "size"
+    ]
+   }
+  },
+  {
+   "name": "Memory",
+   "schema": {
+    "properties": {
+     "class": {
+      "type": "string",
+      "title": "Memory class",
+      "enum": [
+       "DDR3",
+       "DDR4",
+       "DDR5"
+      ],
+      "default": "DDR5"
+     },
+     "size": {
+      "type": "integer",
+      "title": "Size (GB)",
+      "description": "Raw capacity of the module"
+     },
+     "data_rate": {
+      "type": "integer",
+      "title": "Data rate",
+      "description": "Speed in MT/s"
+     },
+     "ecc": {
+      "type": "boolean",
+      "title": "ECC",
+      "description": "Error-correcting code is enabled"
+     }
+    },
+    "required": [
+     "class",
+     "size"
+    ]
+   }
+  },
+  {
+   "name": "Power supply",
+   "schema": {
+    "properties": {
+     "input_current": {
+      "type": "string",
+      "title": "Current type",
+      "enum": [
+       "AC",
+       "DC"
+      ],
+      "default": "AC"
+     },
+     "input_voltage": {
+      "type": "integer",
+      "title": "Voltage",
+      "default": 120
+     },
+     "wattage": {
+      "type": "integer",
+      "description": "Available output power (watts)"
+     },
+     "hot_swappable": {
+      "type": "boolean",
+      "title": "Hot-swappable",
+      "default": false
+     }
+    },
+    "required": [
+     "input_current",
+     "input_voltage"
+    ]
+   }
+  },
+  {
+   "name": "Transceiver",
+   "schema": {
+    "properties": {
+     "form_factor": {
+      "type": "string",
+      "title": "Form factor",
+      "description": "Physical form factor e.g. SFP+, QSFP28, OSFP"
+     },
+     "media": {
+      "type": "string",
+      "title": "Media",
+      "description": "Physical media e.g. single-mode fiber, multimode fiber, DAC"
+     },
+     "phy": {
+      "type": "string",
+      "title": "PHY",
+      "description": "Physical layer standard e.g. 10GBASE-LR, 400ZR"
+     },
+     "data_rate": {
+      "type": "string",
+      "title": "Data rate",
+      "description": "Nominal line rate e.g. 10G, 400G"
+     },
+     "reach": {
+      "type": "number",
+      "title": "Maximum reach (m)",
+      "description": "Maximum supported distance in meters, or fixed assembly length for DAC and AOC cables"
+     },
+     "connector_type": {
+      "type": "string",
+      "title": "Connector type",
+      "description": "Connector type e.g. LC/UPC, MPO-12, 8P8C"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block content %}
+<nav class="crumbs trail" aria-label="Breadcrumb"><span><a href="/core/config-revisions/">Settings</a></span></nav>
+<header class="head">
+  <div><h1>Revision {{ revision.id }}</h1><p>{{ revision.when }}{% if revision.comment != "" %}&#32;· {{ revision.comment }}{% endif %}</p></div>
+  {% if revision.active %}<span class="pill blue">In use</span>{% else %}<form method="post" action="{{ revision.restore }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button">Switch to this</button></form>{% endif %}
+</header>
+{% if not revision.active %}
+<section class="card">
+  <h2>What switching changes</h2>
+  {% if length(revision.changes) > 0 %}{% set rows = revision.changes %}{% set before = "In use" %}{% set after = "Then" %}{% set show_before = true %}{% set show_after = true %}{% include "_change_diff.html" %}{% else %}<p class="empty">Nothing. Both hold the same settings.</p>{% endif %}
+</section>
+{% endif %}
+<div class="columns settings-view">
+{% for section in revision.sections %}
+<section class="card"><h2>{{ section.title }}</h2>
+  <dl>{% for item in section.items %}<div class="{% if item.custom %}custom{% endif %}"><dt>{{ item.label }}</dt><dd>{% set v = item.value %}{% include "_change_value.html" %}</dd></div>{% endfor %}</dl>
+</section>
+{% endfor %}
+</div>
+{% endblock %}

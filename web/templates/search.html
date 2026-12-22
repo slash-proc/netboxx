@@ -1,0 +1,6 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>Search{% if q != "" %}: {{ q }}{% endif %}</h1>
+{% include "_search.html" %}
+{% if length(q) < 2 %}<p class="empty">Type at least two characters.</p>{% endif %}
+{% endblock %}

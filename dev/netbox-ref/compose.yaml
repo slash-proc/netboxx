@@ -1,0 +1,67 @@
+# Throwaway reference NetBox for the C++ port. Local only, resource-capped.
+name: netbox-ref
+
+x-low: &low
+  restart: "no"
+  cpu_shares: 128
+  logging:
+    driver: json-file
+    options: {max-size: "5m", max-file: "2"}
+
+services:
+  netbox:
+    <<: *low
+    image: netboxcommunity/netbox:v4.7.7
+    cpus: 2
+    mem_limit: 1536m
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    ports: ["127.0.0.1:18000:8080"]
+    environment:
+      DB_HOST: postgres
+      DB_NAME: netbox
+      DB_USER: netbox
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_CACHE_HOST: redis
+      REDIS_CACHE_DATABASE: "1"
+      SECRET_KEY: ${SECRET_KEY}
+      API_TOKEN_PEPPER_1: ${API_TOKEN_PEPPER}
+      ALLOWED_HOSTS: "localhost 127.0.0.1"
+      SKIP_SUPERUSER: "false"
+      SUPERUSER_NAME: admin
+      SUPERUSER_EMAIL: admin@example.invalid
+      SUPERUSER_PASSWORD: ${ADMIN_PASSWORD}
+      GRANIAN_WORKERS: "1"
+      GRAPHQL_ENABLED: "false"
+      CENSUS_REPORTING_ENABLED: "false"
+
+  postgres:
+    <<: *low
+    image: postgres:17-alpine
+    cpus: 1
+    mem_limit: 384m
+    environment:
+      POSTGRES_DB: netbox
+      POSTGRES_USER: netbox
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "netbox"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    <<: *low
+    image: valkey/valkey:8-alpine
+    cpus: 0.5
+    mem_limit: 128m
+    command: ["valkey-server", "--save", "", "--maxmemory", "96mb"]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  pgdata:

@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% block content %}
+{% include "_object.html" %}
+<!--slot top-->
+{% if length(object.facts) > 0 %}<ul class="facts">{% for fact in object.facts %}<li><small>{{ fact.label }}</small>{% set cell = fact.value %}{% include "_cell.html" %}</li>{% endfor %}</ul>{% endif %}
+{% if object.warning != "" %}<p class="notice">This cable path cannot be traced: {{ object.warning }}</p>{% endif %}
+{% if object.path %}{% include "_path.html" %}{% endif %}
+{% if length(object.neighbours) > 0 %}
+<section class="card">
+  <h2>Connected to <span class="count">{{ length(object.neighbours) }}</span></h2>
+  <ul class="peers">
+  {% for group in object.neighbours %}
+    <li><h3>{% set atom = group.owner %}{% include "_atom.html" %}</h3>
+      <ul>{% for l in group.links %}<li class="{% if l.active %}up{% endif %}">{% set atom = l.near %}<span>{% include "_atom.html" %}</span><i class="{% if l.direct %}direct{% endif %}">{% if not l.direct %}{{ l.via }}{% endif %}</i>{% set atom = l.far %}<span>{% include "_atom.html" %}</span></li>{% endfor %}</ul>
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+<div class="columns">
+{% for column in object.columns %}{% if length(column) > 0 %}<div>{% for panel in column %}{% include "_panel.html" %}{% endfor %}</div>{% endif %}{% endfor %}
+</div>
+{% for panel in object.wide %}{% include "_panel.html" %}{% endfor %}
+<!--slot bottom-->
+{% endblock %}

@@ -1,0 +1,4 @@
+{% for p in picks.items %}<li role="option" data-value="{{ p.value }}" data-text="{{ p.chip }}"><span>{{ p.text }}</span>{% if p.note != "" %}<small>{{ p.note }}</small>{% endif %}</li>
+{% endfor %}
+{% if length(picks.items) == 0 %}<li class="none" role="presentation">Nothing found</li>{% endif %}
+{% if picks.more %}<li class="none" role="presentation">Type to narrow down</li>{% endif %}
