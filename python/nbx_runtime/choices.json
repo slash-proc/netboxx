@@ -1,0 +1,4115 @@
+{
+ "circuits": {
+  "CircuitStatusChoices": {
+   "values": {
+    "STATUS_DEPROVISIONING": "deprovisioning",
+    "STATUS_ACTIVE": "active",
+    "STATUS_PLANNED": "planned",
+    "STATUS_PROVISIONING": "provisioning",
+    "STATUS_OFFLINE": "offline",
+    "STATUS_DECOMMISSIONED": "decommissioned"
+   },
+   "choices": [
+    [
+     "planned",
+     "Planned"
+    ],
+    [
+     "provisioning",
+     "Provisioning"
+    ],
+    [
+     "active",
+     "Active"
+    ],
+    [
+     "offline",
+     "Offline"
+    ],
+    [
+     "deprovisioning",
+     "Deprovisioning"
+    ],
+    [
+     "decommissioned",
+     "Decommissioned"
+    ]
+   ]
+  },
+  "CircuitCommitRateChoices": {
+   "values": {},
+   "choices": [
+    [
+     10000,
+     "10 Mbps"
+    ],
+    [
+     100000,
+     "100 Mbps"
+    ],
+    [
+     1000000,
+     "1 Gbps"
+    ],
+    [
+     10000000,
+     "10 Gbps"
+    ],
+    [
+     25000000,
+     "25 Gbps"
+    ],
+    [
+     40000000,
+     "40 Gbps"
+    ],
+    [
+     100000000,
+     "100 Gbps"
+    ],
+    [
+     200000000,
+     "200 Gbps"
+    ],
+    [
+     400000000,
+     "400 Gbps"
+    ],
+    [
+     1544,
+     "T1 (1.544 Mbps)"
+    ],
+    [
+     2048,
+     "E1 (2.048 Mbps)"
+    ]
+   ]
+  },
+  "CircuitTerminationSideChoices": {
+   "values": {
+    "SIDE_A": "A",
+    "SIDE_Z": "Z"
+   },
+   "choices": [
+    [
+     "A",
+     "A"
+    ],
+    [
+     "Z",
+     "Z"
+    ]
+   ]
+  },
+  "CircuitTerminationPortSpeedChoices": {
+   "values": {},
+   "choices": [
+    [
+     10000,
+     "10 Mbps"
+    ],
+    [
+     100000,
+     "100 Mbps"
+    ],
+    [
+     1000000,
+     "1 Gbps"
+    ],
+    [
+     10000000,
+     "10 Gbps"
+    ],
+    [
+     25000000,
+     "25 Gbps"
+    ],
+    [
+     40000000,
+     "40 Gbps"
+    ],
+    [
+     100000000,
+     "100 Gbps"
+    ],
+    [
+     200000000,
+     "200 Gbps"
+    ],
+    [
+     400000000,
+     "400 Gbps"
+    ],
+    [
+     1544,
+     "T1 (1.544 Mbps)"
+    ],
+    [
+     2048,
+     "E1 (2.048 Mbps)"
+    ]
+   ]
+  },
+  "CircuitPriorityChoices": {
+   "values": {
+    "PRIORITY_PRIMARY": "primary",
+    "PRIORITY_SECONDARY": "secondary",
+    "PRIORITY_TERTIARY": "tertiary",
+    "PRIORITY_INACTIVE": "inactive"
+   },
+   "choices": [
+    [
+     "primary",
+     "Primary"
+    ],
+    [
+     "secondary",
+     "Secondary"
+    ],
+    [
+     "tertiary",
+     "Tertiary"
+    ],
+    [
+     "inactive",
+     "Inactive"
+    ]
+   ]
+  },
+  "VirtualCircuitTerminationRoleChoices": {
+   "values": {
+    "ROLE_PEER": "peer",
+    "ROLE_HUB": "hub",
+    "ROLE_SPOKE": "spoke"
+   },
+   "choices": [
+    [
+     "peer",
+     "Peer"
+    ],
+    [
+     "hub",
+     "Hub"
+    ],
+    [
+     "spoke",
+     "Spoke"
+    ]
+   ]
+  }
+ },
+ "core": {
+  "DataSourceStatusChoices": {
+   "values": {
+    "NEW": "new",
+    "QUEUED": "queued",
+    "SYNCING": "syncing",
+    "COMPLETED": "completed",
+    "FAILED": "failed"
+   },
+   "choices": [
+    [
+     "new",
+     "New"
+    ],
+    [
+     "queued",
+     "Queued"
+    ],
+    [
+     "syncing",
+     "Syncing"
+    ],
+    [
+     "completed",
+     "Completed"
+    ],
+    [
+     "failed",
+     "Failed"
+    ]
+   ]
+  },
+  "ManagedFileRootPathChoices": {
+   "values": {
+    "SCRIPTS": "scripts",
+    "REPORTS": "reports"
+   },
+   "choices": [
+    [
+     "scripts",
+     "Scripts"
+    ],
+    [
+     "reports",
+     "Reports"
+    ]
+   ]
+  },
+  "JobStatusChoices": {
+   "values": {
+    "STATUS_PENDING": "pending",
+    "STATUS_SCHEDULED": "scheduled",
+    "STATUS_RUNNING": "running",
+    "STATUS_COMPLETED": "completed",
+    "STATUS_ERRORED": "errored",
+    "STATUS_FAILED": "failed"
+   },
+   "choices": [
+    [
+     "pending",
+     "Pending"
+    ],
+    [
+     "scheduled",
+     "Scheduled"
+    ],
+    [
+     "running",
+     "Running"
+    ],
+    [
+     "completed",
+     "Completed"
+    ],
+    [
+     "errored",
+     "Errored"
+    ],
+    [
+     "failed",
+     "Failed"
+    ]
+   ]
+  },
+  "JobNotificationChoices": {
+   "values": {
+    "NOTIFICATION_ALWAYS": "always",
+    "NOTIFICATION_ON_FAILURE": "on_failure",
+    "NOTIFICATION_NEVER": "never"
+   },
+   "choices": [
+    [
+     "always",
+     "Always"
+    ],
+    [
+     "on_failure",
+     "On failure"
+    ],
+    [
+     "never",
+     "Never"
+    ]
+   ]
+  },
+  "ObjectChangeActionChoices": {
+   "values": {
+    "ACTION_CREATE": "create",
+    "ACTION_UPDATE": "update",
+    "ACTION_DELETE": "delete"
+   },
+   "choices": [
+    [
+     "create",
+     "Created"
+    ],
+    [
+     "update",
+     "Updated"
+    ],
+    [
+     "delete",
+     "Deleted"
+    ]
+   ]
+  }
+ },
+ "dcim": {
+  "SiteStatusChoices": {
+   "values": {
+    "STATUS_PLANNED": "planned",
+    "STATUS_STAGING": "staging",
+    "STATUS_ACTIVE": "active",
+    "STATUS_DECOMMISSIONING": "decommissioning",
+    "STATUS_RETIRED": "retired"
+   },
+   "choices": [
+    [
+     "planned",
+     "Planned"
+    ],
+    [
+     "staging",
+     "Staging"
+    ],
+    [
+     "active",
+     "Active"
+    ],
+    [
+     "decommissioning",
+     "Decommissioning"
+    ],
+    [
+     "retired",
+     "Retired"
+    ]
+   ]
+  },
+  "LocationStatusChoices": {
+   "values": {
+    "STATUS_PLANNED": "planned",
+    "STATUS_STAGING": "staging",
+    "STATUS_ACTIVE": "active",
+    "STATUS_DECOMMISSIONING": "decommissioning",
+    "STATUS_RETIRED": "retired"
+   },
+   "choices": [
+    [
+     "planned",
+     "Planned"
+    ],
+    [
+     "staging",
+     "Staging"
+    ],
+    [
+     "active",
+     "Active"
+    ],
+    [
+     "decommissioning",
+     "Decommissioning"
+    ],
+    [
+     "retired",
+     "Retired"
+    ]
+   ]
+  },
+  "RackFormFactorChoices": {
+   "values": {
+    "TYPE_2POST": "2-post-frame",
+    "TYPE_4POST": "4-post-frame",
+    "TYPE_CABINET": "4-post-cabinet",
+    "TYPE_WALLFRAME": "wall-frame",
+    "TYPE_WALLFRAME_VERTICAL": "wall-frame-vertical",
+    "TYPE_WALLCABINET": "wall-cabinet",
+    "TYPE_WALLCABINET_VERTICAL": "wall-cabinet-vertical"
+   },
+   "choices": [
+    [
+     "2-post-frame",
+     "2-post frame"
+    ],
+    [
+     "4-post-frame",
+     "4-post frame"
+    ],
+    [
+     "4-post-cabinet",
+     "4-post cabinet"
+    ],
+    [
+     "wall-frame",
+     "Wall-mounted frame"
+    ],
+    [
+     "wall-frame-vertical",
+     "Wall-mounted frame (vertical)"
+    ],
+    [
+     "wall-cabinet",
+     "Wall-mounted cabinet"
+    ],
+    [
+     "wall-cabinet-vertical",
+     "Wall-mounted cabinet (vertical)"
+    ]
+   ]
+  },
+  "RackStatusChoices": {
+   "values": {
+    "STATUS_RESERVED": "reserved",
+    "STATUS_AVAILABLE": "available",
+    "STATUS_PLANNED": "planned",
+    "STATUS_ACTIVE": "active",
+    "STATUS_DEPRECATED": "deprecated"
+   },
+   "choices": [
+    [
+     "reserved",
+     "Reserved"
+    ],
+    [
+     "available",
+     "Available"
+    ],
+    [
+     "planned",
+     "Planned"
+    ],
+    [
+     "active",
+     "Active"
+    ],
+    [
+     "deprecated",
+     "Deprecated"
+    ]
+   ]
+  },
+  "RackDimensionUnitChoices": {
+   "values": {
+    "UNIT_MILLIMETER": "mm",
+    "UNIT_INCH": "in"
+   },
+   "choices": [
+    [
+     "mm",
+     "Millimeters"
+    ],
+    [
+     "in",
+     "Inches"
+    ]
+   ]
+  },
+  "RackElevationDetailRenderChoices": {
+   "values": {
+    "RENDER_JSON": "json",
+    "RENDER_SVG": "svg"
+   },
+   "choices": [
+    [
+     "json",
+     "json"
+    ],
+    [
+     "svg",
+     "svg"
+    ]
+   ]
+  },
+  "RackAirflowChoices": {
+   "values": {
+    "FRONT_TO_REAR": "front-to-rear",
+    "REAR_TO_FRONT": "rear-to-front"
+   },
+   "choices": [
+    [
+     "front-to-rear",
+     "Front to rear"
+    ],
+    [
+     "rear-to-front",
+     "Rear to front"
+    ]
+   ]
+  },
+  "RackReservationStatusChoices": {
+   "values": {
+    "STATUS_PENDING": "pending",
+    "STATUS_ACTIVE": "active",
+    "STATUS_STALE": "stale"
+   },
+   "choices": [
+    [
+     "pending",
+     "Pending"
+    ],
+    [
+     "active",
+     "Active"
+    ],
+    [
+     "stale",
+     "Stale"
+    ]
+   ]
+  },
+  "SubdeviceRoleChoices": {
+   "values": {
+    "ROLE_PARENT": "parent",
+    "ROLE_CHILD": "child"
+   },
+   "choices": [
+    [
+     "parent",
+     "Parent"
+    ],
+    [
+     "child",
+     "Child"
+    ]
+   ]
+  },
+  "DeviceFaceChoices": {
+   "values": {
+    "FACE_FRONT": "front",
+    "FACE_REAR": "rear"
+   },
+   "choices": [
+    [
+     "front",
+     "Front"
+    ],
+    [
+     "rear",
+     "Rear"
+    ]
+   ]
+  },
+  "DeviceStatusChoices": {
+   "values": {
+    "STATUS_OFFLINE": "offline",
+    "STATUS_ACTIVE": "active",
+    "STATUS_PLANNED": "planned",
+    "STATUS_STAGED": "staged",
+    "STATUS_FAILED": "failed",
+    "STATUS_INVENTORY": "inventory",
+    "STATUS_DECOMMISSIONING": "decommissioning"
+   },
+   "choices": [
+    [
+     "offline",
+     "Offline"
+    ],
+    [
+     "active",
+     "Active"
+    ],
+    [
+     "planned",
+     "Planned"
+    ],
+    [
+     "staged",
+     "Staged"
+    ],
+    [
+     "failed",
+     "Failed"
+    ],
+    [
+     "inventory",
+     "Inventory"
+    ],
+    [
+     "decommissioning",
+     "Decommissioning"
+    ]
+   ]
+  },
+  "DeviceAirflowChoices": {
+   "values": {
+    "AIRFLOW_FRONT_TO_REAR": "front-to-rear",
+    "AIRFLOW_REAR_TO_FRONT": "rear-to-front",
+    "AIRFLOW_LEFT_TO_RIGHT": "left-to-right",
+    "AIRFLOW_RIGHT_TO_LEFT": "right-to-left",
+    "AIRFLOW_SIDE_TO_REAR": "side-to-rear",
+    "AIRFLOW_REAR_TO_SIDE": "rear-to-side",
+    "AIRFLOW_BOTTOM_TO_TOP": "bottom-to-top",
+    "AIRFLOW_TOP_TO_BOTTOM": "top-to-bottom",
+    "AIRFLOW_PASSIVE": "passive",
+    "AIRFLOW_MIXED": "mixed"
+   },
+   "choices": [
+    [
+     "front-to-rear",
+     "Front to rear"
+    ],
+    [
+     "rear-to-front",
+     "Rear to front"
+    ],
+    [
+     "left-to-right",
+     "Left to right"
+    ],
+    [
+     "right-to-left",
+     "Right to left"
+    ],
+    [
+     "side-to-rear",
+     "Side to rear"
+    ],
+    [
+     "rear-to-side",
+     "Rear to side"
+    ],
+    [
+     "bottom-to-top",
+     "Bottom to top"
+    ],
+    [
+     "top-to-bottom",
+     "Top to bottom"
+    ],
+    [
+     "passive",
+     "Passive"
+    ],
+    [
+     "mixed",
+     "Mixed"
+    ]
+   ]
+  },
+  "ModuleStatusChoices": {
+   "values": {
+    "STATUS_OFFLINE": "offline",
+    "STATUS_ACTIVE": "active",
+    "STATUS_PLANNED": "planned",
+    "STATUS_STAGED": "staged",
+    "STATUS_FAILED": "failed",
+    "STATUS_DECOMMISSIONING": "decommissioning"
+   },
+   "choices": [
+    [
+     "offline",
+     "Offline"
+    ],
+    [
+     "active",
+     "Active"
+    ],
+    [
+     "planned",
+     "Planned"
+    ],
+    [
+     "staged",
+     "Staged"
+    ],
+    [
+     "failed",
+     "Failed"
+    ],
+    [
+     "decommissioning",
+     "Decommissioning"
+    ]
+   ]
+  },
+  "ModuleAirflowChoices": {
+   "values": {
+    "FRONT_TO_REAR": "front-to-rear",
+    "REAR_TO_FRONT": "rear-to-front",
+    "LEFT_TO_RIGHT": "left-to-right",
+    "RIGHT_TO_LEFT": "right-to-left",
+    "SIDE_TO_REAR": "side-to-rear",
+    "PASSIVE": "passive"
+   },
+   "choices": [
+    [
+     "front-to-rear",
+     "Front to rear"
+    ],
+    [
+     "rear-to-front",
+     "Rear to front"
+    ],
+    [
+     "left-to-right",
+     "Left to right"
+    ],
+    [
+     "right-to-left",
+     "Right to left"
+    ],
+    [
+     "side-to-rear",
+     "Side to rear"
+    ],
+    [
+     "passive",
+     "Passive"
+    ]
+   ]
+  },
+  "ConsolePortTypeChoices": {
+   "values": {
+    "TYPE_DE9": "de-9",
+    "TYPE_DB25": "db-25",
+    "TYPE_RJ11": "rj-11",
+    "TYPE_RJ12": "rj-12",
+    "TYPE_RJ45": "rj-45",
+    "TYPE_MINI_DIN_8": "mini-din-8",
+    "TYPE_USB_A": "usb-a",
+    "TYPE_USB_B": "usb-b",
+    "TYPE_USB_C": "usb-c",
+    "TYPE_USB_MINI_A": "usb-mini-a",
+    "TYPE_USB_MINI_B": "usb-mini-b",
+    "TYPE_USB_MICRO_A": "usb-micro-a",
+    "TYPE_USB_MICRO_B": "usb-micro-b",
+    "TYPE_USB_MICRO_AB": "usb-micro-ab",
+    "TYPE_OTHER": "other"
+   },
+   "choices": [
+    [
+     "Serial",
+     [
+      [
+       "de-9",
+       "DE-9"
+      ],
+      [
+       "db-25",
+       "DB-25"
+      ],
+      [
+       "rj-11",
+       "RJ-11"
+      ],
+      [
+       "rj-12",
+       "RJ-12"
+      ],
+      [
+       "rj-45",
+       "RJ-45"
+      ],
+      [
+       "mini-din-8",
+       "Mini-DIN 8"
+      ]
+     ]
+    ],
+    [
+     "USB",
+     [
+      [
+       "usb-a",
+       "USB Type A"
+      ],
+      [
+       "usb-b",
+       "USB Type B"
+      ],
+      [
+       "usb-c",
+       "USB Type C"
+      ],
+      [
+       "usb-mini-a",
+       "USB Mini A"
+      ],
+      [
+       "usb-mini-b",
+       "USB Mini B"
+      ],
+      [
+       "usb-micro-a",
+       "USB Micro A"
+      ],
+      [
+       "usb-micro-b",
+       "USB Micro B"
+      ],
+      [
+       "usb-micro-ab",
+       "USB Micro AB"
+      ]
+     ]
+    ],
+    [
+     "Other",
+     [
+      [
+       "other",
+       "Other"
+      ]
+     ]
+    ]
+   ]
+  },
+  "ConsolePortSpeedChoices": {
+   "values": {
+    "SPEED_1200": 1200,
+    "SPEED_2400": 2400,
+    "SPEED_4800": 4800,
+    "SPEED_9600": 9600,
+    "SPEED_19200": 19200,
+    "SPEED_38400": 38400,
+    "SPEED_57600": 57600,
+    "SPEED_115200": 115200
+   },
+   "choices": [
+    [
+     1200,
+     "1200 bps"
+    ],
+    [
+     2400,
+     "2400 bps"
+    ],
+    [
+     4800,
+     "4800 bps"
+    ],
+    [
+     9600,
+     "9600 bps"
+    ],
+    [
+     19200,
+     "19.2 kbps"
+    ],
+    [
+     38400,
+     "38.4 kbps"
+    ],
+    [
+     57600,
+     "57.6 kbps"
+    ],
+    [
+     115200,
+     "115.2 kbps"
+    ]
+   ]
+  },
+  "PowerOutletFeedLegChoices": {
+   "values": {
+    "FEED_LEG_A": "A",
+    "FEED_LEG_B": "B",
+    "FEED_LEG_C": "C"
+   },
+   "choices": [
+    [
+     "A",
+     "A"
+    ],
+    [
+     "B",
+     "B"
+    ],
+    [
+     "C",
+     "C"
+    ]
+   ]
+  },
+  "InterfaceKindChoices": {
+   "values": {
+    "KIND_PHYSICAL": "physical",
+    "KIND_VIRTUAL": "virtual",
+    "KIND_WIRELESS": "wireless"
+   },
+   "choices": [
+    [
+     "physical",
+     "Physical"
+    ],
+    [
+     "virtual",
+     "Virtual"
+    ],
+    [
+     "wireless",
+     "Wireless"
+    ]
+   ]
+  },
+  "InterfaceSpeedChoices": {
+   "values": {},
+   "choices": [
+    [
+     10000,
+     "10 Mbps"
+    ],
+    [
+     100000,
+     "100 Mbps"
+    ],
+    [
+     1000000,
+     "1 Gbps"
+    ],
+    [
+     2500000,
+     "2.5 Gbps"
+    ],
+    [
+     5000000,
+     "5 Gbps"
+    ],
+    [
+     10000000,
+     "10 Gbps"
+    ],
+    [
+     25000000,
+     "25 Gbps"
+    ],
+    [
+     40000000,
+     "40 Gbps"
+    ],
+    [
+     50000000,
+     "50 Gbps"
+    ],
+    [
+     100000000,
+     "100 Gbps"
+    ],
+    [
+     200000000,
+     "200 Gbps"
+    ],
+    [
+     400000000,
+     "400 Gbps"
+    ],
+    [
+     800000000,
+     "800 Gbps"
+    ],
+    [
+     1600000000,
+     "1.6 Tbps"
+    ]
+   ]
+  },
+  "InterfaceDuplexChoices": {
+   "values": {
+    "DUPLEX_HALF": "half",
+    "DUPLEX_FULL": "full",
+    "DUPLEX_AUTO": "auto"
+   },
+   "choices": [
+    [
+     "half",
+     "Half"
+    ],
+    [
+     "full",
+     "Full"
+    ],
+    [
+     "auto",
+     "Auto"
+    ]
+   ]
+  },
+  "InterfaceModeChoices": {
+   "values": {
+    "MODE_ACCESS": "access",
+    "MODE_TAGGED": "tagged",
+    "MODE_TAGGED_ALL": "tagged-all",
+    "MODE_Q_IN_Q": "q-in-q"
+   },
+   "choices": [
+    [
+     "access",
+     "Access"
+    ],
+    [
+     "tagged",
+     "Tagged"
+    ],
+    [
+     "tagged-all",
+     "Tagged (All)"
+    ],
+    [
+     "q-in-q",
+     "Q-in-Q (802.1ad)"
+    ]
+   ]
+  },
+  "InterfacePoEModeChoices": {
+   "values": {
+    "MODE_PD": "pd",
+    "MODE_PSE": "pse"
+   },
+   "choices": [
+    [
+     "pd",
+     "PD"
+    ],
+    [
+     "pse",
+     "PSE"
+    ]
+   ]
+  },
+  "LinkStatusChoices": {
+   "values": {
+    "STATUS_CONNECTED": "connected",
+    "STATUS_PLANNED": "planned",
+    "STATUS_DECOMMISSIONING": "decommissioning"
+   },
+   "choices": [
+    [
+     "connected",
+     "Connected"
+    ],
+    [
+     "planned",
+     "Planned"
+    ],
+    [
+     "decommissioning",
+     "Decommissioning"
+    ]
+   ]
+  },
+  "CableLengthUnitChoices": {
+   "values": {
+    "UNIT_KILOMETER": "km",
+    "UNIT_METER": "m",
+    "UNIT_CENTIMETER": "cm",
+    "UNIT_MILE": "mi",
+    "UNIT_FOOT": "ft",
+    "UNIT_INCH": "in"
+   },
+   "choices": [
+    [
+     "km",
+     "Kilometers"
+    ],
+    [
+     "m",
+     "Meters"
+    ],
+    [
+     "cm",
+     "Centimeters"
+    ],
+    [
+     "mi",
+     "Miles"
+    ],
+    [
+     "ft",
+     "Feet"
+    ],
+    [
+     "in",
+     "Inches"
+    ]
+   ]
+  },
+  "CableEndChoices": {
+   "values": {
+    "SIDE_A": "A",
+    "SIDE_B": "B"
+   },
+   "choices": [
+    [
+     "A",
+     "A"
+    ],
+    [
+     "B",
+     "B"
+    ]
+   ]
+  },
+  "PowerFeedStatusChoices": {
+   "values": {
+    "STATUS_OFFLINE": "offline",
+    "STATUS_ACTIVE": "active",
+    "STATUS_PLANNED": "planned",
+    "STATUS_FAILED": "failed"
+   },
+   "choices": [
+    [
+     "offline",
+     "Offline"
+    ],
+    [
+     "active",
+     "Active"
+    ],
+    [
+     "planned",
+     "Planned"
+    ],
+    [
+     "failed",
+     "Failed"
+    ]
+   ]
+  },
+  "PowerFeedTypeChoices": {
+   "values": {
+    "TYPE_PRIMARY": "primary",
+    "TYPE_REDUNDANT": "redundant"
+   },
+   "choices": [
+    [
+     "primary",
+     "Primary"
+    ],
+    [
+     "redundant",
+     "Redundant"
+    ]
+   ]
+  },
+  "PowerFeedSupplyChoices": {
+   "values": {
+    "SUPPLY_AC": "ac",
+    "SUPPLY_DC": "dc"
+   },
+   "choices": [
+    [
+     "ac",
+     "AC"
+    ],
+    [
+     "dc",
+     "DC"
+    ]
+   ]
+  },
+  "PowerFeedPhaseChoices": {
+   "values": {
+    "PHASE_SINGLE": "single-phase",
+    "PHASE_3PHASE": "three-phase"
+   },
+   "choices": [
+    [
+     "single-phase",
+     "Single phase"
+    ],
+    [
+     "three-phase",
+     "Three-phase"
+    ]
+   ]
+  },
+  "PowerOutletStatusChoices": {
+   "values": {
+    "STATUS_ENABLED": "enabled",
+    "STATUS_DISABLED": "disabled",
+    "STATUS_FAULTY": "faulty"
+   },
+   "choices": [
+    [
+     "enabled",
+     "Enabled"
+    ],
+    [
+     "disabled",
+     "Disabled"
+    ],
+    [
+     "faulty",
+     "Faulty"
+    ]
+   ]
+  },
+  "CoolingMethodChoices": {
+   "values": {
+    "METHOD_AIR": "air",
+    "METHOD_LIQUID": "liquid",
+    "METHOD_HYBRID": "hybrid",
+    "METHOD_IMMERSION": "immersion"
+   },
+   "choices": [
+    [
+     "air",
+     "Air"
+    ],
+    [
+     "liquid",
+     "Liquid"
+    ],
+    [
+     "hybrid",
+     "Hybrid"
+    ],
+    [
+     "immersion",
+     "Immersion"
+    ]
+   ]
+  },
+  "CoolingSourceTypeChoices": {
+   "values": {
+    "TYPE_CHILLER": "chiller",
+    "TYPE_COOLING_TOWER": "cooling-tower",
+    "TYPE_DRY_COOLER": "dry-cooler",
+    "TYPE_CRAC": "crac",
+    "TYPE_CRAH": "crah"
+   },
+   "choices": [
+    [
+     "chiller",
+     "Chiller"
+    ],
+    [
+     "cooling-tower",
+     "Cooling tower"
+    ],
+    [
+     "dry-cooler",
+     "Dry cooler"
+    ],
+    [
+     "crac",
+     "CRAC"
+    ],
+    [
+     "crah",
+     "CRAH"
+    ]
+   ]
+  },
+  "CoolingSourceStatusChoices": {
+   "values": {
+    "STATUS_OFFLINE": "offline",
+    "STATUS_ACTIVE": "active",
+    "STATUS_PLANNED": "planned",
+    "STATUS_FAILED": "failed"
+   },
+   "choices": [
+    [
+     "offline",
+     "Offline"
+    ],
+    [
+     "active",
+     "Active"
+    ],
+    [
+     "planned",
+     "Planned"
+    ],
+    [
+     "failed",
+     "Failed"
+    ]
+   ]
+  },
+  "CoolingFeedStatusChoices": {
+   "values": {
+    "STATUS_OFFLINE": "offline",
+    "STATUS_ACTIVE": "active",
+    "STATUS_PLANNED": "planned",
+    "STATUS_FAILED": "failed"
+   },
+   "choices": [
+    [
+     "offline",
+     "Offline"
+    ],
+    [
+     "active",
+     "Active"
+    ],
+    [
+     "planned",
+     "Planned"
+    ],
+    [
+     "failed",
+     "Failed"
+    ]
+   ]
+  },
+  "FluidTypeChoices": {
+   "values": {
+    "FLUID_WATER": "water",
+    "FLUID_WATER_GLYCOL": "water-glycol",
+    "FLUID_DIELECTRIC": "dielectric",
+    "FLUID_REFRIGERANT": "refrigerant"
+   },
+   "choices": [
+    [
+     "water",
+     "Water"
+    ],
+    [
+     "water-glycol",
+     "Water/glycol"
+    ],
+    [
+     "dielectric",
+     "Dielectric"
+    ],
+    [
+     "refrigerant",
+     "Refrigerant"
+    ]
+   ]
+  },
+  "RackCoolingCapabilityChoices": {
+   "values": {
+    "CAPABILITY_AIR_ONLY": "air-only",
+    "CAPABILITY_HYBRID": "hybrid",
+    "CAPABILITY_LIQUID_ONLY": "liquid-only"
+   },
+   "choices": [
+    [
+     "air-only",
+     "Air only"
+    ],
+    [
+     "hybrid",
+     "Hybrid"
+    ],
+    [
+     "liquid-only",
+     "Liquid only"
+    ]
+   ]
+  },
+  "CoolingConnectorTypeChoices": {
+   "values": {
+    "TYPE_UQD": "uqd",
+    "TYPE_UQDB": "uqdb",
+    "TYPE_QDC": "qdc",
+    "TYPE_CAMLOCK": "camlock",
+    "TYPE_NPT": "npt",
+    "TYPE_BSP": "bsp",
+    "TYPE_PROPRIETARY": "proprietary"
+   },
+   "choices": [
+    [
+     "uqd",
+     "UQD (Universal Quick Disconnect)"
+    ],
+    [
+     "uqdb",
+     "UQDB (Universal Quick Disconnect, Blind-mate)"
+    ],
+    [
+     "qdc",
+     "QDC (Quick Disconnect Coupling)"
+    ],
+    [
+     "camlock",
+     "Camlock (cam-and-groove)"
+    ],
+    [
+     "npt",
+     "NPT (threaded)"
+    ],
+    [
+     "bsp",
+     "BSP (threaded)"
+    ],
+    [
+     "proprietary",
+     "Proprietary"
+    ]
+   ]
+  },
+  "VirtualDeviceContextStatusChoices": {
+   "values": {
+    "STATUS_ACTIVE": "active",
+    "STATUS_PLANNED": "planned",
+    "STATUS_OFFLINE": "offline"
+   },
+   "choices": [
+    [
+     "active",
+     "Active"
+    ],
+    [
+     "planned",
+     "Planned"
+    ],
+    [
+     "offline",
+     "Offline"
+    ]
+   ]
+  },
+  "InventoryItemStatusChoices": {
+   "values": {
+    "STATUS_OFFLINE": "offline",
+    "STATUS_ACTIVE": "active",
+    "STATUS_PLANNED": "planned",
+    "STATUS_STAGED": "staged",
+    "STATUS_FAILED": "failed",
+    "STATUS_DECOMMISSIONING": "decommissioning"
+   },
+   "choices": [
+    [
+     "offline",
+     "Offline"
+    ],
+    [
+     "active",
+     "Active"
+    ],
+    [
+     "planned",
+     "Planned"
+    ],
+    [
+     "staged",
+     "Staged"
+    ],
+    [
+     "failed",
+     "Failed"
+    ],
+    [
+     "decommissioning",
+     "Decommissioning"
+    ]
+   ]
+  }
+ },
+ "extras": {
+  "CustomFieldTypeChoices": {
+   "values": {
+    "TYPE_TEXT": "text",
+    "TYPE_LONGTEXT": "longtext",
+    "TYPE_INTEGER": "integer",
+    "TYPE_DECIMAL": "decimal",
+    "TYPE_BOOLEAN": "boolean",
+    "TYPE_DATE": "date",
+    "TYPE_DATETIME": "datetime",
+    "TYPE_URL": "url",
+    "TYPE_JSON": "json",
+    "TYPE_SELECT": "select",
+    "TYPE_MULTISELECT": "multiselect",
+    "TYPE_OBJECT": "object",
+    "TYPE_MULTIOBJECT": "multiobject"
+   },
+   "choices": [
+    [
+     "text",
+     "Text"
+    ],
+    [
+     "longtext",
+     "Text (long)"
+    ],
+    [
+     "integer",
+     "Integer"
+    ],
+    [
+     "decimal",
+     "Decimal"
+    ],
+    [
+     "boolean",
+     "Boolean"
+    ],
+    [
+     "date",
+     "Date"
+    ],
+    [
+     "datetime",
+     "Date & time"
+    ],
+    [
+     "url",
+     "URL"
+    ],
+    [
+     "json",
+     "JSON"
+    ],
+    [
+     "select",
+     "Selection"
+    ],
+    [
+     "multiselect",
+     "Multiple selection"
+    ],
+    [
+     "object",
+     "Object"
+    ],
+    [
+     "multiobject",
+     "Multiple objects"
+    ]
+   ]
+  },
+  "CustomFieldStatusChoices": {
+   "values": {
+    "STATUS_ACTIVE": "active",
+    "STATUS_PROVISIONING": "provisioning",
+    "STATUS_DELETING": "deleting"
+   },
+   "choices": [
+    [
+     "active",
+     "Active"
+    ],
+    [
+     "provisioning",
+     "Provisioning"
+    ],
+    [
+     "deleting",
+     "Deleting"
+    ]
+   ]
+  },
+  "CustomFieldFilterLogicChoices": {
+   "values": {
+    "FILTER_DISABLED": "disabled",
+    "FILTER_LOOSE": "loose",
+    "FILTER_EXACT": "exact"
+   },
+   "choices": [
+    [
+     "disabled",
+     "Disabled"
+    ],
+    [
+     "loose",
+     "Loose"
+    ],
+    [
+     "exact",
+     "Exact"
+    ]
+   ]
+  },
+  "CustomFieldUIVisibleChoices": {
+   "values": {
+    "ALWAYS": "always",
+    "IF_SET": "if-set",
+    "HIDDEN": "hidden"
+   },
+   "choices": [
+    [
+     "always",
+     "Always"
+    ],
+    [
+     "if-set",
+     "If set"
+    ],
+    [
+     "hidden",
+     "Hidden"
+    ]
+   ]
+  },
+  "CustomFieldUIEditableChoices": {
+   "values": {
+    "YES": "yes",
+    "NO": "no",
+    "HIDDEN": "hidden"
+   },
+   "choices": [
+    [
+     "yes",
+     "Yes"
+    ],
+    [
+     "no",
+     "No"
+    ],
+    [
+     "hidden",
+     "Hidden"
+    ]
+   ]
+  },
+  "CustomFieldChoiceSetBaseChoices": {
+   "values": {
+    "IATA": "IATA",
+    "ISO_3166": "ISO_3166",
+    "UN_LOCODE": "UN_LOCODE"
+   },
+   "choices": [
+    [
+     "IATA",
+     "IATA (Airport codes)"
+    ],
+    [
+     "ISO_3166",
+     "ISO 3166 (Country codes)"
+    ],
+    [
+     "UN_LOCODE",
+     "UN/LOCODE (Location codes)"
+    ]
+   ]
+  },
+  "CustomFieldChoiceColorChoices": {
+   "values": {
+    "BLUE": "blue",
+    "INDIGO": "indigo",
+    "PURPLE": "purple",
+    "PINK": "pink",
+    "RED": "red",
+    "ORANGE": "orange",
+    "YELLOW": "yellow",
+    "GREEN": "green",
+    "TEAL": "teal",
+    "CYAN": "cyan",
+    "GRAY": "gray",
+    "BLACK": "black",
+    "WHITE": "white"
+   },
+   "choices": [
+    [
+     "blue",
+     "Blue"
+    ],
+    [
+     "indigo",
+     "Indigo"
+    ],
+    [
+     "purple",
+     "Purple"
+    ],
+    [
+     "pink",
+     "Pink"
+    ],
+    [
+     "red",
+     "Red"
+    ],
+    [
+     "orange",
+     "Orange"
+    ],
+    [
+     "yellow",
+     "Yellow"
+    ],
+    [
+     "green",
+     "Green"
+    ],
+    [
+     "teal",
+     "Teal"
+    ],
+    [
+     "cyan",
+     "Cyan"
+    ],
+    [
+     "gray",
+     "Gray"
+    ],
+    [
+     "black",
+     "Black"
+    ],
+    [
+     "white",
+     "White"
+    ]
+   ]
+  },
+  "BookmarkOrderingChoices": {
+   "values": {
+    "ORDERING_NEWEST": "-created",
+    "ORDERING_OLDEST": "created",
+    "ORDERING_ALPHABETICAL_AZ": "name",
+    "ORDERING_ALPHABETICAL_ZA": "-name"
+   },
+   "choices": [
+    [
+     "-created",
+     "Newest"
+    ],
+    [
+     "created",
+     "Oldest"
+    ],
+    [
+     "name",
+     "Alphabetical (A-Z)"
+    ],
+    [
+     "-name",
+     "Alphabetical (Z-A)"
+    ]
+   ]
+  },
+  "JournalEntryKindChoices": {
+   "values": {
+    "KIND_INFO": "info",
+    "KIND_SUCCESS": "success",
+    "KIND_WARNING": "warning",
+    "KIND_DANGER": "danger"
+   },
+   "choices": [
+    [
+     "info",
+     "Info"
+    ],
+    [
+     "success",
+     "Success"
+    ],
+    [
+     "warning",
+     "Warning"
+    ],
+    [
+     "danger",
+     "Danger"
+    ]
+   ]
+  },
+  "LogLevelChoices": {
+   "values": {
+    "LOG_DEBUG": "debug",
+    "LOG_INFO": "info",
+    "LOG_SUCCESS": "success",
+    "LOG_WARNING": "warning",
+    "LOG_FAILURE": "failure"
+   },
+   "choices": [
+    [
+     "debug",
+     "Debug"
+    ],
+    [
+     "info",
+     "Info"
+    ],
+    [
+     "success",
+     "Success"
+    ],
+    [
+     "warning",
+     "Warning"
+    ],
+    [
+     "failure",
+     "Failure"
+    ]
+   ]
+  },
+  "WebhookHttpMethodChoices": {
+   "values": {
+    "METHOD_GET": "GET",
+    "METHOD_POST": "POST",
+    "METHOD_PUT": "PUT",
+    "METHOD_PATCH": "PATCH",
+    "METHOD_DELETE": "DELETE"
+   },
+   "choices": [
+    [
+     "GET",
+     "GET"
+    ],
+    [
+     "POST",
+     "POST"
+    ],
+    [
+     "PUT",
+     "PUT"
+    ],
+    [
+     "PATCH",
+     "PATCH"
+    ],
+    [
+     "DELETE",
+     "DELETE"
+    ]
+   ]
+  },
+  "DashboardWidgetColorChoices": {
+   "values": {
+    "BLUE": "blue",
+    "INDIGO": "indigo",
+    "PURPLE": "purple",
+    "PINK": "pink",
+    "RED": "red",
+    "ORANGE": "orange",
+    "YELLOW": "yellow",
+    "GREEN": "green",
+    "TEAL": "teal",
+    "CYAN": "cyan",
+    "GRAY": "gray",
+    "BLACK": "black",
+    "WHITE": "white"
+   },
+   "choices": [
+    [
+     "blue",
+     "Blue"
+    ],
+    [
+     "indigo",
+     "Indigo"
+    ],
+    [
+     "purple",
+     "Purple"
+    ],
+    [
+     "pink",
+     "Pink"
+    ],
+    [
+     "red",
+     "Red"
+    ],
+    [
+     "orange",
+     "Orange"
+    ],
+    [
+     "yellow",
+     "Yellow"
+    ],
+    [
+     "green",
+     "Green"
+    ],
+    [
+     "teal",
+     "Teal"
+    ],
+    [
+     "cyan",
+     "Cyan"
+    ],
+    [
+     "gray",
+     "Gray"
+    ],
+    [
+     "black",
+     "Black"
+    ],
+    [
+     "white",
+     "White"
+    ]
+   ]
+  },
+  "EventRuleActionChoices": {
+   "values": {
+    "WEBHOOK": "webhook",
+    "SCRIPT": "script",
+    "NOTIFICATION": "notification"
+   },
+   "choices": []
+  }
+ },
+ "ipam": {
+  "IPAddressFamilyChoices": {
+   "values": {
+    "FAMILY_4": 4,
+    "FAMILY_6": 6
+   },
+   "choices": [
+    [
+     4,
+     "IPv4"
+    ],
+    [
+     6,
+     "IPv6"
+    ]
+   ]
+  },
+  "PrefixStatusChoices": {
+   "values": {
+    "STATUS_CONTAINER": "container",
+    "STATUS_ACTIVE": "active",
+    "STATUS_RESERVED": "reserved",
+    "STATUS_DEPRECATED": "deprecated"
+   },
+   "choices": [
+    [
+     "container",
+     "Container"
+    ],
+    [
+     "active",
+     "Active"
+    ],
+    [
+     "reserved",
+     "Reserved"
+    ],
+    [
+     "deprecated",
+     "Deprecated"
+    ]
+   ]
+  },
+  "IPRangeStatusChoices": {
+   "values": {
+    "STATUS_ACTIVE": "active",
+    "STATUS_RESERVED": "reserved",
+    "STATUS_DEPRECATED": "deprecated"
+   },
+   "choices": [
+    [
+     "active",
+     "Active"
+    ],
+    [
+     "reserved",
+     "Reserved"
+    ],
+    [
+     "deprecated",
+     "Deprecated"
+    ]
+   ]
+  },
+  "IPAddressStatusChoices": {
+   "values": {
+    "STATUS_ACTIVE": "active",
+    "STATUS_RESERVED": "reserved",
+    "STATUS_DEPRECATED": "deprecated",
+    "STATUS_DHCP": "dhcp",
+    "STATUS_SLAAC": "slaac"
+   },
+   "choices": [
+    [
+     "active",
+     "Active"
+    ],
+    [
+     "reserved",
+     "Reserved"
+    ],
+    [
+     "deprecated",
+     "Deprecated"
+    ],
+    [
+     "dhcp",
+     "DHCP"
+    ],
+    [
+     "slaac",
+     "SLAAC"
+    ]
+   ]
+  },
+  "IPAddressRoleChoices": {
+   "values": {
+    "ROLE_LOOPBACK": "loopback",
+    "ROLE_SECONDARY": "secondary",
+    "ROLE_ANYCAST": "anycast",
+    "ROLE_VIP": "vip",
+    "ROLE_VRRP": "vrrp",
+    "ROLE_HSRP": "hsrp",
+    "ROLE_GLBP": "glbp",
+    "ROLE_CARP": "carp"
+   },
+   "choices": [
+    [
+     "loopback",
+     "Loopback"
+    ],
+    [
+     "secondary",
+     "Secondary"
+    ],
+    [
+     "anycast",
+     "Anycast"
+    ],
+    [
+     "vip",
+     "VIP"
+    ],
+    [
+     "vrrp",
+     "VRRP"
+    ],
+    [
+     "hsrp",
+     "HSRP"
+    ],
+    [
+     "glbp",
+     "GLBP"
+    ],
+    [
+     "carp",
+     "CARP"
+    ]
+   ]
+  },
+  "FHRPGroupAuthTypeChoices": {
+   "values": {
+    "AUTHENTICATION_PLAINTEXT": "plaintext",
+    "AUTHENTICATION_MD5": "md5"
+   },
+   "choices": [
+    [
+     "plaintext",
+     "Plaintext"
+    ],
+    [
+     "md5",
+     "MD5"
+    ]
+   ]
+  },
+  "VLANStatusChoices": {
+   "values": {
+    "STATUS_ACTIVE": "active",
+    "STATUS_RESERVED": "reserved",
+    "STATUS_DEPRECATED": "deprecated"
+   },
+   "choices": [
+    [
+     "active",
+     "Active"
+    ],
+    [
+     "reserved",
+     "Reserved"
+    ],
+    [
+     "deprecated",
+     "Deprecated"
+    ]
+   ]
+  },
+  "VLANQinQRoleChoices": {
+   "values": {
+    "ROLE_SERVICE": "svlan",
+    "ROLE_CUSTOMER": "cvlan"
+   },
+   "choices": [
+    [
+     "svlan",
+     "Service"
+    ],
+    [
+     "cvlan",
+     "Customer"
+    ]
+   ]
+  },
+  "ServiceProtocolChoices": {
+   "values": {
+    "PROTOCOL_TCP": "tcp",
+    "PROTOCOL_UDP": "udp",
+    "PROTOCOL_SCTP": "sctp"
+   },
+   "choices": [
+    [
+     "tcp",
+     "TCP"
+    ],
+    [
+     "udp",
+     "UDP"
+    ],
+    [
+     "sctp",
+     "SCTP"
+    ]
+   ]
+  }
+ },
+ "netbox": {
+  "ColorChoices": {
+   "values": {
+    "COLOR_DARK_RED": "aa1409",
+    "COLOR_RED": "f44336",
+    "COLOR_PINK": "e91e63",
+    "COLOR_ROSE": "ffe4e1",
+    "COLOR_FUCHSIA": "ff66ff",
+    "COLOR_PURPLE": "9c27b0",
+    "COLOR_DARK_PURPLE": "673ab7",
+    "COLOR_INDIGO": "3f51b5",
+    "COLOR_BLUE": "2196f3",
+    "COLOR_LIGHT_BLUE": "03a9f4",
+    "COLOR_CYAN": "00bcd4",
+    "COLOR_TEAL": "009688",
+    "COLOR_AQUA": "00ffff",
+    "COLOR_DARK_GREEN": "2f6a31",
+    "COLOR_GREEN": "4caf50",
+    "COLOR_LIGHT_GREEN": "8bc34a",
+    "COLOR_LIME": "cddc39",
+    "COLOR_YELLOW": "ffeb3b",
+    "COLOR_AMBER": "ffc107",
+    "COLOR_ORANGE": "ff9800",
+    "COLOR_DARK_ORANGE": "ff5722",
+    "COLOR_BROWN": "795548",
+    "COLOR_LIGHT_GREY": "c0c0c0",
+    "COLOR_GREY": "9e9e9e",
+    "COLOR_DARK_GREY": "607d8b",
+    "COLOR_BLACK": "111111",
+    "COLOR_WHITE": "ffffff"
+   },
+   "choices": [
+    [
+     "aa1409",
+     "Dark Red"
+    ],
+    [
+     "f44336",
+     "Red"
+    ],
+    [
+     "e91e63",
+     "Pink"
+    ],
+    [
+     "ffe4e1",
+     "Rose"
+    ],
+    [
+     "ff66ff",
+     "Fuchsia"
+    ],
+    [
+     "9c27b0",
+     "Purple"
+    ],
+    [
+     "673ab7",
+     "Dark Purple"
+    ],
+    [
+     "3f51b5",
+     "Indigo"
+    ],
+    [
+     "2196f3",
+     "Blue"
+    ],
+    [
+     "03a9f4",
+     "Light Blue"
+    ],
+    [
+     "00bcd4",
+     "Cyan"
+    ],
+    [
+     "009688",
+     "Teal"
+    ],
+    [
+     "00ffff",
+     "Aqua"
+    ],
+    [
+     "2f6a31",
+     "Dark Green"
+    ],
+    [
+     "4caf50",
+     "Green"
+    ],
+    [
+     "8bc34a",
+     "Light Green"
+    ],
+    [
+     "cddc39",
+     "Lime"
+    ],
+    [
+     "ffeb3b",
+     "Yellow"
+    ],
+    [
+     "ffc107",
+     "Amber"
+    ],
+    [
+     "ff9800",
+     "Orange"
+    ],
+    [
+     "ff5722",
+     "Dark Orange"
+    ],
+    [
+     "795548",
+     "Brown"
+    ],
+    [
+     "c0c0c0",
+     "Light Grey"
+    ],
+    [
+     "9e9e9e",
+     "Grey"
+    ],
+    [
+     "607d8b",
+     "Dark Grey"
+    ],
+    [
+     "111111",
+     "Black"
+    ],
+    [
+     "ffffff",
+     "White"
+    ]
+   ]
+  },
+  "ButtonColorChoices": {
+   "values": {
+    "DEFAULT": "default",
+    "BLUE": "blue",
+    "INDIGO": "indigo",
+    "PURPLE": "purple",
+    "PINK": "pink",
+    "RED": "red",
+    "ORANGE": "orange",
+    "YELLOW": "yellow",
+    "GREEN": "green",
+    "TEAL": "teal",
+    "CYAN": "cyan",
+    "GRAY": "gray",
+    "GREY": "gray",
+    "BLACK": "black",
+    "WHITE": "white"
+   },
+   "choices": [
+    [
+     "default",
+     "Default"
+    ],
+    [
+     "blue",
+     "Blue"
+    ],
+    [
+     "indigo",
+     "Indigo"
+    ],
+    [
+     "purple",
+     "Purple"
+    ],
+    [
+     "pink",
+     "Pink"
+    ],
+    [
+     "red",
+     "Red"
+    ],
+    [
+     "orange",
+     "Orange"
+    ],
+    [
+     "yellow",
+     "Yellow"
+    ],
+    [
+     "green",
+     "Green"
+    ],
+    [
+     "teal",
+     "Teal"
+    ],
+    [
+     "cyan",
+     "Cyan"
+    ],
+    [
+     "gray",
+     "Gray"
+    ],
+    [
+     "black",
+     "Black"
+    ],
+    [
+     "white",
+     "White"
+    ]
+   ]
+  },
+  "ImportMethodChoices": {
+   "values": {
+    "DIRECT": "direct",
+    "UPLOAD": "upload",
+    "DATA_FILE": "datafile"
+   },
+   "choices": [
+    [
+     "direct",
+     "Direct"
+    ],
+    [
+     "upload",
+     "Upload"
+    ],
+    [
+     "datafile",
+     "Data file"
+    ]
+   ]
+  },
+  "ImportFormatChoices": {
+   "values": {
+    "AUTO": "auto",
+    "CSV": "csv",
+    "JSON": "json",
+    "YAML": "yaml"
+   },
+   "choices": [
+    [
+     "auto",
+     "Auto-detect"
+    ],
+    [
+     "csv",
+     "CSV"
+    ],
+    [
+     "json",
+     "JSON"
+    ],
+    [
+     "yaml",
+     "YAML"
+    ]
+   ]
+  },
+  "DistanceUnitChoices": {
+   "values": {
+    "UNIT_KILOMETER": "km",
+    "UNIT_METER": "m",
+    "UNIT_MILE": "mi",
+    "UNIT_FOOT": "ft"
+   },
+   "choices": [
+    [
+     "km",
+     "Kilometers"
+    ],
+    [
+     "m",
+     "Meters"
+    ],
+    [
+     "mi",
+     "Miles"
+    ],
+    [
+     "ft",
+     "Feet"
+    ]
+   ]
+  },
+  "WeightUnitChoices": {
+   "values": {
+    "UNIT_KILOGRAM": "kg",
+    "UNIT_GRAM": "g",
+    "UNIT_POUND": "lb",
+    "UNIT_OUNCE": "oz"
+   },
+   "choices": [
+    [
+     "kg",
+     "Kilograms"
+    ],
+    [
+     "g",
+     "Grams"
+    ],
+    [
+     "lb",
+     "Pounds"
+    ],
+    [
+     "oz",
+     "Ounces"
+    ]
+   ]
+  },
+  "DiameterUnitChoices": {
+   "values": {
+    "UNIT_MILLIMETER": "mm",
+    "UNIT_CENTIMETER": "cm",
+    "UNIT_INCH": "in"
+   },
+   "choices": [
+    [
+     "mm",
+     "Millimeters"
+    ],
+    [
+     "cm",
+     "Centimeters"
+    ],
+    [
+     "in",
+     "Inches"
+    ]
+   ]
+  },
+  "FlowRateUnitChoices": {
+   "values": {
+    "UNIT_LITERS_PER_MINUTE": "lpm",
+    "UNIT_CUBIC_METERS_PER_HOUR": "m3ph",
+    "UNIT_GALLONS_PER_MINUTE": "gpm"
+   },
+   "choices": [
+    [
+     "lpm",
+     "Liters per minute (L/min)"
+    ],
+    [
+     "m3ph",
+     "Cubic meters per hour (m³/h)"
+    ],
+    [
+     "gpm",
+     "Gallons per minute (GPM)"
+    ]
+   ]
+  }
+ },
+ "tenancy": {
+  "ContactPriorityChoices": {
+   "values": {
+    "PRIORITY_PRIMARY": "primary",
+    "PRIORITY_SECONDARY": "secondary",
+    "PRIORITY_TERTIARY": "tertiary",
+    "PRIORITY_INACTIVE": "inactive"
+   },
+   "choices": [
+    [
+     "primary",
+     "Primary"
+    ],
+    [
+     "secondary",
+     "Secondary"
+    ],
+    [
+     "tertiary",
+     "Tertiary"
+    ],
+    [
+     "inactive",
+     "Inactive"
+    ]
+   ]
+  }
+ },
+ "users": {
+  "TokenVersionChoices": {
+   "values": {
+    "V1": 1,
+    "V2": 2
+   },
+   "choices": [
+    [
+     1,
+     "v1"
+    ],
+    [
+     2,
+     "v2"
+    ]
+   ]
+  }
+ },
+ "virtualization": {
+  "ClusterStatusChoices": {
+   "values": {
+    "STATUS_PLANNED": "planned",
+    "STATUS_STAGING": "staging",
+    "STATUS_ACTIVE": "active",
+    "STATUS_DECOMMISSIONING": "decommissioning",
+    "STATUS_OFFLINE": "offline"
+   },
+   "choices": [
+    [
+     "planned",
+     "Planned"
+    ],
+    [
+     "staging",
+     "Staging"
+    ],
+    [
+     "active",
+     "Active"
+    ],
+    [
+     "decommissioning",
+     "Decommissioning"
+    ],
+    [
+     "offline",
+     "Offline"
+    ]
+   ]
+  },
+  "VirtualMachineStatusChoices": {
+   "values": {
+    "STATUS_OFFLINE": "offline",
+    "STATUS_ACTIVE": "active",
+    "STATUS_PLANNED": "planned",
+    "STATUS_STAGED": "staged",
+    "STATUS_FAILED": "failed",
+    "STATUS_DECOMMISSIONING": "decommissioning",
+    "STATUS_PAUSED": "paused"
+   },
+   "choices": [
+    [
+     "offline",
+     "Offline"
+    ],
+    [
+     "active",
+     "Active"
+    ],
+    [
+     "planned",
+     "Planned"
+    ],
+    [
+     "staged",
+     "Staged"
+    ],
+    [
+     "failed",
+     "Failed"
+    ],
+    [
+     "decommissioning",
+     "Decommissioning"
+    ],
+    [
+     "paused",
+     "Paused"
+    ]
+   ]
+  },
+  "VirtualMachineStartOnBootChoices": {
+   "values": {
+    "STATUS_ON": "on",
+    "STATUS_OFF": "off",
+    "STATUS_LAST_STATE": "laststate"
+   },
+   "choices": [
+    [
+     "on",
+     "On"
+    ],
+    [
+     "off",
+     "Off"
+    ],
+    [
+     "laststate",
+     "Last State"
+    ]
+   ]
+  }
+ },
+ "vpn": {
+  "TunnelStatusChoices": {
+   "values": {
+    "STATUS_PLANNED": "planned",
+    "STATUS_ACTIVE": "active",
+    "STATUS_DISABLED": "disabled"
+   },
+   "choices": [
+    [
+     "planned",
+     "Planned"
+    ],
+    [
+     "active",
+     "Active"
+    ],
+    [
+     "disabled",
+     "Disabled"
+    ]
+   ]
+  },
+  "TunnelEncapsulationChoices": {
+   "values": {
+    "ENCAP_GRE": "gre",
+    "ENCAP_IPSEC_TRANSPORT": "ipsec-transport",
+    "ENCAP_IPSEC_TUNNEL": "ipsec-tunnel",
+    "ENCAP_IP_IP": "ip-ip",
+    "ENCAP_L2TP": "l2tp",
+    "ENCAP_OPENVPN": "openvpn",
+    "ENCAP_PPTP": "pptp",
+    "ENCAP_WIREGUARD": "wireguard"
+   },
+   "choices": [
+    [
+     "ipsec-transport",
+     "IPsec - Transport"
+    ],
+    [
+     "ipsec-tunnel",
+     "IPsec - Tunnel"
+    ],
+    [
+     "ip-ip",
+     "IP-in-IP"
+    ],
+    [
+     "gre",
+     "GRE"
+    ],
+    [
+     "wireguard",
+     "WireGuard"
+    ],
+    [
+     "openvpn",
+     "OpenVPN"
+    ],
+    [
+     "l2tp",
+     "L2TP"
+    ],
+    [
+     "pptp",
+     "PPTP"
+    ]
+   ]
+  },
+  "TunnelTerminationTypeChoices": {
+   "values": {
+    "TYPE_DEVICE": "dcim.device",
+    "TYPE_VIRTUALMACHINE": "virtualization.virtualmachine"
+   },
+   "choices": [
+    [
+     "dcim.device",
+     "Device"
+    ],
+    [
+     "virtualization.virtualmachine",
+     "Virtual Machine"
+    ]
+   ]
+  },
+  "TunnelTerminationRoleChoices": {
+   "values": {
+    "ROLE_PEER": "peer",
+    "ROLE_HUB": "hub",
+    "ROLE_SPOKE": "spoke"
+   },
+   "choices": [
+    [
+     "peer",
+     "Peer"
+    ],
+    [
+     "hub",
+     "Hub"
+    ],
+    [
+     "spoke",
+     "Spoke"
+    ]
+   ]
+  },
+  "IKEVersionChoices": {
+   "values": {
+    "VERSION_1": 1,
+    "VERSION_2": 2
+   },
+   "choices": [
+    [
+     1,
+     "IKEv1"
+    ],
+    [
+     2,
+     "IKEv2"
+    ]
+   ]
+  },
+  "IKEModeChoices": {
+   "values": {
+    "AGGRESSIVE": "aggressive",
+    "MAIN": "main"
+   },
+   "choices": [
+    [
+     "aggressive",
+     "Aggressive"
+    ],
+    [
+     "main",
+     "Main"
+    ]
+   ]
+  },
+  "AuthenticationMethodChoices": {
+   "values": {
+    "PRESHARED_KEYS": "preshared-keys",
+    "CERTIFICATES": "certificates",
+    "RSA_SIGNATURES": "rsa-signatures",
+    "DSA_SIGNATURES": "dsa-signatures"
+   },
+   "choices": [
+    [
+     "preshared-keys",
+     "Pre-shared keys"
+    ],
+    [
+     "certificates",
+     "Certificates"
+    ],
+    [
+     "rsa-signatures",
+     "RSA signatures"
+    ],
+    [
+     "dsa-signatures",
+     "DSA signatures"
+    ]
+   ]
+  },
+  "IPSecModeChoices": {
+   "values": {
+    "ESP": "esp",
+    "AH": "ah"
+   },
+   "choices": [
+    [
+     "esp",
+     "ESP"
+    ],
+    [
+     "ah",
+     "AH"
+    ]
+   ]
+  },
+  "EncryptionAlgorithmChoices": {
+   "values": {
+    "ENCRYPTION_AES128_CBC": "aes-128-cbc",
+    "ENCRYPTION_AES128_GCM": "aes-128-gcm",
+    "ENCRYPTION_AES192_CBC": "aes-192-cbc",
+    "ENCRYPTION_AES192_GCM": "aes-192-gcm",
+    "ENCRYPTION_AES256_CBC": "aes-256-cbc",
+    "ENCRYPTION_AES256_GCM": "aes-256-gcm",
+    "ENCRYPTION_3DES": "3des-cbc",
+    "ENCRYPTION_DES": "des-cbc"
+   },
+   "choices": [
+    [
+     "aes-128-cbc",
+     "128-bit AES (CBC)"
+    ],
+    [
+     "aes-128-gcm",
+     "128-bit AES (GCM)"
+    ],
+    [
+     "aes-192-cbc",
+     "192-bit AES (CBC)"
+    ],
+    [
+     "aes-192-gcm",
+     "192-bit AES (GCM)"
+    ],
+    [
+     "aes-256-cbc",
+     "256-bit AES (CBC)"
+    ],
+    [
+     "aes-256-gcm",
+     "256-bit AES (GCM)"
+    ],
+    [
+     "3des-cbc",
+     "3DES"
+    ],
+    [
+     "des-cbc",
+     "DES"
+    ]
+   ]
+  },
+  "AuthenticationAlgorithmChoices": {
+   "values": {
+    "AUTH_HMAC_SHA1": "hmac-sha1",
+    "AUTH_HMAC_SHA256": "hmac-sha256",
+    "AUTH_HMAC_SHA384": "hmac-sha384",
+    "AUTH_HMAC_SHA512": "hmac-sha512",
+    "AUTH_HMAC_MD5": "hmac-md5"
+   },
+   "choices": [
+    [
+     "hmac-sha1",
+     "SHA-1 HMAC"
+    ],
+    [
+     "hmac-sha256",
+     "SHA-256 HMAC"
+    ],
+    [
+     "hmac-sha384",
+     "SHA-384 HMAC"
+    ],
+    [
+     "hmac-sha512",
+     "SHA-512 HMAC"
+    ],
+    [
+     "hmac-md5",
+     "MD5 HMAC"
+    ]
+   ]
+  },
+  "L2VPNTypeChoices": {
+   "values": {
+    "TYPE_VPLS": "vpls",
+    "TYPE_VPWS": "vpws",
+    "TYPE_EPL": "epl",
+    "TYPE_EVPL": "evpl",
+    "TYPE_EPLAN": "ep-lan",
+    "TYPE_EVPLAN": "evp-lan",
+    "TYPE_EPTREE": "ep-tree",
+    "TYPE_EVPTREE": "evp-tree",
+    "TYPE_VXLAN": "vxlan",
+    "TYPE_VXLAN_EVPN": "vxlan-evpn",
+    "TYPE_MPLS_EVPN": "mpls-evpn",
+    "TYPE_PBB_EVPN": "pbb-evpn",
+    "TYPE_EVPN_VPWS": "evpn-vpws",
+    "TYPE_SPB": "spb"
+   },
+   "choices": [
+    [
+     "VPLS",
+     [
+      [
+       "vpws",
+       "VPWS"
+      ],
+      [
+       "vpls",
+       "VPLS"
+      ]
+     ]
+    ],
+    [
+     "VXLAN",
+     [
+      [
+       "vxlan",
+       "VXLAN"
+      ],
+      [
+       "vxlan-evpn",
+       "VXLAN-EVPN"
+      ]
+     ]
+    ],
+    [
+     "L2VPN E-VPN",
+     [
+      [
+       "mpls-evpn",
+       "MPLS EVPN"
+      ],
+      [
+       "pbb-evpn",
+       "PBB EVPN"
+      ],
+      [
+       "evpn-vpws",
+       "EVPN VPWS"
+      ]
+     ]
+    ],
+    [
+     "E-Line",
+     [
+      [
+       "epl",
+       "EPL"
+      ],
+      [
+       "evpl",
+       "EVPL"
+      ]
+     ]
+    ],
+    [
+     "E-LAN",
+     [
+      [
+       "ep-lan",
+       "Ethernet Private LAN"
+      ],
+      [
+       "evp-lan",
+       "Ethernet Virtual Private LAN"
+      ]
+     ]
+    ],
+    [
+     "E-Tree",
+     [
+      [
+       "ep-tree",
+       "Ethernet Private Tree"
+      ],
+      [
+       "evp-tree",
+       "Ethernet Virtual Private Tree"
+      ]
+     ]
+    ],
+    [
+     "Other",
+     [
+      [
+       "spb",
+       "SPB"
+      ]
+     ]
+    ]
+   ]
+  },
+  "L2VPNStatusChoices": {
+   "values": {
+    "STATUS_ACTIVE": "active",
+    "STATUS_PLANNED": "planned",
+    "STATUS_DECOMMISSIONING": "decommissioning"
+   },
+   "choices": [
+    [
+     "active",
+     "Active"
+    ],
+    [
+     "planned",
+     "Planned"
+    ],
+    [
+     "decommissioning",
+     "Decommissioning"
+    ]
+   ]
+  }
+ },
+ "wireless": {
+  "WirelessRoleChoices": {
+   "values": {
+    "ROLE_AP": "ap",
+    "ROLE_STATION": "station"
+   },
+   "choices": [
+    [
+     "ap",
+     "Access point"
+    ],
+    [
+     "station",
+     "Station"
+    ]
+   ]
+  },
+  "WirelessLANStatusChoices": {
+   "values": {
+    "STATUS_ACTIVE": "active",
+    "STATUS_RESERVED": "reserved",
+    "STATUS_DISABLED": "disabled",
+    "STATUS_DEPRECATED": "deprecated"
+   },
+   "choices": [
+    [
+     "active",
+     "Active"
+    ],
+    [
+     "reserved",
+     "Reserved"
+    ],
+    [
+     "disabled",
+     "Disabled"
+    ],
+    [
+     "deprecated",
+     "Deprecated"
+    ]
+   ]
+  },
+  "WirelessChannelChoices": {
+   "values": {
+    "CHANNEL_24G_1": "2.4g-1-2412-22",
+    "CHANNEL_24G_2": "2.4g-2-2417-22",
+    "CHANNEL_24G_3": "2.4g-3-2422-22",
+    "CHANNEL_24G_4": "2.4g-4-2427-22",
+    "CHANNEL_24G_5": "2.4g-5-2432-22",
+    "CHANNEL_24G_6": "2.4g-6-2437-22",
+    "CHANNEL_24G_7": "2.4g-7-2442-22",
+    "CHANNEL_24G_8": "2.4g-8-2447-22",
+    "CHANNEL_24G_9": "2.4g-9-2452-22",
+    "CHANNEL_24G_10": "2.4g-10-2457-22",
+    "CHANNEL_24G_11": "2.4g-11-2462-22",
+    "CHANNEL_24G_12": "2.4g-12-2467-22",
+    "CHANNEL_24G_13": "2.4g-13-2472-22",
+    "CHANNEL_5G_32": "5g-32-5160-20",
+    "CHANNEL_5G_34": "5g-34-5170-40",
+    "CHANNEL_5G_36": "5g-36-5180-20",
+    "CHANNEL_5G_38": "5g-38-5190-40",
+    "CHANNEL_5G_40": "5g-40-5200-20",
+    "CHANNEL_5G_42": "5g-42-5210-80",
+    "CHANNEL_5G_44": "5g-44-5220-20",
+    "CHANNEL_5G_46": "5g-46-5230-40",
+    "CHANNEL_5G_48": "5g-48-5240-20",
+    "CHANNEL_5G_50": "5g-50-5250-160",
+    "CHANNEL_5G_52": "5g-52-5260-20",
+    "CHANNEL_5G_54": "5g-54-5270-40",
+    "CHANNEL_5G_56": "5g-56-5280-20",
+    "CHANNEL_5G_58": "5g-58-5290-80",
+    "CHANNEL_5G_60": "5g-60-5300-20",
+    "CHANNEL_5G_62": "5g-62-5310-40",
+    "CHANNEL_5G_64": "5g-64-5320-20",
+    "CHANNEL_5G_100": "5g-100-5500-20",
+    "CHANNEL_5G_102": "5g-102-5510-40",
+    "CHANNEL_5G_104": "5g-104-5520-20",
+    "CHANNEL_5G_106": "5g-106-5530-80",
+    "CHANNEL_5G_108": "5g-108-5540-20",
+    "CHANNEL_5G_110": "5g-110-5550-40",
+    "CHANNEL_5G_112": "5g-112-5560-20",
+    "CHANNEL_5G_114": "5g-114-5570-160",
+    "CHANNEL_5G_116": "5g-116-5580-20",
+    "CHANNEL_5G_118": "5g-118-5590-40",
+    "CHANNEL_5G_120": "5g-120-5600-20",
+    "CHANNEL_5G_122": "5g-122-5610-80",
+    "CHANNEL_5G_124": "5g-124-5620-20",
+    "CHANNEL_5G_126": "5g-126-5630-40",
+    "CHANNEL_5G_128": "5g-128-5640-20",
+    "CHANNEL_5G_132": "5g-132-5660-20",
+    "CHANNEL_5G_134": "5g-134-5670-40",
+    "CHANNEL_5G_136": "5g-136-5680-20",
+    "CHANNEL_5G_138": "5g-138-5690-80",
+    "CHANNEL_5G_140": "5g-140-5700-20",
+    "CHANNEL_5G_142": "5g-142-5710-40",
+    "CHANNEL_5G_144": "5g-144-5720-20",
+    "CHANNEL_5G_149": "5g-149-5745-20",
+    "CHANNEL_5G_151": "5g-151-5755-40",
+    "CHANNEL_5G_153": "5g-153-5765-20",
+    "CHANNEL_5G_155": "5g-155-5775-80",
+    "CHANNEL_5G_157": "5g-157-5785-20",
+    "CHANNEL_5G_159": "5g-159-5795-40",
+    "CHANNEL_5G_161": "5g-161-5805-20",
+    "CHANNEL_5G_163": "5g-163-5815-160",
+    "CHANNEL_5G_165": "5g-165-5825-20",
+    "CHANNEL_5G_167": "5g-167-5835-40",
+    "CHANNEL_5G_169": "5g-169-5845-20",
+    "CHANNEL_5G_171": "5g-171-5855-80",
+    "CHANNEL_5G_173": "5g-173-5865-20",
+    "CHANNEL_5G_175": "5g-175-5875-40",
+    "CHANNEL_5G_177": "5g-177-5885-20",
+    "CHANNEL_6G_1": "6g-1-5955-20",
+    "CHANNEL_6G_3": "6g-3-5965-40",
+    "CHANNEL_6G_5": "6g-5-5975-20",
+    "CHANNEL_6G_7": "6g-7-5985-80",
+    "CHANNEL_6G_9": "6g-9-5995-20",
+    "CHANNEL_6G_11": "6g-11-6005-40",
+    "CHANNEL_6G_13": "6g-13-6015-20",
+    "CHANNEL_6G_15": "6g-15-6025-160",
+    "CHANNEL_6G_17": "6g-17-6035-20",
+    "CHANNEL_6G_19": "6g-19-6045-40",
+    "CHANNEL_6G_21": "6g-21-6055-20",
+    "CHANNEL_6G_23": "6g-23-6065-80",
+    "CHANNEL_6G_25": "6g-25-6075-20",
+    "CHANNEL_6G_27": "6g-27-6085-40",
+    "CHANNEL_6G_29": "6g-29-6095-20",
+    "CHANNEL_6G_31": "6g-31-6105-320",
+    "CHANNEL_6G_33": "6g-33-6115-20",
+    "CHANNEL_6G_35": "6g-35-6125-40",
+    "CHANNEL_6G_37": "6g-37-6135-20",
+    "CHANNEL_6G_39": "6g-39-6145-80",
+    "CHANNEL_6G_41": "6g-41-6155-20",
+    "CHANNEL_6G_43": "6g-43-6165-40",
+    "CHANNEL_6G_45": "6g-45-6175-20",
+    "CHANNEL_6G_47": "6g-47-6185-160",
+    "CHANNEL_6G_49": "6g-49-6195-20",
+    "CHANNEL_6G_51": "6g-51-6205-40",
+    "CHANNEL_6G_53": "6g-53-6215-20",
+    "CHANNEL_6G_55": "6g-55-6225-80",
+    "CHANNEL_6G_57": "6g-57-6235-20",
+    "CHANNEL_6G_59": "6g-59-6245-40",
+    "CHANNEL_6G_61": "6g-61-6255-20",
+    "CHANNEL_6G_65": "6g-65-6275-20",
+    "CHANNEL_6G_67": "6g-67-6285-40",
+    "CHANNEL_6G_69": "6g-69-6295-20",
+    "CHANNEL_6G_71": "6g-71-6305-80",
+    "CHANNEL_6G_73": "6g-73-6315-20",
+    "CHANNEL_6G_75": "6g-75-6325-40",
+    "CHANNEL_6G_77": "6g-77-6335-20",
+    "CHANNEL_6G_79": "6g-79-6345-160",
+    "CHANNEL_6G_81": "6g-81-6355-20",
+    "CHANNEL_6G_83": "6g-83-6365-40",
+    "CHANNEL_6G_85": "6g-85-6375-20",
+    "CHANNEL_6G_87": "6g-87-6385-80",
+    "CHANNEL_6G_89": "6g-89-6395-20",
+    "CHANNEL_6G_91": "6g-91-6405-40",
+    "CHANNEL_6G_93": "6g-93-6415-20",
+    "CHANNEL_6G_95": "6g-95-6425-320",
+    "CHANNEL_6G_97": "6g-97-6435-20",
+    "CHANNEL_6G_99": "6g-99-6445-40",
+    "CHANNEL_6G_101": "6g-101-6455-20",
+    "CHANNEL_6G_103": "6g-103-6465-80",
+    "CHANNEL_6G_105": "6g-105-6475-20",
+    "CHANNEL_6G_107": "6g-107-6485-40",
+    "CHANNEL_6G_109": "6g-109-6495-20",
+    "CHANNEL_6G_111": "6g-111-6505-160",
+    "CHANNEL_6G_113": "6g-113-6515-20",
+    "CHANNEL_6G_115": "6g-115-6525-40",
+    "CHANNEL_6G_117": "6g-117-6535-20",
+    "CHANNEL_6G_119": "6g-119-6545-80",
+    "CHANNEL_6G_121": "6g-121-6555-20",
+    "CHANNEL_6G_123": "6g-123-6565-40",
+    "CHANNEL_6G_125": "6g-125-6575-20",
+    "CHANNEL_6G_129": "6g-129-6595-20",
+    "CHANNEL_6G_131": "6g-131-6605-40",
+    "CHANNEL_6G_133": "6g-133-6615-20",
+    "CHANNEL_6G_135": "6g-135-6625-80",
+    "CHANNEL_6G_137": "6g-137-6635-20",
+    "CHANNEL_6G_139": "6g-139-6645-40",
+    "CHANNEL_6G_141": "6g-141-6655-20",
+    "CHANNEL_6G_143": "6g-143-6665-160",
+    "CHANNEL_6G_145": "6g-145-6675-20",
+    "CHANNEL_6G_147": "6g-147-6685-40",
+    "CHANNEL_6G_149": "6g-149-6695-20",
+    "CHANNEL_6G_151": "6g-151-6705-80",
+    "CHANNEL_6G_153": "6g-153-6715-20",
+    "CHANNEL_6G_155": "6g-155-6725-40",
+    "CHANNEL_6G_157": "6g-157-6735-20",
+    "CHANNEL_6G_159": "6g-159-6745-320",
+    "CHANNEL_6G_161": "6g-161-6755-20",
+    "CHANNEL_6G_163": "6g-163-6765-40",
+    "CHANNEL_6G_165": "6g-165-6775-20",
+    "CHANNEL_6G_167": "6g-167-6785-80",
+    "CHANNEL_6G_169": "6g-169-6795-20",
+    "CHANNEL_6G_171": "6g-171-6805-40",
+    "CHANNEL_6G_173": "6g-173-6815-20",
+    "CHANNEL_6G_175": "6g-175-6825-160",
+    "CHANNEL_6G_177": "6g-177-6835-20",
+    "CHANNEL_6G_179": "6g-179-6845-40",
+    "CHANNEL_6G_181": "6g-181-6855-20",
+    "CHANNEL_6G_183": "6g-183-6865-80",
+    "CHANNEL_6G_185": "6g-185-6875-20",
+    "CHANNEL_6G_187": "6g-187-6885-40",
+    "CHANNEL_6G_189": "6g-189-6895-20",
+    "CHANNEL_6G_193": "6g-193-6915-20",
+    "CHANNEL_6G_195": "6g-195-6925-40",
+    "CHANNEL_6G_197": "6g-197-6935-20",
+    "CHANNEL_6G_199": "6g-199-6945-80",
+    "CHANNEL_6G_201": "6g-201-6955-20",
+    "CHANNEL_6G_203": "6g-203-6965-40",
+    "CHANNEL_6G_205": "6g-205-6975-20",
+    "CHANNEL_6G_207": "6g-207-6985-160",
+    "CHANNEL_6G_209": "6g-209-6995-20",
+    "CHANNEL_6G_211": "6g-211-7005-40",
+    "CHANNEL_6G_213": "6g-213-7015-20",
+    "CHANNEL_6G_215": "6g-215-7025-80",
+    "CHANNEL_6G_217": "6g-217-7035-20",
+    "CHANNEL_6G_219": "6g-219-7045-40",
+    "CHANNEL_6G_221": "6g-221-7055-20",
+    "CHANNEL_6G_225": "6g-225-7075-20",
+    "CHANNEL_6G_227": "6g-227-7085-40",
+    "CHANNEL_6G_229": "6g-229-7095-20",
+    "CHANNEL_6G_233": "6g-233-7115-20",
+    "CHANNEL_60G_1": "60g-1-58320-2160",
+    "CHANNEL_60G_2": "60g-2-60480-2160",
+    "CHANNEL_60G_3": "60g-3-62640-2160",
+    "CHANNEL_60G_4": "60g-4-64800-2160",
+    "CHANNEL_60G_5": "60g-5-66960-2160",
+    "CHANNEL_60G_6": "60g-6-69120-2160",
+    "CHANNEL_60G_9": "60g-9-59400-4320",
+    "CHANNEL_60G_10": "60g-10-61560-4320",
+    "CHANNEL_60G_11": "60g-11-63720-4320",
+    "CHANNEL_60G_12": "60g-12-65880-4320",
+    "CHANNEL_60G_13": "60g-13-68040-4320",
+    "CHANNEL_60G_17": "60g-17-60480-6480",
+    "CHANNEL_60G_18": "60g-18-62640-6480",
+    "CHANNEL_60G_19": "60g-19-64800-6480",
+    "CHANNEL_60G_20": "60g-20-66960-6480",
+    "CHANNEL_60G_25": "60g-25-61560-6480",
+    "CHANNEL_60G_26": "60g-26-63720-6480",
+    "CHANNEL_60G_27": "60g-27-65880-6480"
+   },
+   "choices": [
+    [
+     "2.4 GHz (802.11b/g/n/ax)",
+     [
+      [
+       "2.4g-1-2412-22",
+       "1 (2412 MHz)"
+      ],
+      [
+       "2.4g-2-2417-22",
+       "2 (2417 MHz)"
+      ],
+      [
+       "2.4g-3-2422-22",
+       "3 (2422 MHz)"
+      ],
+      [
+       "2.4g-4-2427-22",
+       "4 (2427 MHz)"
+      ],
+      [
+       "2.4g-5-2432-22",
+       "5 (2432 MHz)"
+      ],
+      [
+       "2.4g-6-2437-22",
+       "6 (2437 MHz)"
+      ],
+      [
+       "2.4g-7-2442-22",
+       "7 (2442 MHz)"
+      ],
+      [
+       "2.4g-8-2447-22",
+       "8 (2447 MHz)"
+      ],
+      [
+       "2.4g-9-2452-22",
+       "9 (2452 MHz)"
+      ],
+      [
+       "2.4g-10-2457-22",
+       "10 (2457 MHz)"
+      ],
+      [
+       "2.4g-11-2462-22",
+       "11 (2462 MHz)"
+      ],
+      [
+       "2.4g-12-2467-22",
+       "12 (2467 MHz)"
+      ],
+      [
+       "2.4g-13-2472-22",
+       "13 (2472 MHz)"
+      ]
+     ]
+    ],
+    [
+     "5 GHz (802.11a/n/ac/ax)",
+     [
+      [
+       "5g-32-5160-20",
+       "32 (5160/20 MHz)"
+      ],
+      [
+       "5g-34-5170-40",
+       "34 (5170/40 MHz)"
+      ],
+      [
+       "5g-36-5180-20",
+       "36 (5180/20 MHz)"
+      ],
+      [
+       "5g-38-5190-40",
+       "38 (5190/40 MHz)"
+      ],
+      [
+       "5g-40-5200-20",
+       "40 (5200/20 MHz)"
+      ],
+      [
+       "5g-42-5210-80",
+       "42 (5210/80 MHz)"
+      ],
+      [
+       "5g-44-5220-20",
+       "44 (5220/20 MHz)"
+      ],
+      [
+       "5g-46-5230-40",
+       "46 (5230/40 MHz)"
+      ],
+      [
+       "5g-48-5240-20",
+       "48 (5240/20 MHz)"
+      ],
+      [
+       "5g-50-5250-160",
+       "50 (5250/160 MHz)"
+      ],
+      [
+       "5g-52-5260-20",
+       "52 (5260/20 MHz)"
+      ],
+      [
+       "5g-54-5270-40",
+       "54 (5270/40 MHz)"
+      ],
+      [
+       "5g-56-5280-20",
+       "56 (5280/20 MHz)"
+      ],
+      [
+       "5g-58-5290-80",
+       "58 (5290/80 MHz)"
+      ],
+      [
+       "5g-60-5300-20",
+       "60 (5300/20 MHz)"
+      ],
+      [
+       "5g-62-5310-40",
+       "62 (5310/40 MHz)"
+      ],
+      [
+       "5g-64-5320-20",
+       "64 (5320/20 MHz)"
+      ],
+      [
+       "5g-100-5500-20",
+       "100 (5500/20 MHz)"
+      ],
+      [
+       "5g-102-5510-40",
+       "102 (5510/40 MHz)"
+      ],
+      [
+       "5g-104-5520-20",
+       "104 (5520/20 MHz)"
+      ],
+      [
+       "5g-106-5530-80",
+       "106 (5530/80 MHz)"
+      ],
+      [
+       "5g-108-5540-20",
+       "108 (5540/20 MHz)"
+      ],
+      [
+       "5g-110-5550-40",
+       "110 (5550/40 MHz)"
+      ],
+      [
+       "5g-112-5560-20",
+       "112 (5560/20 MHz)"
+      ],
+      [
+       "5g-114-5570-160",
+       "114 (5570/160 MHz)"
+      ],
+      [
+       "5g-116-5580-20",
+       "116 (5580/20 MHz)"
+      ],
+      [
+       "5g-118-5590-40",
+       "118 (5590/40 MHz)"
+      ],
+      [
+       "5g-120-5600-20",
+       "120 (5600/20 MHz)"
+      ],
+      [
+       "5g-122-5610-80",
+       "122 (5610/80 MHz)"
+      ],
+      [
+       "5g-124-5620-20",
+       "124 (5620/20 MHz)"
+      ],
+      [
+       "5g-126-5630-40",
+       "126 (5630/40 MHz)"
+      ],
+      [
+       "5g-128-5640-20",
+       "128 (5640/20 MHz)"
+      ],
+      [
+       "5g-132-5660-20",
+       "132 (5660/20 MHz)"
+      ],
+      [
+       "5g-134-5670-40",
+       "134 (5670/40 MHz)"
+      ],
+      [
+       "5g-136-5680-20",
+       "136 (5680/20 MHz)"
+      ],
+      [
+       "5g-138-5690-80",
+       "138 (5690/80 MHz)"
+      ],
+      [
+       "5g-140-5700-20",
+       "140 (5700/20 MHz)"
+      ],
+      [
+       "5g-142-5710-40",
+       "142 (5710/40 MHz)"
+      ],
+      [
+       "5g-144-5720-20",
+       "144 (5720/20 MHz)"
+      ],
+      [
+       "5g-149-5745-20",
+       "149 (5745/20 MHz)"
+      ],
+      [
+       "5g-151-5755-40",
+       "151 (5755/40 MHz)"
+      ],
+      [
+       "5g-153-5765-20",
+       "153 (5765/20 MHz)"
+      ],
+      [
+       "5g-155-5775-80",
+       "155 (5775/80 MHz)"
+      ],
+      [
+       "5g-157-5785-20",
+       "157 (5785/20 MHz)"
+      ],
+      [
+       "5g-159-5795-40",
+       "159 (5795/40 MHz)"
+      ],
+      [
+       "5g-161-5805-20",
+       "161 (5805/20 MHz)"
+      ],
+      [
+       "5g-163-5815-160",
+       "163 (5815/160 MHz)"
+      ],
+      [
+       "5g-165-5825-20",
+       "165 (5825/20 MHz)"
+      ],
+      [
+       "5g-167-5835-40",
+       "167 (5835/40 MHz)"
+      ],
+      [
+       "5g-169-5845-20",
+       "169 (5845/20 MHz)"
+      ],
+      [
+       "5g-171-5855-80",
+       "171 (5855/80 MHz)"
+      ],
+      [
+       "5g-173-5865-20",
+       "173 (5865/20 MHz)"
+      ],
+      [
+       "5g-175-5875-40",
+       "175 (5875/40 MHz)"
+      ],
+      [
+       "5g-177-5885-20",
+       "177 (5885/20 MHz)"
+      ]
+     ]
+    ],
+    [
+     "6 GHz (802.11ax)",
+     [
+      [
+       "6g-1-5955-20",
+       "1 (5955/20 MHz)"
+      ],
+      [
+       "6g-3-5965-40",
+       "3 (5965/40 MHz)"
+      ],
+      [
+       "6g-5-5975-20",
+       "5 (5975/20 MHz)"
+      ],
+      [
+       "6g-7-5985-80",
+       "7 (5985/80 MHz)"
+      ],
+      [
+       "6g-9-5995-20",
+       "9 (5995/20 MHz)"
+      ],
+      [
+       "6g-11-6005-40",
+       "11 (6005/40 MHz)"
+      ],
+      [
+       "6g-13-6015-20",
+       "13 (6015/20 MHz)"
+      ],
+      [
+       "6g-15-6025-160",
+       "15 (6025/160 MHz)"
+      ],
+      [
+       "6g-17-6035-20",
+       "17 (6035/20 MHz)"
+      ],
+      [
+       "6g-19-6045-40",
+       "19 (6045/40 MHz)"
+      ],
+      [
+       "6g-21-6055-20",
+       "21 (6055/20 MHz)"
+      ],
+      [
+       "6g-23-6065-80",
+       "23 (6065/80 MHz)"
+      ],
+      [
+       "6g-25-6075-20",
+       "25 (6075/20 MHz)"
+      ],
+      [
+       "6g-27-6085-40",
+       "27 (6085/40 MHz)"
+      ],
+      [
+       "6g-29-6095-20",
+       "29 (6095/20 MHz)"
+      ],
+      [
+       "6g-31-6105-320",
+       "31 (6105/320 MHz)"
+      ],
+      [
+       "6g-33-6115-20",
+       "33 (6115/20 MHz)"
+      ],
+      [
+       "6g-35-6125-40",
+       "35 (6125/40 MHz)"
+      ],
+      [
+       "6g-37-6135-20",
+       "37 (6135/20 MHz)"
+      ],
+      [
+       "6g-39-6145-80",
+       "39 (6145/80 MHz)"
+      ],
+      [
+       "6g-41-6155-20",
+       "41 (6155/20 MHz)"
+      ],
+      [
+       "6g-43-6165-40",
+       "43 (6165/40 MHz)"
+      ],
+      [
+       "6g-45-6175-20",
+       "45 (6175/20 MHz)"
+      ],
+      [
+       "6g-47-6185-160",
+       "47 (6185/160 MHz)"
+      ],
+      [
+       "6g-49-6195-20",
+       "49 (6195/20 MHz)"
+      ],
+      [
+       "6g-51-6205-40",
+       "51 (6205/40 MHz)"
+      ],
+      [
+       "6g-53-6215-20",
+       "53 (6215/20 MHz)"
+      ],
+      [
+       "6g-55-6225-80",
+       "55 (6225/80 MHz)"
+      ],
+      [
+       "6g-57-6235-20",
+       "57 (6235/20 MHz)"
+      ],
+      [
+       "6g-59-6245-40",
+       "59 (6245/40 MHz)"
+      ],
+      [
+       "6g-61-6255-20",
+       "61 (6255/20 MHz)"
+      ],
+      [
+       "6g-65-6275-20",
+       "65 (6275/20 MHz)"
+      ],
+      [
+       "6g-67-6285-40",
+       "67 (6285/40 MHz)"
+      ],
+      [
+       "6g-69-6295-20",
+       "69 (6295/20 MHz)"
+      ],
+      [
+       "6g-71-6305-80",
+       "71 (6305/80 MHz)"
+      ],
+      [
+       "6g-73-6315-20",
+       "73 (6315/20 MHz)"
+      ],
+      [
+       "6g-75-6325-40",
+       "75 (6325/40 MHz)"
+      ],
+      [
+       "6g-77-6335-20",
+       "77 (6335/20 MHz)"
+      ],
+      [
+       "6g-79-6345-160",
+       "79 (6345/160 MHz)"
+      ],
+      [
+       "6g-81-6355-20",
+       "81 (6355/20 MHz)"
+      ],
+      [
+       "6g-83-6365-40",
+       "83 (6365/40 MHz)"
+      ],
+      [
+       "6g-85-6375-20",
+       "85 (6375/20 MHz)"
+      ],
+      [
+       "6g-87-6385-80",
+       "87 (6385/80 MHz)"
+      ],
+      [
+       "6g-89-6395-20",
+       "89 (6395/20 MHz)"
+      ],
+      [
+       "6g-91-6405-40",
+       "91 (6405/40 MHz)"
+      ],
+      [
+       "6g-93-6415-20",
+       "93 (6415/20 MHz)"
+      ],
+      [
+       "6g-95-6425-320",
+       "95 (6425/320 MHz)"
+      ],
+      [
+       "6g-97-6435-20",
+       "97 (6435/20 MHz)"
+      ],
+      [
+       "6g-99-6445-40",
+       "99 (6445/40 MHz)"
+      ],
+      [
+       "6g-101-6455-20",
+       "101 (6455/20 MHz)"
+      ],
+      [
+       "6g-103-6465-80",
+       "103 (6465/80 MHz)"
+      ],
+      [
+       "6g-105-6475-20",
+       "105 (6475/20 MHz)"
+      ],
+      [
+       "6g-107-6485-40",
+       "107 (6485/40 MHz)"
+      ],
+      [
+       "6g-109-6495-20",
+       "109 (6495/20 MHz)"
+      ],
+      [
+       "6g-111-6505-160",
+       "111 (6505/160 MHz)"
+      ],
+      [
+       "6g-113-6515-20",
+       "113 (6515/20 MHz)"
+      ],
+      [
+       "6g-115-6525-40",
+       "115 (6525/40 MHz)"
+      ],
+      [
+       "6g-117-6535-20",
+       "117 (6535/20 MHz)"
+      ],
+      [
+       "6g-119-6545-80",
+       "119 (6545/80 MHz)"
+      ],
+      [
+       "6g-121-6555-20",
+       "121 (6555/20 MHz)"
+      ],
+      [
+       "6g-123-6565-40",
+       "123 (6565/40 MHz)"
+      ],
+      [
+       "6g-125-6575-20",
+       "125 (6575/20 MHz)"
+      ],
+      [
+       "6g-129-6595-20",
+       "129 (6595/20 MHz)"
+      ],
+      [
+       "6g-131-6605-40",
+       "131 (6605/40 MHz)"
+      ],
+      [
+       "6g-133-6615-20",
+       "133 (6615/20 MHz)"
+      ],
+      [
+       "6g-135-6625-80",
+       "135 (6625/80 MHz)"
+      ],
+      [
+       "6g-137-6635-20",
+       "137 (6635/20 MHz)"
+      ],
+      [
+       "6g-139-6645-40",
+       "139 (6645/40 MHz)"
+      ],
+      [
+       "6g-141-6655-20",
+       "141 (6655/20 MHz)"
+      ],
+      [
+       "6g-143-6665-160",
+       "143 (6665/160 MHz)"
+      ],
+      [
+       "6g-145-6675-20",
+       "145 (6675/20 MHz)"
+      ],
+      [
+       "6g-147-6685-40",
+       "147 (6685/40 MHz)"
+      ],
+      [
+       "6g-149-6695-20",
+       "149 (6695/20 MHz)"
+      ],
+      [
+       "6g-151-6705-80",
+       "151 (6705/80 MHz)"
+      ],
+      [
+       "6g-153-6715-20",
+       "153 (6715/20 MHz)"
+      ],
+      [
+       "6g-155-6725-40",
+       "155 (6725/40 MHz)"
+      ],
+      [
+       "6g-157-6735-20",
+       "157 (6735/20 MHz)"
+      ],
+      [
+       "6g-159-6745-320",
+       "159 (6745/320 MHz)"
+      ],
+      [
+       "6g-161-6755-20",
+       "161 (6755/20 MHz)"
+      ],
+      [
+       "6g-163-6765-40",
+       "163 (6765/40 MHz)"
+      ],
+      [
+       "6g-165-6775-20",
+       "165 (6775/20 MHz)"
+      ],
+      [
+       "6g-167-6785-80",
+       "167 (6785/80 MHz)"
+      ],
+      [
+       "6g-169-6795-20",
+       "169 (6795/20 MHz)"
+      ],
+      [
+       "6g-171-6805-40",
+       "171 (6805/40 MHz)"
+      ],
+      [
+       "6g-173-6815-20",
+       "173 (6815/20 MHz)"
+      ],
+      [
+       "6g-175-6825-160",
+       "175 (6825/160 MHz)"
+      ],
+      [
+       "6g-177-6835-20",
+       "177 (6835/20 MHz)"
+      ],
+      [
+       "6g-179-6845-40",
+       "179 (6845/40 MHz)"
+      ],
+      [
+       "6g-181-6855-20",
+       "181 (6855/20 MHz)"
+      ],
+      [
+       "6g-183-6865-80",
+       "183 (6865/80 MHz)"
+      ],
+      [
+       "6g-185-6875-20",
+       "185 (6875/20 MHz)"
+      ],
+      [
+       "6g-187-6885-40",
+       "187 (6885/40 MHz)"
+      ],
+      [
+       "6g-189-6895-20",
+       "189 (6895/20 MHz)"
+      ],
+      [
+       "6g-193-6915-20",
+       "193 (6915/20 MHz)"
+      ],
+      [
+       "6g-195-6925-40",
+       "195 (6925/40 MHz)"
+      ],
+      [
+       "6g-197-6935-20",
+       "197 (6935/20 MHz)"
+      ],
+      [
+       "6g-199-6945-80",
+       "199 (6945/80 MHz)"
+      ],
+      [
+       "6g-201-6955-20",
+       "201 (6955/20 MHz)"
+      ],
+      [
+       "6g-203-6965-40",
+       "203 (6965/40 MHz)"
+      ],
+      [
+       "6g-205-6975-20",
+       "205 (6975/20 MHz)"
+      ],
+      [
+       "6g-207-6985-160",
+       "207 (6985/160 MHz)"
+      ],
+      [
+       "6g-209-6995-20",
+       "209 (6995/20 MHz)"
+      ],
+      [
+       "6g-211-7005-40",
+       "211 (7005/40 MHz)"
+      ],
+      [
+       "6g-213-7015-20",
+       "213 (7015/20 MHz)"
+      ],
+      [
+       "6g-215-7025-80",
+       "215 (7025/80 MHz)"
+      ],
+      [
+       "6g-217-7035-20",
+       "217 (7035/20 MHz)"
+      ],
+      [
+       "6g-219-7045-40",
+       "219 (7045/40 MHz)"
+      ],
+      [
+       "6g-221-7055-20",
+       "221 (7055/20 MHz)"
+      ],
+      [
+       "6g-225-7075-20",
+       "225 (7075/20 MHz)"
+      ],
+      [
+       "6g-227-7085-40",
+       "227 (7085/40 MHz)"
+      ],
+      [
+       "6g-229-7095-20",
+       "229 (7095/20 MHz)"
+      ],
+      [
+       "6g-233-7115-20",
+       "233 (7115/20 MHz)"
+      ]
+     ]
+    ],
+    [
+     "60 GHz (802.11ad/ay)",
+     [
+      [
+       "60g-1-58320-2160",
+       "1 (58.32/2.16 GHz)"
+      ],
+      [
+       "60g-2-60480-2160",
+       "2 (60.48/2.16 GHz)"
+      ],
+      [
+       "60g-3-62640-2160",
+       "3 (62.64/2.16 GHz)"
+      ],
+      [
+       "60g-4-64800-2160",
+       "4 (64.80/2.16 GHz)"
+      ],
+      [
+       "60g-5-66960-2160",
+       "5 (66.96/2.16 GHz)"
+      ],
+      [
+       "60g-6-69120-2160",
+       "6 (69.12/2.16 GHz)"
+      ],
+      [
+       "60g-9-59400-4320",
+       "9 (59.40/4.32 GHz)"
+      ],
+      [
+       "60g-10-61560-4320",
+       "10 (61.56/4.32 GHz)"
+      ],
+      [
+       "60g-11-63720-4320",
+       "11 (63.72/4.32 GHz)"
+      ],
+      [
+       "60g-12-65880-4320",
+       "12 (65.88/4.32 GHz)"
+      ],
+      [
+       "60g-13-68040-4320",
+       "13 (68.04/4.32 GHz)"
+      ],
+      [
+       "60g-17-60480-6480",
+       "17 (60.48/6.48 GHz)"
+      ],
+      [
+       "60g-18-62640-6480",
+       "18 (62.64/6.48 GHz)"
+      ],
+      [
+       "60g-19-64800-6480",
+       "19 (64.80/6.48 GHz)"
+      ],
+      [
+       "60g-20-66960-6480",
+       "20 (66.96/6.48 GHz)"
+      ],
+      [
+       "60g-25-61560-6480",
+       "25 (61.56/8.64 GHz)"
+      ],
+      [
+       "60g-26-63720-6480",
+       "26 (63.72/8.64 GHz)"
+      ],
+      [
+       "60g-27-65880-6480",
+       "27 (65.88/8.64 GHz)"
+      ]
+     ]
+    ]
+   ]
+  },
+  "WirelessAuthTypeChoices": {
+   "values": {
+    "TYPE_OPEN": "open",
+    "TYPE_WEP": "wep",
+    "TYPE_WPA_PERSONAL": "wpa-personal",
+    "TYPE_WPA_ENTERPRISE": "wpa-enterprise"
+   },
+   "choices": [
+    [
+     "open",
+     "Open"
+    ],
+    [
+     "wep",
+     "WEP"
+    ],
+    [
+     "wpa-personal",
+     "WPA Personal (PSK)"
+    ],
+    [
+     "wpa-enterprise",
+     "WPA Enterprise"
+    ]
+   ]
+  },
+  "WirelessAuthCipherChoices": {
+   "values": {
+    "CIPHER_AUTO": "auto",
+    "CIPHER_TKIP": "tkip",
+    "CIPHER_AES": "aes"
+   },
+   "choices": [
+    [
+     "auto",
+     "Auto"
+    ],
+    [
+     "tkip",
+     "TKIP"
+    ],
+    [
+     "aes",
+     "AES"
+    ]
+   ]
+  }
+ }
+}

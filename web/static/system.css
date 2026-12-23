@@ -1,0 +1,31 @@
+/* Search */
+mark { background: color-mix(in srgb, var(--hue) 28%, transparent); color: inherit; border-radius: 3px; padding: 0 .1em; }
+.hits td > small { display: block; }
+.hits .heading th { color: var(--ink); font-size: .95rem; padding-top: 1.1rem; }
+.about { display: flex; flex-wrap: wrap; gap: .1rem 1rem; }
+.kinds { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem; }
+.kinds a:not(.quiet) { border: 1px solid var(--line); border-radius: 6px; padding: .2rem .6rem; font-size: .9rem; text-decoration: none; }
+.kinds a.on { border-color: var(--hue); background: color-mix(in srgb, var(--hue) 14%, transparent); }
+.kinds .quiet { align-self: center; }
+
+/* System */
+.log { font-size: .92rem; }
+.log td:first-child { min-width: 0; white-space: nowrap; }
+.schema details { border-top: 1px solid var(--line); padding: .45rem 0; }
+.schema summary { cursor: pointer; }
+.schema h3 { font-size: .85rem; font-weight: 550; color: var(--soft); margin: .8rem 0 .2rem; }
+.schema td, .schema th { padding: .25rem .8rem .25rem 0; }
+.doers { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/* Configurations */
+.bar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: .8rem; } .bar h2 { margin: 0 auto 0 0; }
+pre.code { background: var(--raise); border-radius: 8px; padding: .8rem 1rem; line-height: 1.5; tab-size: 4; max-height: 75vh; }
+pre.notice { white-space: pre-wrap; }
+.menu { position: relative; } .menu summary { list-style: none; cursor: pointer; } .menu summary::-webkit-details-marker { display: none; }
+.menu summary::after { content: " ▾"; color: var(--soft); }
+.menu > div { position: absolute; right: 0; z-index: 20; min-width: 11rem; margin-top: .3rem; padding: .3rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 30px #0005; }
+.menu > div a { display: block; padding: .4rem .7rem; border-radius: 6px; text-decoration: none; } .menu > div a:hover { background: color-mix(in srgb, var(--hue) 14%, transparent); }
+.api-type { border-top: 1px solid var(--line); padding: .45rem 0; }
+.api-type summary { cursor: pointer; display: flex; gap: 1rem; justify-content: space-between; flex-wrap: wrap; }
+.api-type summary .mono { opacity: .65; }
+.api-filters code { margin-right: .4rem; }

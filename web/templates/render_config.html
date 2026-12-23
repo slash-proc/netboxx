@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% block content %}
+{% include "_object.html" %}
+<section class="card">
+  <header class="bar">
+    <h2>{% if config.template == "" %}Configuration{% else if config.href == "" %}{{ config.template }}{% else %}<a href="{{ config.href }}">{{ config.template }}</a>{% endif %}</h2>
+    {% if length(config.choices) > 0 %}<form method="get"><select name="config_template_id" aria-label="Template" data-submit>{% if config.template == "" %}<option value="">Choose a template</option>{% endif %}{% for c in config.choices %}<option value="{{ c.id }}" {% if c.on %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select><noscript><button class="button">Show</button></noscript></form>{% endif %}
+    {% if config.ok %}<button type="button" class="button" data-copy="#configuration">Copy</button><a class="button" href="{{ config.download }}">Download</a>{% endif %}
+  </header>
+  {% if config.error != "" %}<pre class="notice bad">{{ config.error }}</pre>{% else if config.ok %}<pre id="configuration" class="code">{{ config.text }}</pre>{% else %}<p class="empty">No template is assigned to this object, its role or its platform.</p>{% endif %}
+</section>
+{% endblock %}

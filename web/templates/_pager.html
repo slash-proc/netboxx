@@ -1,0 +1,4 @@
+{% if paging.total > 0 %}
+<footer class="pager"><span>{{ paging.first }}–{{ paging.last }} of {{ paging.total }}</span>
+  <span class="turn">{% if paging.previous != "" %}<a href="{{ paging.previous }}">Previous</a>{% endif %}{% if paging.next != "" %}<a href="{{ paging.next }}">Next</a>{% endif %}</span></footer>
+{% endif %}

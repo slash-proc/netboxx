@@ -156,6 +156,9 @@ with tempfile.TemporaryDirectory() as folder:
         same(b.submit("/dcim/sites/1/edit/", {}), 303, "save without a change")
         same(json.loads(b.ask("GET", "/api/dcim/sites/1/") and b.text)["last_updated"], seen, "is no change")
 
+        same(b.submit("/users/users/add/", {"username": "chief", "password": "Correct-Horse-9", "confirm_password": "Correct-Horse-9", "is_active": "on", "_administrator": "on"}), 303, "add an administrator")
+        chief = next(u["id"] for u in json.loads(b.ask("GET", "/api/users/users/?username=chief") and b.text)["results"])
+        same(["_administrator", "on"] in Form(b.text if b.ask("GET", f"/users/users/{chief}/edit/") else "", f"/users/users/{chief}/edit/").values, True, "who is one from the start")
         same(b.submit(f"/users/users/{bob}/edit/", {"_administrator": "on"}), 303, "make bob an administrator")
         same(other.ask("GET", settings), 200, "who now sees the settings")
         same("_administrator" in (other.ask("GET", f"/users/users/{bob}/edit/") and other.text), False, "but cannot change that for themselves")

@@ -1,0 +1,7 @@
+<section class="card">
+<h2>FHRP groups</h2>
+{% if length(groups) == 0 %}<p class="empty">None.</p>{% else %}
+<ul class="plain">{% for g in groups %}<li><a href="{{ g.href }}">{{ g.name }}</a> <span class="count">priority {{ g.priority }}</span></li>{% endfor %}</ul>
+{% endif %}
+{% if add != "" %}<p><a class="button" href="{{ add }}">Add</a></p>{% endif %}
+</section>

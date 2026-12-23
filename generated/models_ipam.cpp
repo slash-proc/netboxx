@@ -14,7 +14,7 @@ constexpr Field a0[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | 
     {"rir", "rir_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "ipam.rir", OnDelete::Protect, "", {}},
     {"tenant", "tenant_id", Type::ForeignKey, "ForeignKey", Null | Blank | Editable, 0, 0, "tenancy.tenant", OnDelete::Protect, "", {}},
     {"date_added", "date_added", Type::Date, "DateField", Null | Blank | Editable, 0, 0, "", OnDelete::None, "", {}}};
-constexpr ManyToMany a1[] = {{"tags", "extras.tag", "extras.taggeditem"}};
+constexpr ManyToMany a1[] = {{"tags", "extras.tag", "extras.taggeditem", false}};
 constexpr string_view a2[] = {"prefix", "pk"};
 constexpr string_view a3[] = {"Bookmarks",
     "ChangeLogging",
@@ -250,8 +250,8 @@ constexpr Field a35[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique |
     {"parent_object_type", "parent_object_type_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "contenttypes.contenttype", OnDelete::Protect, "", {}},
     {"parent_object_id", "parent_object_id", Type::Integer, "PositiveBigIntegerField", Editable, 0, 0, "", OnDelete::None, "", {}},
     {"name", "name", Type::Text, "CharField", Editable, 100, 0, "", OnDelete::None, "", {}}};
-constexpr ManyToMany a36[] = {{"tags", "extras.tag", "extras.taggeditem"},
-    {"ipaddresses", "ipam.ipaddress", "ipam.service_ipaddresses"}};
+constexpr ManyToMany a36[] = {{"tags", "extras.tag", "extras.taggeditem", false},
+    {"ipaddresses", "ipam.ipaddress", "ipam.service_ipaddresses", true}};
 constexpr GenericFk a37[] = {{"parent", "parent_object_type", "parent_object_id"}};
 constexpr string_view a38[] = {"name", "id"};
 constexpr Field a39[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
@@ -339,9 +339,9 @@ constexpr Field a50[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique |
     {"rd", "rd", Type::Text, "CharField", Null | Blank | Unique | Editable, 21, 0, "", OnDelete::None, "", {}},
     {"tenant", "tenant_id", Type::ForeignKey, "ForeignKey", Null | Blank | Editable, 0, 0, "tenancy.tenant", OnDelete::Protect, "", {}},
     {"enforce_unique", "enforce_unique", Type::Boolean, "BooleanField", Editable, 0, 0, "", OnDelete::None, "true", {}}};
-constexpr ManyToMany a51[] = {{"tags", "extras.tag", "extras.taggeditem"},
-    {"import_targets", "ipam.routetarget", "ipam.vrf_import_targets"},
-    {"export_targets", "ipam.routetarget", "ipam.vrf_export_targets"}};
+constexpr ManyToMany a51[] = {{"tags", "extras.tag", "extras.taggeditem", false},
+    {"import_targets", "ipam.routetarget", "ipam.vrf_import_targets", true},
+    {"export_targets", "ipam.routetarget", "ipam.vrf_export_targets", true}};
 constexpr string_view a52[] = {"name", "rd", "pk"};
 constexpr Field a53[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"vrf", "vrf_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "ipam.vrf", OnDelete::Cascade, "", {}},

@@ -1,0 +1,43 @@
+/* Drawings of racks and cable paths, on pages and as files of their own. */
+svg.rack, svg.path {
+  color-scheme: light dark;
+  --d-case: light-dark(#fbfafc, #100f15); --d-line: light-dark(#dcd8e2, #2c2937); --d-text: light-dark(#6b6777, #8f8a9d); --d-ink: light-dark(#1b1922, #f3f1f7);
+  --d-hue: light-dark(#d9471f, #ff7f57); --d-hold: light-dark(#a86800, #ffbd4a);
+  font-family: Inter, system-ui, sans-serif; display: block; max-width: 100%; height: auto;
+}
+:root[data-theme=light] svg.rack, :root[data-theme=light] svg.path { color-scheme: light; }
+:root[data-theme=dark] svg.rack, :root[data-theme=dark] svg.path { color-scheme: dark; }
+.rack a, .path a { cursor: pointer; text-decoration: none; }
+.rack .case { fill: var(--d-case); stroke: var(--d-line); stroke-width: 1.5; }
+.rack .hole { fill: var(--d-line); }
+.rack .rung { stroke: var(--d-line); stroke-width: .5; opacity: .7; }
+.rack text { dominant-baseline: central; }
+.rack .unit { fill: var(--d-text); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.rack .free rect { fill: transparent; }
+.rack .free text { fill: var(--d-hue); text-anchor: middle; opacity: 0; }
+.rack .free:hover rect, .rack .free:focus rect { fill: color-mix(in srgb, var(--d-hue) 16%, transparent); stroke: var(--d-hue); stroke-dasharray: 3 3; }
+.rack .free:hover text, .rack .free:focus text { opacity: 1; }
+.rack .stripe { fill: var(--d-hold); }
+.rack .held { fill: url(#stripes); opacity: .16; pointer-events: none; }
+.rack .reserved rect { fill: var(--d-hold); opacity: .75; }
+.rack .reserved:hover rect { opacity: 1; }
+.rack .blocked { fill: var(--d-line); opacity: .6; }
+.rack .device .box { fill: var(--c); stroke: color-mix(in srgb, var(--c) 65%, #000); stroke-width: 1; }
+.rack .device text { fill: var(--t); pointer-events: none; }
+.rack .device .name { font-weight: 600; }
+.rack .device .more { opacity: .78; }
+.rack .device:hover .box, .rack .device:focus .box { stroke: var(--d-ink); stroke-width: 2; }
+.rack .device.back .box { fill: color-mix(in srgb, var(--c) 15%, var(--d-case)); stroke: color-mix(in srgb, var(--c) 45%, var(--d-line)); }
+.rack .device.back .edge { fill: var(--c); }
+.rack .device.back text { fill: var(--d-text); font-weight: 450; }
+.rack .device.faded { opacity: .28; }
+.rack .device.faded:hover { opacity: .8; }
+.rack circle { stroke: var(--d-case); stroke-width: 1; }
+.rack .soon { fill: #5aa9ff; } .rack .bad { fill: #ff5c57; } .rack .off { fill: #a7a3b3; }
+.rack .pictured .name { fill: #fff; stroke: #000b; stroke-width: 3; paint-order: stroke; }
+.rack .pictured .more { display: none; }
+.show-images .rack .pictured .name { display: none; }
+.show-labels .rack image { display: none; }
+.show-labels .rack .pictured .name { fill: var(--t); stroke: none; }
+.show-labels .rack .pictured .more { display: inline; }
+.trace { overflow-x: auto; } .trace svg.path { max-width: none; }  /* drawn at its own size: text is never scaled down; the card scrolls */

@@ -34,19 +34,19 @@ constexpr Field a5[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | 
     {"description", "description", Type::Text, "CharField", Blank | Editable, 200, 0, "", OnDelete::None, "", {}},
     {"is_active", "is_active", Type::Boolean, "BooleanField", Editable, 0, 0, "", OnDelete::None, "true", {}},
     {"data", "data", Type::Json, "JSONField", Editable, 0, 0, "", OnDelete::None, "", {}}};
-constexpr ManyToMany a6[] = {{"regions", "dcim.region", "extras.configcontext_regions"},
-    {"site_groups", "dcim.sitegroup", "extras.configcontext_site_groups"},
-    {"sites", "dcim.site", "extras.configcontext_sites"},
-    {"locations", "dcim.location", "extras.configcontext_locations"},
-    {"device_types", "dcim.devicetype", "extras.configcontext_device_types"},
-    {"roles", "dcim.devicerole", "extras.configcontext_roles"},
-    {"platforms", "dcim.platform", "extras.configcontext_platforms"},
-    {"cluster_types", "virtualization.clustertype", "extras.configcontext_cluster_types"},
-    {"cluster_groups", "virtualization.clustergroup", "extras.configcontext_cluster_groups"},
-    {"clusters", "virtualization.cluster", "extras.configcontext_clusters"},
-    {"tenant_groups", "tenancy.tenantgroup", "extras.configcontext_tenant_groups"},
-    {"tenants", "tenancy.tenant", "extras.configcontext_tenants"},
-    {"tags", "extras.tag", "extras.configcontext_tags"}};
+constexpr ManyToMany a6[] = {{"regions", "dcim.region", "extras.configcontext_regions", true},
+    {"site_groups", "dcim.sitegroup", "extras.configcontext_site_groups", true},
+    {"sites", "dcim.site", "extras.configcontext_sites", true},
+    {"locations", "dcim.location", "extras.configcontext_locations", true},
+    {"device_types", "dcim.devicetype", "extras.configcontext_device_types", true},
+    {"roles", "dcim.devicerole", "extras.configcontext_roles", true},
+    {"platforms", "dcim.platform", "extras.configcontext_platforms", true},
+    {"cluster_types", "virtualization.clustertype", "extras.configcontext_cluster_types", true},
+    {"cluster_groups", "virtualization.clustergroup", "extras.configcontext_cluster_groups", true},
+    {"clusters", "virtualization.cluster", "extras.configcontext_clusters", true},
+    {"tenant_groups", "tenancy.tenantgroup", "extras.configcontext_tenant_groups", true},
+    {"tenants", "tenancy.tenant", "extras.configcontext_tenants", true},
+    {"tags", "extras.tag", "extras.configcontext_tags", true}};
 constexpr string_view a7[] = {"weight", "name"};
 constexpr string_view a8[] = {"ChangeLogging",
     "Cloning",
@@ -109,7 +109,7 @@ constexpr Field a22[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique |
     {"name", "name", Type::Text, "CharField", Unique | Editable, 100, 0, "", OnDelete::None, "", {}},
     {"description", "description", Type::Text, "CharField", Blank | Editable, 200, 0, "", OnDelete::None, "", {}},
     {"schema", "schema", Type::Json, "JSONField", Null | Blank | Editable, 0, 0, "", OnDelete::None, "", {}}};
-constexpr ManyToMany a23[] = {{"tags", "extras.tag", "extras.taggeditem"}};
+constexpr ManyToMany a23[] = {{"tags", "extras.tag", "extras.taggeditem", false}};
 constexpr string_view a24[] = {"name"};
 constexpr string_view a25[] = {"Bookmarks",
     "ChangeLogging",
@@ -199,7 +199,7 @@ constexpr Field a34[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique |
     {"is_cloneable", "is_cloneable", Type::Boolean, "BooleanField", Editable, 0, 0, "", OnDelete::None, "false", {}},
     {"nulls_first", "nulls_first", Type::Boolean, "BooleanField", Editable, 0, 0, "", OnDelete::None, "true", {}},
     {"comments", "comments", Type::Text, "TextField", Blank | Editable, 0, 0, "", OnDelete::None, "", {}}};
-constexpr ManyToMany a35[] = {{"object_types", "contenttypes.contenttype", "extras.customfield_object_types"}};
+constexpr ManyToMany a35[] = {{"object_types", "contenttypes.contenttype", "extras.customfield_object_types", false}};
 constexpr string_view a36[] = {"group_name", "weight", "name"};
 constexpr string_view a37[] = {"ChangeLogging", "Cloning", "CustomValidation", "Delete", "EventRules", "ExportTemplates", "Owner"};
 constexpr Field a38[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
@@ -245,7 +245,7 @@ constexpr Field a42[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique |
     {"group_name", "group_name", Type::Text, "CharField", Blank | Editable, 50, 0, "", OnDelete::None, "", {}},
     {"button_class", "button_class", Type::Text, "CharField", Editable, 30, 0, "", OnDelete::None, "\042default\042", a41},
     {"new_window", "new_window", Type::Boolean, "BooleanField", Editable, 0, 0, "", OnDelete::None, "false", {}}};
-constexpr ManyToMany a43[] = {{"object_types", "contenttypes.contenttype", "extras.customlink_object_types"}};
+constexpr ManyToMany a43[] = {{"object_types", "contenttypes.contenttype", "extras.customlink_object_types", false}};
 constexpr Field a44[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"customlink", "customlink_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "extras.customlink", OnDelete::Cascade, "", {}},
     {"contenttype", "contenttype_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "contenttypes.contenttype", OnDelete::Cascade, "", {}}};
@@ -269,8 +269,8 @@ constexpr Field a47[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique |
     {"action_object_id", "action_object_id", Type::Integer, "PositiveBigIntegerField", Null | Blank | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"action_data", "action_data", Type::Json, "JSONField", Null | Blank | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"comments", "comments", Type::Text, "TextField", Blank | Editable, 0, 0, "", OnDelete::None, "", {}}};
-constexpr ManyToMany a48[] = {{"tags", "extras.tag", "extras.taggeditem"},
-    {"object_types", "contenttypes.contenttype", "extras.eventrule_object_types"}};
+constexpr ManyToMany a48[] = {{"tags", "extras.tag", "extras.taggeditem", false},
+    {"object_types", "contenttypes.contenttype", "extras.eventrule_object_types", false}};
 constexpr GenericFk a49[] = {{"action_object", "action_object_type", "action_object_id"}};
 constexpr string_view a50[] = {"ChangeLogging",
     "CustomFields",
@@ -300,7 +300,7 @@ constexpr Field a52[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique |
     {"as_attachment", "as_attachment", Type::Boolean, "BooleanField", Editable, 0, 0, "", OnDelete::None, "true", {}},
     {"name", "name", Type::Text, "CharField", Editable, 100, 0, "", OnDelete::None, "", {}},
     {"description", "description", Type::Text, "CharField", Blank | Editable, 200, 0, "", OnDelete::None, "", {}}};
-constexpr ManyToMany a53[] = {{"object_types", "contenttypes.contenttype", "extras.exporttemplate_object_types"}};
+constexpr ManyToMany a53[] = {{"object_types", "contenttypes.contenttype", "extras.exporttemplate_object_types", false}};
 constexpr string_view a54[] = {"ChangeLogging",
     "Cloning",
     "CustomValidation",
@@ -367,8 +367,8 @@ constexpr Field a67[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique |
     {"last_updated", "last_updated", Type::DateTime, "DateTimeField", Null | Blank, 0, 0, "", OnDelete::None, "", {}},
     {"name", "name", Type::Text, "CharField", Unique | Editable, 100, 0, "", OnDelete::None, "", {}},
     {"description", "description", Type::Text, "CharField", Blank | Editable, 200, 0, "", OnDelete::None, "", {}}};
-constexpr ManyToMany a68[] = {{"groups", "users.group", "extras.notificationgroup_groups"},
-    {"users", "users.user", "extras.notificationgroup_users"}};
+constexpr ManyToMany a68[] = {{"groups", "users.group", "extras.notificationgroup_groups", true},
+    {"users", "users.user", "extras.notificationgroup_users", true}};
 constexpr Field a69[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"notificationgroup", "notificationgroup_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "extras.notificationgroup", OnDelete::Cascade, "", {}},
     {"group", "group_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "users.group", OnDelete::Cascade, "", {}}};
@@ -387,17 +387,36 @@ constexpr Field a71[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique |
     {"enabled", "enabled", Type::Boolean, "BooleanField", Editable, 0, 0, "", OnDelete::None, "true", {}},
     {"shared", "shared", Type::Boolean, "BooleanField", Editable, 0, 0, "", OnDelete::None, "true", {}},
     {"parameters", "parameters", Type::Json, "JSONField", Editable, 0, 0, "", OnDelete::None, "", {}}};
-constexpr ManyToMany a72[] = {{"object_types", "contenttypes.contenttype", "extras.savedfilter_object_types"}};
+constexpr ManyToMany a72[] = {{"object_types", "contenttypes.contenttype", "extras.savedfilter_object_types", false}};
 constexpr Field a73[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"savedfilter", "savedfilter_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "extras.savedfilter", OnDelete::Cascade, "", {}},
     {"contenttype", "contenttype_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "contenttypes.contenttype", OnDelete::Cascade, "", {}}};
 constexpr Field a74[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
+    {"name", "name", Type::Text, "CharField", 0, 79, 0, "", OnDelete::None, "", {}},
+    {"module", "module_id", Type::ForeignKey, "ForeignKey", 0, 0, 0, "extras.scriptmodule", OnDelete::Cascade, "", {}},
+    {"is_executable", "is_executable", Type::Boolean, "BooleanField", 0, 0, 0, "", OnDelete::None, "true", {}}};
+constexpr string_view a75[] = {"module", "name"};
+constexpr string_view a76[] = {"EventRules", "Jobs"};
+constexpr Choice a77[] = {{"scripts", "Scripts"}, {"reports", "Reports"}};
+constexpr Field a78[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
+    {"data_source", "data_source_id", Type::ForeignKey, "ForeignKey", Null | Blank | Editable, 0, 0, "core.datasource", OnDelete::Protect, "", {}},
+    {"data_file", "data_file_id", Type::ForeignKey, "ForeignKey", Null | Blank | Editable, 0, 0, "core.datafile", OnDelete::SetNull, "", {}},
+    {"data_path", "data_path", Type::Text, "CharField", Blank, 1000, 0, "", OnDelete::None, "", {}},
+    {"auto_sync_enabled", "auto_sync_enabled", Type::Boolean, "BooleanField", Editable, 0, 0, "", OnDelete::None, "false", {}},
+    {"data_synced", "data_synced", Type::DateTime, "DateTimeField", Null | Blank, 0, 0, "", OnDelete::None, "", {}},
+    {"created", "created", Type::DateTime, "DateTimeField", Blank, 0, 0, "", OnDelete::None, "", {}},
+    {"last_updated", "last_updated", Type::DateTime, "DateTimeField", Null | Blank, 0, 0, "", OnDelete::None, "", {}},
+    {"file_root", "file_root", Type::Text, "CharField", Editable, 1000, 0, "", OnDelete::None, "", a77},
+    {"file_path", "file_path", Type::Text, "FilePathField", 0, 100, 0, "", OnDelete::None, "", {}}};
+constexpr string_view a79[] = {"file_root", "file_path"};
+constexpr string_view a80[] = {"Jobs", "PythonModule", "SyncedData"};
+constexpr Field a81[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"created", "created", Type::DateTime, "DateTimeField", Blank, 0, 0, "", OnDelete::None, "", {}},
     {"user", "user_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "users.user", OnDelete::Cascade, "", {}},
     {"object_type", "object_type_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "contenttypes.contenttype", OnDelete::Protect, "", {}},
     {"object_id", "object_id", Type::Integer, "PositiveBigIntegerField", Editable, 0, 0, "", OnDelete::None, "", {}}};
-constexpr string_view a75[] = {"-created", "user"};
-constexpr Field a76[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
+constexpr string_view a82[] = {"-created", "user"};
+constexpr Field a83[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"created", "created", Type::DateTime, "DateTimeField", Null | Blank, 0, 0, "", OnDelete::None, "", {}},
     {"last_updated", "last_updated", Type::DateTime, "DateTimeField", Null | Blank, 0, 0, "", OnDelete::None, "", {}},
     {"object_type", "object_type_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "contenttypes.contenttype", OnDelete::Cascade, "", {}},
@@ -410,9 +429,9 @@ constexpr Field a76[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique |
     {"shared", "shared", Type::Boolean, "BooleanField", Editable, 0, 0, "", OnDelete::None, "true", {}},
     {"columns", "columns", Type::Array, "ArrayField", Editable, 0, 0, "", OnDelete::None, "", {}},
     {"ordering", "ordering", Type::Array, "ArrayField", Null | Blank | Editable, 0, 0, "", OnDelete::None, "", {}}};
-constexpr string_view a77[] = {"weight", "name", "pk"};
-constexpr string_view a78[] = {"ChangeLogging", "Cloning", "CustomValidation", "Delete", "EventRules"};
-constexpr Field a79[] = {{"name", "name", Type::Text, "CharField", Unique | Editable, 100, 0, "", OnDelete::None, "", {}},
+constexpr string_view a84[] = {"weight", "name", "pk"};
+constexpr string_view a85[] = {"ChangeLogging", "Cloning", "CustomValidation", "Delete", "EventRules"};
+constexpr Field a86[] = {{"name", "name", Type::Text, "CharField", Unique | Editable, 100, 0, "", OnDelete::None, "", {}},
     {"slug", "slug", Type::Slug, "SlugField", Unique | Editable, 100, 0, "", OnDelete::None, "", {}},
     {"created", "created", Type::DateTime, "DateTimeField", Null | Blank, 0, 0, "", OnDelete::None, "", {}},
     {"last_updated", "last_updated", Type::DateTime, "DateTimeField", Null | Blank, 0, 0, "", OnDelete::None, "", {}},
@@ -421,17 +440,17 @@ constexpr Field a79[] = {{"name", "name", Type::Text, "CharField", Unique | Edit
     {"color", "color", Type::Text, "ColorField", Editable, 6, 0, "", OnDelete::None, "\0429e9e9e\042", {}},
     {"description", "description", Type::Text, "CharField", Blank | Editable, 200, 0, "", OnDelete::None, "", {}},
     {"weight", "weight", Type::Integer, "PositiveSmallIntegerField", Editable, 0, 0, "", OnDelete::None, "1000", {}}};
-constexpr ManyToMany a80[] = {{"object_types", "contenttypes.contenttype", "extras.tag_object_types"}};
-constexpr Field a81[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
+constexpr ManyToMany a87[] = {{"object_types", "contenttypes.contenttype", "extras.tag_object_types", true}};
+constexpr Field a88[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"tag", "tag_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "extras.tag", OnDelete::Cascade, "", {}},
     {"contenttype", "contenttype_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "contenttypes.contenttype", OnDelete::Cascade, "", {}}};
-constexpr Field a82[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
+constexpr Field a89[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"content_type", "content_type_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "contenttypes.contenttype", OnDelete::Cascade, "", {}},
     {"tag", "tag_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "extras.tag", OnDelete::Cascade, "", {}},
     {"object_id", "object_id", Type::Integer, "PositiveBigIntegerField", Editable, 0, 0, "", OnDelete::None, "", {}}};
-constexpr GenericFk a83[] = {{"content_object", "content_type", "object_id"}};
-constexpr Choice a84[] = {{"GET", "GET"}, {"POST", "POST"}, {"PUT", "PUT"}, {"PATCH", "PATCH"}, {"DELETE", "DELETE"}};
-constexpr Field a85[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
+constexpr GenericFk a90[] = {{"content_object", "content_type", "object_id"}};
+constexpr Choice a91[] = {{"GET", "GET"}, {"POST", "POST"}, {"PUT", "PUT"}, {"PATCH", "PATCH"}, {"DELETE", "DELETE"}};
+constexpr Field a92[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"created", "created", Type::DateTime, "DateTimeField", Null | Blank, 0, 0, "", OnDelete::None, "", {}},
     {"last_updated", "last_updated", Type::DateTime, "DateTimeField", Null | Blank, 0, 0, "", OnDelete::None, "", {}},
     {"custom_field_data", "custom_field_data", Type::Json, "JSONField", Blank | Editable, 0, 0, "", OnDelete::None, "", {}},
@@ -439,7 +458,7 @@ constexpr Field a85[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique |
     {"name", "name", Type::Text, "CharField", Unique | Editable, 150, 0, "", OnDelete::None, "", {}},
     {"description", "description", Type::Text, "CharField", Blank | Editable, 200, 0, "", OnDelete::None, "", {}},
     {"payload_url", "payload_url", Type::Text, "CharField", Editable, 500, 0, "", OnDelete::None, "", {}},
-    {"http_method", "http_method", Type::Text, "CharField", Editable, 30, 0, "", OnDelete::None, "\042POST\042", a84},
+    {"http_method", "http_method", Type::Text, "CharField", Editable, 30, 0, "", OnDelete::None, "\042POST\042", a91},
     {"http_content_type", "http_content_type", Type::Text, "CharField", Editable, 100, 0, "", OnDelete::None, "\042application/json\042", {}},
     {"additional_headers", "additional_headers", Type::Text, "TextField", Blank | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"body_template", "body_template", Type::Text, "TextField", Blank | Editable, 0, 0, "", OnDelete::None, "", {}},
@@ -447,7 +466,7 @@ constexpr Field a85[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique |
     {"ssl_verification", "ssl_verification", Type::Boolean, "BooleanField", Editable, 0, 0, "", OnDelete::None, "true", {}},
     {"ca_file_path", "ca_file_path", Type::Text, "CharField", Null | Blank | Editable, 4096, 0, "", OnDelete::None, "", {}},
     {"timeout", "timeout", Type::Integer, "PositiveSmallIntegerField", Null | Blank | Editable, 0, 0, "", OnDelete::None, "", {}}};
-constexpr Model a86[] = {{"extras.bookmark", "extras", "bookmark", "Bookmark", "extras_bookmark", "bookmark", "bookmarks", 0,
+constexpr Model a93[] = {{"extras.bookmark", "extras", "bookmark", "Bookmark", "extras_bookmark", "bookmark", "bookmarks", 0,
      a0, {}, a1, a2, {}},
     {"extras.cachedvalue", "extras", "cachedvalue", "CachedValue", "extras_cachedvalue", "cached value", "cached values", 0,
      a3, {}, a1, a4, {}},
@@ -519,21 +538,25 @@ constexpr Model a86[] = {{"extras.bookmark", "extras", "bookmark", "Bookmark", "
      a71, a72, {}, a7, a37},
     {"extras.savedfilter_object_types", "extras", "savedfilter_object_types", "SavedFilter_object_types", "extras_savedfilter_object_types", "savedfilter-contenttype relationship", "savedfilter-contenttype relationships", JoinTable,
      a73, {}, {}, {}, {}},
+    {"extras.script", "extras", "script", "Script", "extras_script", "script", "scripts", 0,
+     a74, {}, {}, a75, a76},
+    {"extras.scriptmodule", "extras", "scriptmodule", "ScriptModule", "core_managedfile", "script module", "script modules", Proxy,
+     a78, {}, {}, a79, a80},
     {"extras.subscription", "extras", "subscription", "Subscription", "extras_subscription", "subscription", "subscriptions", 0,
-     a74, {}, a1, a75, {}},
+     a81, {}, a1, a82, {}},
     {"extras.tableconfig", "extras", "tableconfig", "TableConfig", "extras_tableconfig", "table config", "table configs", 0,
-     a76, {}, {}, a77, a78},
+     a83, {}, {}, a84, a85},
     {"extras.tag", "extras", "tag", "Tag", "extras_tag", "tag", "tags", 0,
-     a79, a80, {}, a7, a37},
+     a86, a87, {}, a7, a37},
     {"extras.tag_object_types", "extras", "tag_object_types", "Tag_object_types", "extras_tag_object_types", "tag-contenttype relationship", "tag-contenttype relationships", JoinTable,
-     a81, {}, {}, {}, {}},
+     a88, {}, {}, {}, {}},
     {"extras.taggeditem", "extras", "taggeditem", "TaggedItem", "extras_taggeditem", "tagged item", "tagged items", 0,
-     a82, {}, a83, {}, {}},
+     a89, {}, a90, {}, {}},
     {"extras.webhook", "extras", "webhook", "Webhook", "extras_webhook", "webhook", "webhooks", 0,
-     a85, a23, {}, a24, a50}};
+     a92, a23, {}, a24, a50}};
 }  // namespace
 
 extern const std::span<const Model> models_extras;
-constinit const std::span<const Model> models_extras = a86;
+constinit const std::span<const Model> models_extras = a93;
 
 }  // namespace nbx

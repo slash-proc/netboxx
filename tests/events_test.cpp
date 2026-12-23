@@ -12,6 +12,7 @@
 #include <httplib.h>
 
 #include "bench.hpp"
+#include "core/settings.hpp"
 #include "extras/events.hpp"
 #include "web/api.hpp"
 #include "web/forms.hpp"
@@ -63,7 +64,12 @@ struct Receiver {
 
 int main(int argc, char** argv) {
     const std::string root = argv[1];
-    if (argc == 4) return serve({.database = argv[2], .root = root, .port = std::atoi(argv[3])});  // started by the test itself
+    if (argc == 4) {  // started by the test itself
+        Settings given;
+        given.port = std::atoi(argv[3]);
+        use_settings(given);
+        return serve({.database = argv[2], .root = root});
+    }
     std::vector<std::string> litter;
     pid_t child = 0;
     try {
@@ -94,10 +100,10 @@ int main(int argc, char** argv) {
         same(complaint({{"attr", "a"}, {"value", 1}, {"op", "changed"}}), "The 'changed' operator compares snapshots and does not accept a value.", "a value too many");
         same(complaint({{"attr", "a"}, {"value", 1}, {"what", 1}}), "Incorrect key(s) informed. Please check documentation.", "unknown key");
 
-        // Templates give what Jinja gives, or nothing at all
+        // Templates give what Jinja gives (jinja_test has the rest)
         const Json about{{"name", "Rome"}, {"empty", ""}, {"no", false}, {"null", nullptr}, {"list", {1, 2}}, {"map", {{"a", "b"}}}, {"n", 3}};
         for (const auto& [source, want] : std::vector<std::pair<const char*, const char*>>{
-                 {"plain ## text\n", "plain ## text"}, {"{{ name }}!", "Rome!"}, {"{{ no }} {{ null }}", "False None"}, {"{{ map }} {{ list }}", "{'a': 'b'} [1, 2]"}, {"{{ map | tojson }}", "{\"a\":\"b\"}"}, {"{{ name | upper }}", "ROME"},
+                 {"plain ## text\n", "plain ## text"}, {"{{ missing }}{{ name or 'x' }} {{ name | title }}{% if name is defined %}!{% endif %}", "Rome Rome!"}, {"{% for a, b in map.items() %}{{ a }}={{ b }}{% endfor %}", "a=b"}, {"{{ name }}!", "Rome!"}, {"{{ no }} {{ null }}", "False None"}, {"{{ map }} {{ list }}", "{'a': 'b'} [1, 2]"}, {"{{ map | tojson }}", "{\"a\": \"b\"}"}, {"{{ name | upper }}", "ROME"},
                  {"{% if empty %}a{% else %}b{% endif %}", "b"}, {"{% if name and not empty %}a{% endif %}", "a"}, {"{% if no or null %}a{% elif 'Ro' in name %}b{% endif %}", "b"}, {"{% if n not in list %}a{% endif %}", "a"},
                  {"{% if name == 'Rome' %} x {% endif %}.", " x ."}, {"{% for x in list %}{{ loop.index }}:{{ x }}{% if not loop.last %}, {% endif %}{% endfor %}", "1:1, 2:2"}, {"{# note #}a", "a"}, {"{% set x = 'it\\'s' %}{{ x }}", "it's"},
                  {"a\n{% if n %}\nb\n{% endif %}\nc", "a\n\nb\n\nc"}, {"{{ '}}' }}", "}}"}, {"{{ 'a\u00e9\u20acb' | header_safe }}", "a\u00e9b"}}) {
@@ -105,7 +111,7 @@ int main(int argc, char** argv) {
             try { made = render_text(source, about); } catch (const std::exception& e) { made = std::string("error: ") + e.what(); }
             same(made, want, source);
         }
-        for (const char* source : {"{{ missing }}", "{{ name", "{% if name %}", "{{ name or 'x' }}", "{{ name | title }}", "{% if name is defined %}a{% endif %}", "{{ 'a' if name else 'b' }}", "{% include 'x' %}", "{% for a, b in map.items() %}{% endfor %}", "{{ loop.cycle(1) }}"})
+        for (const char* source : {"{{ missing.more }}", "{{ name", "{% if name %}", "{{ name | nothing }}", "{% include 'x' %}", "{{ name.__class__.__mro__ }}"})
         {
             std::string made;
             try { made = "gave " + render_text(source, about); } catch (const std::exception&) {}
@@ -214,11 +220,11 @@ int main(int argc, char** argv) {
         send("template"), g = r.last();
         same(Json{g.method, g.body, g.headers.find("Content-Type")->second, g.headers.count("X-Hook-Signature") > 0}, Json{"PUT", "updated Rome", "text/plain", false}, "a body template, unsigned");
         size_t seen = r.count();
-        set({{"body_template", "start {{ data.nothing }}"}});
+        set({{"body_template", "start {{ data.nothing.more }}"}});
         Json job = send("bad template");
         same(Json{job["status"], r.count()}, Json{"failed", seen}, "a template that fails sends nothing");
         yes(job["error"].get<std::string>().starts_with("Nothing was sent."), "and says so: " + job["error"].dump());
-        set({{"body_template", ""}, {"additional_headers", "X-A: {{ data.nothing }}"}});
+        set({{"body_template", ""}, {"additional_headers", "X-A: {{ data.nothing.more }}"}});
         same(Json{send("bad header")["status"], r.count()}, Json{"failed", seen}, "likewise a header");
         set({{"additional_headers", ""}, {"http_method", "POST"}, {"payload_url", r.url("/refuse")}});
         job = send("refuse");
@@ -292,7 +298,7 @@ int main(int argc, char** argv) {
              Json{{{"user_id", ann}, {"object_repr", "Roma"}, {"event_type", "object_updated"}}, {{"user_id", bob}, {"object_repr", "Roma"}, {"event_type", "object_updated"}}}, "each member has one notification, brought up to date");
         b.db_->exec("UPDATE extras_eventrule SET action_type = 'script' WHERE name = 'Tell'");
         change_site(rome, {{"description", "script"}});
-        same(Json{last()["status"], last()["error"]}, Json{"failed", "Skipped: running scripts is not supported."}, "a script is skipped, and that is recorded");
+        same(Json{last()["status"], last()["error"]}, Json{"failed", "Custom scripts are off: set scripts to on in the settings."}, "with scripts off a script is not started, and the job says so");
         b.db_->exec("UPDATE extras_eventrule SET enabled = 0 WHERE name = 'Tell'");
 
         // A user who may not see everything still sends everything
@@ -309,10 +315,6 @@ int main(int argc, char** argv) {
         same(Json{c["request"]["user"], c["data"]["tenant"]["name"]}, Json{"bob", "Acme"}, "sent for bob");
         b.act_as(b.admin);
 
-        // Long finished jobs go
-        b.db_->exec("UPDATE core_job SET created = '2020-01-01T00:00:00.000000Z' WHERE id = 1");
-        sender.reset(), sender.emplace(b.file);
-        yes(within([&] { return b.db_->scalar("SELECT count(*) FROM core_job WHERE id = 1") == 0; }), "after JOB_RETENTION");
         sender.reset();
 
         // The whole program: change something over HTTP, then ask it to stop while a webhook is under way

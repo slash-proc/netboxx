@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block content %}
+{% include "_account.html" %}
+<section class="card mine" id="results">
+  {% if length(mine.rows) == 0 %}<p class="none">{% if mine.news %}Nothing new.{% else %}Nothing here yet.{% endif %}</p>{% endif %}
+  <ul class="own">
+  {% for r in mine.rows %}
+    <li class="{% if r.unread %}unread{% endif %}">
+      <input type="checkbox" data-pick="{{ r.id }}" aria-label="Select this row">
+      {% if r.href != "" %}<a href="{{ r.href }}"><b>{{ r.text }}</b></a>{% else %}<span class="gone">{{ r.text }}</span>{% endif %}
+      {% if r.event != null %}<span class="pill hue-{{ r.event.hue }}">{{ r.event.text }}</span>{% endif %}
+      <small>{{ r.type }}{% if r.type != "" %} · {% endif %}{{ r.when }}</small>
+      <form method="post" action="{{ r.remove }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="quiet">{% if mine.news %}Dismiss{% else %}Remove{% endif %}</button></form>
+    </li>
+  {% endfor %}
+  </ul>
+  {% if mine.news and length(mine.rows) > 0 %}<form method="post" action="/extras/notifications/dismiss-all/"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost">Dismiss all</button></form>{% endif %}
+  {% include "_bulk.html" %}
+  {% include "_pager.html" %}
+</section>
+{% endblock %}

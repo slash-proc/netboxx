@@ -16,8 +16,8 @@ constexpr Field a2[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | 
     {"version", "version", Type::Integer, "PositiveSmallIntegerField", Editable, 0, 0, "", OnDelete::None, "2", a0},
     {"mode", "mode", Type::Text, "CharField", Null | Blank | Editable, 0, 0, "", OnDelete::None, "", a1},
     {"preshared_key", "preshared_key", Type::Text, "TextField", Blank | Editable, 0, 0, "", OnDelete::None, "", {}}};
-constexpr ManyToMany a3[] = {{"tags", "extras.tag", "extras.taggeditem"},
-    {"proposals", "vpn.ikeproposal", "vpn.ikepolicy_proposals"}};
+constexpr ManyToMany a3[] = {{"tags", "extras.tag", "extras.taggeditem", false},
+    {"proposals", "vpn.ikeproposal", "vpn.ikepolicy_proposals", false}};
 constexpr string_view a4[] = {"name"};
 constexpr string_view a5[] = {"Bookmarks",
     "ChangeLogging",
@@ -89,7 +89,7 @@ constexpr Field a11[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique |
     {"authentication_algorithm", "authentication_algorithm", Type::Text, "CharField", Null | Blank | Editable, 0, 0, "", OnDelete::None, "", a9},
     {"group", "group", Type::Integer, "PositiveSmallIntegerField", Editable, 0, 0, "", OnDelete::None, "", a10},
     {"sa_lifetime", "sa_lifetime", Type::Integer, "PositiveIntegerField", Null | Blank | Editable, 0, 0, "", OnDelete::None, "", {}}};
-constexpr ManyToMany a12[] = {{"tags", "extras.tag", "extras.taggeditem"}};
+constexpr ManyToMany a12[] = {{"tags", "extras.tag", "extras.taggeditem", false}};
 constexpr Field a13[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"created", "created", Type::DateTime, "DateTimeField", Null | Blank, 0, 0, "", OnDelete::None, "", {}},
     {"last_updated", "last_updated", Type::DateTime, "DateTimeField", Null | Blank, 0, 0, "", OnDelete::None, "", {}},
@@ -99,8 +99,8 @@ constexpr Field a13[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique |
     {"comments", "comments", Type::Text, "TextField", Blank | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"name", "name", Type::Text, "CharField", Unique | Editable | NaturalSort, 100, 0, "", OnDelete::None, "", {}},
     {"pfs_group", "pfs_group", Type::Integer, "PositiveSmallIntegerField", Null | Blank | Editable, 0, 0, "", OnDelete::None, "", a10}};
-constexpr ManyToMany a14[] = {{"tags", "extras.tag", "extras.taggeditem"},
-    {"proposals", "vpn.ipsecproposal", "vpn.ipsecpolicy_proposals"}};
+constexpr ManyToMany a14[] = {{"tags", "extras.tag", "extras.taggeditem", false},
+    {"proposals", "vpn.ipsecproposal", "vpn.ipsecpolicy_proposals", false}};
 constexpr Field a15[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"ipsecpolicy", "ipsecpolicy_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "vpn.ipsecpolicy", OnDelete::Cascade, "", {}},
     {"ipsecproposal", "ipsecproposal_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "vpn.ipsecproposal", OnDelete::Cascade, "", {}}};
@@ -156,9 +156,9 @@ constexpr Field a21[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique |
     {"status", "status", Type::Text, "CharField", Editable, 50, 0, "", OnDelete::None, "\042active\042", a20},
     {"identifier", "identifier", Type::Integer, "BigIntegerField", Null | Blank | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"tenant", "tenant_id", Type::ForeignKey, "ForeignKey", Null | Blank | Editable, 0, 0, "tenancy.tenant", OnDelete::Protect, "", {}}};
-constexpr ManyToMany a22[] = {{"tags", "extras.tag", "extras.taggeditem"},
-    {"import_targets", "ipam.routetarget", "vpn.l2vpn_import_targets"},
-    {"export_targets", "ipam.routetarget", "vpn.l2vpn_export_targets"}};
+constexpr ManyToMany a22[] = {{"tags", "extras.tag", "extras.taggeditem", false},
+    {"import_targets", "ipam.routetarget", "vpn.l2vpn_import_targets", true},
+    {"export_targets", "ipam.routetarget", "vpn.l2vpn_export_targets", true}};
 constexpr string_view a23[] = {"name", "identifier"};
 constexpr string_view a24[] = {"Bookmarks",
     "ChangeLogging",

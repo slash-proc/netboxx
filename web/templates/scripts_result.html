@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block content %}
+<header class="head"><h1>{{ name }}</h1></header>
+<section id="run"{% if live %} hx-get="{{ action }}" hx-trigger="every 1s" hx-select="#run" hx-swap="outerHTML"{% endif %}>
+<dl>
+<dt>State</dt><dd>{{ status }}</dd>
+<dt>Created</dt><dd>{{ created }}</dd>
+<dt>Started</dt><dd>{{ started }}</dd>
+<dt>Completed</dt><dd>{{ completed }}</dd>
+</dl>
+{% if error != "" %}<p class="notice error">{{ error }}</p>{% endif %}
+<!--slot tests-->
+<h2>Log</h2>
+<table>
+<!--slot log-->
+</table>
+<h2>Output</h2>
+{% if output != "" %}<p><a href="{{ action }}output/" download>Download output</a></p>{% endif %}
+<pre>{{ output }}</pre>
+</section>
+{% endblock %}

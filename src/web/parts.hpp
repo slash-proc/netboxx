@@ -16,6 +16,9 @@ struct Extras {                  // what parts add to the page of an object or a
     std::vector<std::string> top, bottom;  // HTML from Visit::text(), above and below the object's own panels
 };
 
+struct ApiCall;
+Reply scripts_api(ApiCall& c);  // /api/extras/scripts/: list, detail, and a POST that runs a script
+
 struct ApiCall {
     Store& store;
     const ApiRequest& req;
@@ -31,6 +34,12 @@ struct Part {
 };
 
 const std::vector<Part>& parts();
+
+// What the bar under a table with tick boxes offers for objects of this type, as the viewer may; see _bulk.html.
+Json bulk_actions(Visit& v, const Entry& e);
+
+// The form that connects a port, with the type its other end usually has.
+std::string connect_href(const Entry& e, const Json& id);
 
 // The heading and tabs of an object. Call before Visit::show() with a template that extends "layout.html" and starts its
 // content with {% include "_object.html" %} (blocks do not nest further). tab_href: which tab is open.

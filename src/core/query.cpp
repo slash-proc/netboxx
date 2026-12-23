@@ -7,6 +7,7 @@
 #include <regex>
 
 #include "core/ip.hpp"
+#include "core/settings.hpp"
 #include "core/write.hpp"
 
 namespace nbx {
@@ -83,14 +84,14 @@ std::string like_escape(const std::string& s) {
 }  // namespace
 
 const std::string& regex_value(const std::string& s) {
-    try { std::regex{s}; } catch (const std::regex_error&) { throw BadRequest("Enter a valid regular expression: " + s); }
+    try { compile_regex(s); } catch (const std::regex_error&) { throw BadRequest("Enter a valid regular expression: " + s); }
     return s;
 }
 
 std::string uuid_value(std::string s) {
     std::ranges::transform(s, s.begin(), [](unsigned char c) { return char(std::tolower(c)); });
     static const std::regex form("[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}");
-    if (!std::regex_match(s, form)) throw BadRequest("Enter a valid UUID: " + s);
+    if (!regex_fits(s, form)) throw BadRequest("Enter a valid UUID: " + s);
     std::erase(s, '-');
     for (const size_t at : {8, 13, 18, 23}) s.insert(at, "-");
     return s;
@@ -99,7 +100,7 @@ std::string uuid_value(std::string s) {
 std::int64_t duration_value(const std::string& s) {  // [days] [[hours:]minutes:]seconds[.fraction], in microseconds
     static const std::regex form(R"((?:(-?\d{1,6})(?: days?,?)? )?(?:(?:(\d{1,6}):)?(\d{1,8}):)?(\d{1,10})(?:[.,](\d{1,6})\d*)?)");
     std::smatch m;
-    if (!std::regex_match(s, m, form)) throw BadRequest("Enter a valid duration: " + s);
+    if (!regex_fits(s, m, form)) throw BadRequest("Enter a valid duration: " + s);
     const auto n = [&](int i) { return m[i].matched ? std::stoll(m[i]) : 0LL; };
     std::string fraction = m[5].matched ? m[5].str() : "";
     fraction.resize(6, '0');
@@ -108,8 +109,15 @@ std::int64_t duration_value(const std::string& s) {  // [days] [[hours:]minutes:
 
 std::string time_value(const std::string& s, bool date_only) {
     static const std::regex form(R"(\s*(\d{4})-(\d\d?)-(\d\d?)(?:[T ](\d\d?):(\d\d)(?::(\d\d)(?:[.,](\d{1,6})\d*)?)?\s*(Z|[+-]\d\d(?::?\d\d)?)?)?\s*)");
-    std::smatch m;
-    const bool fits = std::regex_match(s, m, form);
+    // Django also takes month/day/year, two or four digits, as its date and time fields do.
+    static const std::regex slashed(R"(\s*(\d\d?)/(\d\d?)/(\d{4}|\d\d)((?:\s.*)?))");
+    std::smatch u, m;
+    std::string iso = s;
+    if (std::regex_match(s, u, slashed)) {
+        const int y = std::stoi(u[3]);
+        iso = std::to_string(u[3].length() == 2 ? y + (y < 69 ? 2000 : 1900) : y) + "-" + u[1].str() + "-" + u[2].str() + u[4].str();
+    }
+    const bool fits = regex_fits(iso, m, form);
     const auto n = [&](int i) { return m[i].matched ? std::stoi(m[i]) : 0; };
     using namespace std::chrono;
     const year_month_day day = fits ? year_month_day{year(n(1)), month(unsigned(n(2))), std::chrono::day(unsigned(n(3)))} : year_month_day{};
@@ -118,6 +126,7 @@ std::string time_value(const std::string& s, bool date_only) {
     fraction.resize(6, '0');
     std::int64_t us = duration_cast<microseconds>(sys_days(day).time_since_epoch()).count() + ((n(4) * 60LL + n(5)) * 60 + n(6)) * 1000000 + std::stoi(fraction);
     if (const std::string zone = m[8]; zone.size() > 1) us -= (zone[0] == '-' ? -1 : 1) * (std::stoi(zone.substr(1, 2)) * 60LL + (zone.size() > 3 ? std::stoi(zone.substr(zone.size() - 2)) : 0)) * 60000000;
+    if (!date_only && !m[8].matched) us = from_local(us);
     const std::string out = time_text(us);
     return date_only ? out.substr(0, 10) : out;
 }
@@ -203,7 +212,16 @@ std::string Query::leaf(const Field& f, const std::string& c, const Rule& rule, 
             if (n < 0 || n > 255) throw BadRequest("Enter a valid number: " + v);
             return param(Json::binary({std::uint8_t(n)}));
         };
-        for (const auto& v : values) add(op == "family" ? "substr(" + c + ", 1, 1) = " + byte(v) : "substr(" + c + ", -1) " + (op.ends_with("gte") ? ">= " : op.ends_with("lte") ? "<= " : "= ") + byte(v));
+        for (const auto& v : values) {
+            // A length beyond a byte is compared as a number, as the original does: every row or none.
+            const auto n = integer(v);
+            if (op != "family" && (n < 0 || n > 255)) {
+                const bool all = op.ends_with("gte") ? n < 0 : op.ends_with("lte") ? n > 255 : false;
+                add(all ? "1 = 1" : "1 = 0");
+                continue;
+            }
+            add(op == "family" ? "substr(" + c + ", 1, 1) = " + byte(v) : "substr(" + c + ", -1) " + (op.ends_with("gte") ? ">= " : op.ends_with("lte") ? "<= " : "= ") + byte(v));
+        }
         return "(" + out + ")";
     }
     static const std::map<std::string, std::pair<std::string, std::string>> patterns{
@@ -221,12 +239,26 @@ std::string Query::leaf(const Field& f, const std::string& c, const Rule& rule, 
         }
     } else if (op == "regex" || op == "iregex") {
         for (const auto& v : values) add(op + "(" + param(regex_value(v)) + ", " + c + ")");
-    } else if (op.starts_with("net_contained") && f.type == Type::IpNetwork) {
+    } else if (const bool address = f.type == Type::IpNetwork || f.type == Type::IpAddress; address && (op.starts_with("net_contain") || op.starts_with("net_host"))) {
+        // NetBox's <<, >>, HOST() comparisons: the mask is the last byte of a stored address; the host part is the rest
+        const auto host_of = [&](const Json& bytes) { auto b = bytes.get_binary(); b.pop_back(); return Json::binary(b); };
         for (const auto& v : values) {
             const auto net = ip_parse(v);
             if (!net) throw BadRequest("Enter a valid prefix: " + v);
-            const IpRange r = ip_range(*net);
-            add("(" + c + " BETWEEN " + param(r.first) + " AND " + param(r.last) + " AND substr(" + c + ", -1) " + (op == "net_contained" ? "> " : ">= ") + param(Json::binary({net->get_binary().back()})) + ")");
+            const std::string host = "substr(" + c + ", 1, length(" + c + ") - 1)";
+            if (op == "net_contained" || op == "net_contained_or_equal") {
+                const IpRange r = ip_range(*net);
+                add("(" + c + " BETWEEN " + param(r.first) + " AND " + param(r.last) + " AND substr(" + c + ", -1) " + (op == "net_contained" ? "> " : ">= ") + param(Json::binary({net->get_binary().back()})) + ")");
+            } else if (op == "net_contains" || op == "net_contains_or_equals") {
+                add(around(c, *net, op == "net_contains_or_equals"));
+            } else if (op == "net_host") {
+                add(host + " = " + param(host_of(net->get_binary())));
+            } else if (op == "net_host_contained") {
+                const IpRange r = ip_range(*net);
+                add("(" + host + " BETWEEN " + param(host_of(r.first)) + " AND " + param(host_of(r.last)) + ")");
+            } else {
+                throw BadRequest("lookup '" + op + "' is not supported yet");
+            }
         }
     } else if (op == "exact" || op == "in") {
         for (const auto& v : values) {
@@ -263,12 +295,22 @@ std::string Query::match(const Json& constraints, std::int64_t user) { return ma
 
 std::string Query::match(const Entry& e, const std::string& alias, const Json& constraints, std::int64_t user) {
     static const std::vector<std::string> lookups{"exact", "iexact", "contains", "icontains", "startswith", "istartswith", "endswith", "iendswith", "in", "gt", "gte", "lt", "lte",
-                                                  "isnull", "empty", "regex", "iregex", "net_contained", "net_contained_or_equal"};
+                                                  "isnull", "empty", "regex", "iregex", "net_contained", "net_contained_or_equal", "net_contains", "net_contains_or_equals", "net_host", "net_host_contained"};
     if (!constraints.is_object()) throw BadRequest("constraints must be an object");
     std::string all;
     std::map<std::string, Json> deeper;  // conditions through the same relation must hold for one and the same object
     const auto add = [&](const std::string& sql) { all += (all.empty() ? "" : " AND ") + sql; };
     for (const auto& [key, value] : constraints.items()) {
+        if (key == "$not") {  // Q objects: ~ and exclude()
+            add("NOT " + match(e, alias, value, user));
+            continue;
+        }
+        if (key == "$and" || key == "$or") {  // Q objects: & and |
+            std::string parts;
+            for (const Json& c : value) parts += (parts.empty() ? "" : key == "$and" ? " AND " : " OR ") + match(e, alias, c, user);
+            add("(" + (parts.empty() ? std::string(key == "$and" ? "1" : "0") : parts) + ")");
+            continue;
+        }
         std::string path = key, lookup = "exact";
         if (const auto cut = path.rfind("__"); cut != std::string::npos && std::ranges::contains(lookups, path.substr(cut + 2))) lookup = path.substr(cut + 2), path.resize(cut);
         const auto cut = path.find("__");
@@ -346,6 +388,11 @@ std::string Query::condition(const Entry& e, const std::string& alias, string_vi
     }
 
     const auto members = [&](const std::string& inner) { return member(e, alias, *link, t, inner); };
+    // A field of the related object is empty when no related object has it set: the rows without one count too (as a LEFT JOIN).
+    if (!rest.empty() && (rule.lookup == "empty" || rule.lookup == "isnull")) {
+        const std::string filled = members(condition(target, t, rest, rule, {"false"}));
+        return truth(values.at(0)) ? "NOT coalesce(" + filled + ", 0)" : "(" + filled + ")";
+    }
     if (rest.empty() && rule.lookup == "isnull") return (truth(values.at(0)) ? "NOT " : "") + ("(" + members("") + ")");
     std::string out;
     if (!wanted.empty()) {
@@ -421,6 +468,11 @@ void Query::order(const std::string& spec) {
         if (order_.size() == before) throw BadRequest("cannot order by " + std::string(term));
         start = end + 1;
     }
+}
+
+void Query::table_order() {  // the device component tables of NetBox (DeviceComponentTable) only; the module bay table keeps its own order
+    static constexpr string_view components[] = {"dcim.interface", "dcim.consoleport", "dcim.consoleserverport", "dcim.powerport", "dcim.poweroutlet", "dcim.frontport", "dcim.rearport"};
+    if (std::ranges::find(components, entry_.model->key) != std::end(components) && field_named(entry_, "device") && field_named(entry_, "name")) order("device,name");
 }
 
 std::string Query::sql_where() const {

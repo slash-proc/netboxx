@@ -1,0 +1,13 @@
+/* Markdown fields (Write, Preview) and quick add (a dialog beside a picker). */
+.md-tabs { display: flex; gap: .2rem; margin: 0 0 .3rem; border-bottom: 1px solid var(--line); }
+.md-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: .3rem .7rem; color: var(--soft); font: inherit; cursor: pointer; }
+.md-tabs button[aria-selected=true] { color: var(--ink); border-color: var(--hue); }
+.md-preview { min-height: 4.5rem; padding: .3rem .2rem; }
+.md-preview[hidden], .md-tabs[hidden] { display: none; }
+.quick { width: 2.2rem; min-width: 2.2rem; padding: 0; font-size: 1.15rem; line-height: 1; }
+dialog.quick-dialog { box-sizing: border-box; display: flex; flex-direction: column; width: min(36rem, 94vw); max-height: 90vh; border: 1px solid var(--line); border-radius: 12px; padding: 1.2rem; background: var(--card); color: var(--ink); }
+dialog.quick-dialog::backdrop { background: #0008; backdrop-filter: blur(3px); }
+dialog.quick-dialog > form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+dialog.quick-dialog .quick-body { flex: 0 1 auto; min-height: 0; overflow: auto; }
+dialog.quick-dialog > form > .actions { flex: none; display: flex; justify-content: flex-end; gap: .5rem; margin-top: .8rem; }
+dialog.quick-dialog h2 { font-size: 1.1rem; margin: 0 0 .8rem; }

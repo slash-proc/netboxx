@@ -1,0 +1,31 @@
+<form class="fp-form edit" action="{{ panel.list }}" hx-get="{{ panel.list }}" hx-target="#results" hx-push-url="true">
+  {% for h in panel.hidden %}<input type="hidden" name="{{ h.name }}" value="{{ h.value }}">{% endfor %}
+  {% for g in panel.groups %}
+  <fieldset class="fp-group">{% if g.name != "" %}<legend>{{ g.name }}</legend>{% endif %}
+  {% for f in g.fields %}
+  <div class="field fp-field {% if f.error != "" %}bad{% endif %}">
+    {% if f.kind == "pick" %}
+      <label for="{{ f.id }}">{{ f.label }}</label>
+      {% set picker = f.picker %}{% include "_picker.html" %}
+    {% else if f.kind == "checks" %}
+      <fieldset class="fp-checks"><legend>{{ f.label }}</legend>
+      <div class="ticks" id="{{ f.id }}-ticks">{% for o in f.options %}<label class="tick"><input type="checkbox" name="{{ f.name }}" value="{{ o.value }}" {% if o.on %}checked{% endif %}><span>{{ o.label }}</span></label>{% endfor %}</div></fieldset>
+    {% else if f.kind == "select" %}
+      <label for="{{ f.id }}">{{ f.label }}</label>
+      <select id="{{ f.id }}" name="{{ f.name }}">{% for o in f.options %}<option value="{{ o.value }}" {% if o.on %}selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+    {% else %}
+      <label for="{{ f.id }}">{{ f.label }}</label>
+      <input type="{% if f.kind == "date" %}date{% else if f.kind == "moment" %}datetime-local{% else %}text{% endif %}" id="{{ f.id }}" name="{{ f.name }}" value="{{ f.value }}" {% if f.kind == "number" %}inputmode="decimal"{% endif %} autocomplete="off">
+    {% endif %}
+    {% if f.help != "" %}<small>{{ f.help }}</small>{% endif %}
+    {% if f.error != "" %}<strong class="error">{{ f.error }}</strong>{% endif %}
+  </div>
+  {% endfor %}
+  </fieldset>
+  {% endfor %}
+  <div class="fp-actions">
+    <button type="submit" class="button">Show</button>
+    <a class="ghost" href="{{ panel.clear }}" hx-get="{{ panel.clear }}" hx-target="#results" hx-push-url="true">Clear all</a>
+    {% if panel.save != "" %}<a class="ghost" href="{{ panel.save }}">Save filter</a>{% endif %}
+  </div>
+</form>

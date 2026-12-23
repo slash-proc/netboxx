@@ -6,8 +6,8 @@ namespace {
 constexpr Field a0[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"name", "name", Type::Text, "CharField", Unique | Editable, 150, 0, "", OnDelete::None, "", {}},
     {"description", "description", Type::Text, "CharField", Blank | Editable, 200, 0, "", OnDelete::None, "", {}}};
-constexpr ManyToMany a1[] = {{"object_permissions", "users.objectpermission", "users.group_object_permissions"},
-    {"permissions", "auth.permission", "users.group_permissions"}};
+constexpr ManyToMany a1[] = {{"object_permissions", "users.objectpermission", "users.group_object_permissions", true},
+    {"permissions", "auth.permission", "users.group_permissions", true}};
 constexpr string_view a2[] = {"name"};
 constexpr Field a3[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"group", "group_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "users.group", OnDelete::Cascade, "", {}},
@@ -21,7 +21,7 @@ constexpr Field a5[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | 
     {"enabled", "enabled", Type::Boolean, "BooleanField", Editable, 0, 0, "", OnDelete::None, "true", {}},
     {"actions", "actions", Type::Array, "ArrayField", Editable, 0, 0, "", OnDelete::None, "", {}},
     {"constraints", "constraints", Type::Json, "JSONField", Null | Blank | Editable, 0, 0, "", OnDelete::None, "", {}}};
-constexpr ManyToMany a6[] = {{"object_types", "contenttypes.contenttype", "users.objectpermission_object_types"}};
+constexpr ManyToMany a6[] = {{"object_types", "contenttypes.contenttype", "users.objectpermission_object_types", false}};
 constexpr string_view a7[] = {"name", "pk"};
 constexpr string_view a8[] = {"Cloning"};
 constexpr Field a9[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
@@ -31,8 +31,8 @@ constexpr Field a10[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique |
     {"description", "description", Type::Text, "CharField", Blank | Editable, 200, 0, "", OnDelete::None, "", {}},
     {"name", "name", Type::Text, "CharField", Unique | Editable, 100, 0, "", OnDelete::None, "", {}},
     {"group", "group_id", Type::ForeignKey, "ForeignKey", Null | Blank | Editable, 0, 0, "users.ownergroup", OnDelete::Protect, "", {}}};
-constexpr ManyToMany a11[] = {{"user_groups", "users.group", "users.owner_user_groups"},
-    {"users", "users.user", "users.owner_users"}};
+constexpr ManyToMany a11[] = {{"user_groups", "users.group", "users.owner_user_groups", true},
+    {"users", "users.user", "users.owner_users", true}};
 constexpr string_view a12[] = {"Bookmarks",
     "Cloning",
     "CustomLinks",
@@ -75,9 +75,9 @@ constexpr Field a19[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique |
     {"email", "email", Type::Text, "EmailField", Blank | Editable, 254, 0, "", OnDelete::None, "", {}},
     {"is_active", "is_active", Type::Boolean, "BooleanField", Editable, 0, 0, "", OnDelete::None, "true", {}},
     {"date_joined", "date_joined", Type::DateTime, "DateTimeField", Editable, 0, 0, "", OnDelete::None, "", {}}};
-constexpr ManyToMany a20[] = {{"user_permissions", "auth.permission", "users.user_user_permissions"},
-    {"groups", "users.group", "users.user_groups"},
-    {"object_permissions", "users.objectpermission", "users.user_object_permissions"}};
+constexpr ManyToMany a20[] = {{"user_permissions", "auth.permission", "users.user_user_permissions", true},
+    {"groups", "users.group", "users.user_groups", true},
+    {"object_permissions", "users.objectpermission", "users.user_object_permissions", true}};
 constexpr string_view a21[] = {"username"};
 constexpr string_view a22[] = {"Permissions"};
 constexpr Field a23[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},

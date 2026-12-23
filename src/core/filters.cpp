@@ -2,7 +2,6 @@
 // custom fields, module attributes and saved filters. Anything unknown or invalid is an error, never ignored.
 #include <algorithm>
 #include <chrono>
-#include <filesystem>
 #include <format>
 #include <map>
 #include <regex>
@@ -10,6 +9,7 @@
 
 #include "core/ip.hpp"
 #include "core/query.hpp"
+#include "core/settings.hpp"
 
 namespace nbx {
 namespace {
@@ -29,7 +29,7 @@ std::string lower(std::string s) {
 std::optional<std::int64_t> whole(const std::string& s) {
     static const std::regex form("[+-]?[0-9]{1,18}");
     const std::string t = strip(s);
-    return std::regex_match(t, form) ? std::optional(std::stoll(t)) : std::nullopt;
+    return regex_fits(t, form) ? std::optional(std::stoll(t)) : std::nullopt;
 }
 
 std::int64_t number(const std::string& s) {
@@ -480,7 +480,7 @@ std::string Query::special(const std::string& name, const std::string& method, c
         for (const auto& v : values) {
             static const std::regex form("(tcp|udp|sctp)/([0-9]{1,18})", std::regex::icase);
             std::smatch m;
-            wanted.push_back(std::regex_match(v, m, form) ? lower(m[1]) + "/" + std::to_string(std::stoll(m[2])) : v);
+            wanted.push_back(regex_fits(v, m, form) ? lower(m[1]) + "/" + std::to_string(std::stoll(m[2])) : v);
         }
         return (name.ends_with("__n") ? "NOT " : "") + ("EXISTS (SELECT 1 FROM json_each(o.port_mappings) WHERE value IN (" + list(wanted) + "))");
     }
@@ -578,7 +578,7 @@ std::string Query::attribute(const std::string& filter, const std::string& value
     const std::string p = param(path), at = "json_extract(o.attribute_data, " + p + ")", kind = "json_type(o.attribute_data, " + p + ")";
     if (op == "isnull") return kind + (yes(value) ? " IS NULL" : " IS NOT NULL");
     if (const auto l = like.find(op); l != like.end()) return "coalesce(CAST(" + at + " AS TEXT) LIKE " + param(pattern(value, l->second.first, l->second.second)) + " ESCAPE '\\', 0)";
-    Json v = Json::parse(value, nullptr, false);
+    Json v = parse_json(value);
     if (v.is_discarded()) v = value;
     const std::string is = op.empty() || op == "exact" ? "=" : compare.at(op);
     if (v.is_null()) return "coalesce(" + kind + " = 'null', 0)";
@@ -634,11 +634,11 @@ std::pair<const Entry*, const Field*> Query::end_of(const std::string& path) con
 }
 
 void Query::filter(const Args& given) {
-    static const std::set<std::string> reserved{"limit", "offset", "ordering", "sort", "page", "per_page", "format", "brief", "fields", "omit", "embed", "exclude"};
+    static const std::set<std::string> reserved{"limit", "offset", "ordering", "sort", "page", "per_page", "format", "brief", "fields", "omit", "embed", "exclude", "start", "tableconfig_id"};
     static const std::set<std::string> texts{"CharFilter", "MultiValueCharFilter", "MultiValueContentTypeFilter", "MultiValueMACAddressFilter", "MultiValueWWNFilter", "UUIDFilter"};
     std::map<std::string, Values> grouped;
     for (const auto& [k, v] : with_saved(given))
-        if (!reserved.contains(k) && !v.empty()) grouped[k].push_back(v);
+        if ((!reserved.contains(k) || (k == "start" && find_field(*entry_.model, "start"))) && !v.empty()) grouped[k].push_back(v);  // ASN ranges filter by start
     std::map<std::string, const Json*> known;
     if (entry_.spec->contains("filters"))
         for (const Json& f : (*entry_.spec)["filters"])
@@ -677,7 +677,8 @@ void Query::filter(const Args& given) {
         const auto text = [&](size_t i) { const Json& x = (*def->second)[i]; return x.is_string() ? x.get<std::string>() : std::string(); };
         const std::string cls = text(1), method = text(5), to = text(6);
         const bool exclude = (*def->second)[4].get<bool>(), choices = cls == "MultipleChoiceFilter" || cls == "ChoiceFilter", objects = cls.contains("Model") || cls.starts_with("Tree") || cls.starts_with("Tag");
-        if (cls == "DateTimeFromToRangeFilter") throw BadRequest("use " + name + "_after and " + name + "_before");
+        // django-filter has no field of that name for a range of time: it ignores the value, as the original does.
+        if (cls == "DateTimeFromToRangeFilter") continue;
         if (texts.contains(cls)) {
             for (auto& v : values) v = strip(v);
             std::erase(values, "");
@@ -713,7 +714,7 @@ void Query::filter(const Args& given) {
                 if (v != "null" || !cls.starts_with("Multi")) number(v);
         } else if (cls == "MultiValueTimeZoneFilter" && (rule.lookup == "exact")) {
             for (const auto& v : values)
-                if (v != "null" && (v.contains("..") || v.starts_with('/') || !std::filesystem::is_regular_file("/usr/share/zoneinfo/" + v))) throw BadRequest("Invalid time zone: " + v);
+                if (v != "null" && !known_time_zone(v)) throw BadRequest("Invalid time zone: " + v);
         } else if (choices && field && !field->choices.empty()) {
             for (const auto& v : values)
                 if ((v != "null" || never_null(name)) && std::ranges::none_of(field->choices, [&](const Choice& c) { return c.value == v; })) throw BadRequest("Select a valid choice: " + v);

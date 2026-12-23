@@ -132,25 +132,49 @@ document.addEventListener('click', (e) => {
     row.querySelector('input').focus();
   }
 });
+// An object made in a quick-add dialog (quick.js) is chosen in its picker.
+document.addEventListener('quick-added', (e) => choose(e.target, String(e.detail.id), e.detail.text));
 document.addEventListener('change', (e) => {
   for (const picker of document.querySelectorAll(`[data-type-from="${CSS.escape(e.target.id)}"]`)) if (e.target.id) clear(picker);
 });
 
 const slug = (s) => s.normalize('NFKD').replace(/[^\w\s.-]/g, '').trim().toLowerCase().replace(/[\s.]+/g, '-').slice(0, 100);
-for (const box of document.querySelectorAll('[data-slug-from]')) {
-  const from = document.getElementById(box.dataset.slugFrom);
-  let last = slug(from?.value ?? '');
-  from?.addEventListener('input', () => {
-    if (box.value === '' || box.value === last) box.value = slug(from.value);
-    last = slug(from.value);
-  });
+// Slugs follow names, colour boxes their text; also for a form that arrives later (quick.js).
+function liveFields(root) {
+  for (const box of root.querySelectorAll('[data-slug-from]')) {
+    const from = document.getElementById(box.dataset.slugFrom);
+    let last = slug(from?.value ?? '');
+    from?.addEventListener('input', () => {
+      if (box.value === '' || box.value === last) box.value = slug(from.value);
+      last = slug(from.value);
+    });
+  }
+  for (const swatch of root.querySelectorAll('[data-colour]')) {
+    const text = swatch.nextElementSibling;
+    swatch.addEventListener('input', () => { text.value = swatch.value.slice(1); });
+    text.addEventListener('input', () => {
+      const hex = text.value.replace('#', '');
+      if (/^[0-9a-f]{6}$/i.test(hex)) swatch.value = `#${hex}`;
+    });
+  }
 }
-for (const swatch of document.querySelectorAll('[data-colour]')) {
-  const text = swatch.nextElementSibling;
-  swatch.addEventListener('input', () => { text.value = swatch.value.slice(1); });
-  text.addEventListener('input', () => {
-    const hex = text.value.replace('#', '');
-    if (/^[0-9a-f]{6}$/i.test(hex)) swatch.value = `#${hex}`;
-  });
-}
+liveFields(document);
 document.querySelector('form.edit .bad')?.scrollIntoView({ block: 'center' });
+
+// All or none of a long list of boxes; with a filter, of those shown.
+document.addEventListener('click', (e) => {
+  const button = e.target.closest('[data-tick]');
+  if (!button) return;
+  for (const tick of button.closest('fieldset').querySelectorAll('.ticks .tick:not([hidden]) input')) tick.checked = button.dataset.tick === 'all';
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-narrow]')) e.preventDefault(); });
+
+// A data source shows the parameters of its chosen type only; the server keeps those alone too.
+function backendFields() {
+  for (const field of document.querySelectorAll('[data-backend]:not([data-backend=""])')) {
+    const type = field.closest('form').querySelector('select[name="type"]');
+    field.hidden = !type || type.value !== field.dataset.backend;
+  }
+}
+document.addEventListener('change', (e) => { if (e.target.matches('select[name="type"]')) backendFields(); });
+backendFields();

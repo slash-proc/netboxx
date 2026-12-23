@@ -1,0 +1,9 @@
+{% extends "layout.html" %}
+{% block content %}
+<header class="head"><h1>API</h1><div class="acts"><a class="button" href="/api/schema/">OpenAPI</a><a class="button" href="/api/">Root</a></div></header>
+<p class="mono">Authorization: Bearer nbt_KEY.TOKEN</p>
+<p><input type="text" data-narrow=".api-type" placeholder="Filter" aria-label="Filter" autocomplete="off"></p>
+{% for a in apps %}<section class="card api-app"><h2>{{ a.name }}</h2>
+{% for t in a.types %}<details class="api-type" data-text="{{ t.label }} {{ t.path }}"><summary hx-get="/core/api/?type={{ t.key }}" hx-target="next div" hx-trigger="click once"><b>{{ t.label }}</b> <span class="mono">{{ t.path }}</span></summary><div></div></details>{% endfor %}
+</section>{% endfor %}
+{% endblock %}

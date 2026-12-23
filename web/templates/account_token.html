@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+{% block content %}
+{% include "_account.html" %}
+<section class="card narrow">
+  <h2>{{ token.name }}</h2>
+  <form method="post" action="{{ token.action }}" class="settings">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="setting {% if token.errors.description != "" %}wrong{% endif %}"><label for="t-description">Description</label><input type="text" id="t-description" name="description" value="{{ token.description }}" maxlength="200" placeholder="What it is for">{% if token.errors.description != "" %}<p class="error">{{ token.errors.description }}</p>{% endif %}</div>
+    <div class="setting {% if token.errors.expires != "" %}wrong{% endif %}"><label for="t-expires">Expires</label><input type="datetime-local" id="t-expires" name="expires" value="{{ token.expires }}">{% if token.errors.expires != "" %}<p class="error">{{ token.errors.expires }}</p>{% else %}<small>Empty: never</small>{% endif %}</div>
+    <div class="setting {% if token.errors.allowed_ips != "" %}wrong{% endif %}"><label for="t-ips">Allowed addresses</label><input type="text" id="t-ips" name="allowed_ips" value="{{ token.allowed_ips }}" placeholder="10.0.0.0/8, 2001:db8::/32" class="mono">{% if token.errors.allowed_ips != "" %}<p class="error">{{ token.errors.allowed_ips }}</p>{% else %}<small>Empty: from anywhere</small>{% endif %}</div>
+    <div class="setting"><label class="tick"><input type="checkbox" name="write_enabled" value="1" {% if token.write %}checked{% endif %}><span>Can write</span></label></div>
+    {% if not token.adding %}<div class="setting"><label class="tick"><input type="checkbox" name="enabled" value="1" {% if token.enabled %}checked{% endif %}><span>Enabled</span></label></div>{% endif %}
+    <footer><a class="ghost" href="/user/api-tokens/">Cancel</a> <button class="button">{% if token.adding %}Create token{% else %}Save{% endif %}</button></footer>
+  </form>
+  {% if not token.adding %}<form class="remove" method="post" action="{{ token.remove }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost risky">Delete this token</button></form>{% endif %}
+</section>
+{% endblock %}

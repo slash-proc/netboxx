@@ -1,0 +1,8 @@
+{% extends "layout.html" %}
+{% block content %}
+<header class="head"><h1>Background tasks</h1><div class="acts"><form method="post" action="/core/system/housekeeping/"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button">Clean up now</button></form><a class="button" href="/core/jobs/">All jobs</a></div></header>
+<ul class="facts">{% for f in background.counts %}<li><small>{{ f.label }}</small>{{ f.value }}</li>{% endfor %}</ul>
+<section class="card">{% if length(background.jobs) == 0 %}<p class="empty">Nothing yet.</p>{% else %}<div class="scroll"><table><thead><tr><th>Job</th><th>Object</th><th>Status</th><th>When</th><th>Took</th></tr></thead><tbody>
+{% for j in background.jobs %}<tr><td><a href="{{ j.href }}">{{ j.name }}</a></td><td>{% if j.object_href == "" %}{{ j.object }}{% else %}<a href="{{ j.object_href }}">{{ j.object }}</a>{% endif %}</td><td>{{ j.label }}{% if j.error != "" %} <small>{{ j.error }}</small>{% endif %}</td><td>{{ j.when }}</td><td>{{ j.took }}</td></tr>{% endfor %}
+</tbody></table></div>{% endif %}</section>
+{% endblock %}

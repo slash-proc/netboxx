@@ -1,9 +1,10 @@
-<div class="field {% if f.wide %}wide{% endif %} {% if f.error != "" %}bad{% endif %}">
+<div class="field {% if f.wide %}wide{% endif %} {% if f.error != "" %}bad{% endif %}" {% if existsIn(f, "backend") %}data-backend="{{ f.backend }}"{% endif %}>
 {% if f.kind == "check" %}
   <label class="tick"><input type="hidden" name="{{ f.name }}" value=""><input type="checkbox" id="{{ f.id }}" name="{{ f.name }}" value="on" aria-describedby="{{ f.describe }}" {% if f.value == "on" %}checked{% endif %}><span>{{ f.label }}</span></label>
 {% else if f.kind == "checks" %}
   <fieldset aria-describedby="{{ f.describe }}"><legend>{{ f.label }}{% if f.required %}<i>*</i>{% endif %}</legend><input type="hidden" name="{{ f.name }}" value="">
-  <div class="ticks">{% for o in f.options %}<label class="tick"><input type="checkbox" name="{{ f.name }}" value="{{ o.value }}" {% if o.on %}checked{% endif %}><span>{{ o.label }}</span></label>{% endfor %}</div></fieldset>
+  {% if length(f.options) > 12 %}<div class="tick-tools"><input type="text" data-narrow="#{{ f.id }}-ticks .tick" placeholder="Filter" aria-label="Filter {{ f.label }}" autocomplete="off"><button type="button" class="ghost" data-tick="all">All</button><button type="button" class="ghost" data-tick="none">None</button></div>{% endif %}
+  <div class="ticks" id="{{ f.id }}-ticks">{% for o in f.options %}<label class="tick"><input type="checkbox" name="{{ f.name }}" value="{{ o.value }}" {% if o.on %}checked{% endif %}><span>{{ o.label }}</span></label>{% endfor %}</div>{% if existsIn(f, "typed_too") and f.typed_too %}<input type="text" name="{{ f.name }}" placeholder="Other actions" aria-label="Other actions" autocomplete="off">{% endif %}</fieldset>
 {% else if f.kind == "mappings" %}
   <fieldset aria-describedby="{{ f.describe }}"><legend>{{ f.label }}</legend>
   <div class="mappings">{% for m in f.mappings %}<div class="mapping">
@@ -15,9 +16,9 @@
 {% else %}
   <label for="{{ f.id }}">{{ f.label }}{% if f.required %}<i>*</i>{% endif %}</label>
   {% if f.kind == "select" %}
-  <select id="{{ f.id }}" name="{{ f.name }}" aria-describedby="{{ f.describe }}">{% if f.empty %}<option value="">—</option>{% endif %}{% for o in f.options %}<option value="{{ o.value }}" {% if o.on %}selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+  <select id="{{ f.id }}" {% if existsIn(f, "reload") %}{% if f.reload != "" %}hx-get="{{ form.action }}" hx-include="closest form" hx-params="not csrf,{{ f.forget }}" hx-select="#{{ f.reload }}" hx-target="#{{ f.reload }}" hx-swap="outerHTML" {% endif %}{% endif %}{% if f.required %}aria-required="true" {% endif %} name="{{ f.name }}" aria-describedby="{{ f.describe }}">{% if f.empty %}<option value="">—</option>{% endif %}{% for o in f.options %}<option value="{{ o.value }}" {% if o.on %}selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
   {% else if f.kind == "area" or f.kind == "code" %}
-  <textarea id="{{ f.id }}" name="{{ f.name }}" rows="{{ f.rows }}" class="{% if f.kind == "code" %}mono{% endif %}" aria-describedby="{{ f.describe }}" {% if f.kind == "code" %}spellcheck="false"{% endif %}>
+  <textarea id="{{ f.id }}" {% if f.required %}aria-required="true" {% endif %} name="{{ f.name }}" rows="{{ f.rows }}" class="{% if f.kind == "code" %}mono{% endif %}" aria-describedby="{{ f.describe }}" {% if f.kind == "code" %}spellcheck="false"{% endif %} {% if existsIn(f, "markdown") and f.markdown %}data-markdown{% endif %}>
 {{ f.value }}</textarea>
   {% else if f.kind == "pick" %}
   {% set picker = f.picker %}{% include "_picker.html" %}
@@ -25,15 +26,18 @@
   <div class="typed"><select id="{{ f.id }}-type" name="{{ f.type_name }}" aria-label="{{ f.label }}: type"><option value="">—</option>{% for o in f.options %}<option value="{{ o.value }}" {% if o.on %}selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
   {% set picker = f.picker %}{% include "_picker.html" %}</div>
   {% else if f.kind == "colour" %}
-  <div class="colour"><input type="color" value="#{% if f.value == "" %}9e9e9e{% else %}{{ f.value }}{% endif %}" aria-label="{{ f.label }}: choose" data-colour><input type="text" id="{{ f.id }}" name="{{ f.name }}" value="{{ f.value }}" maxlength="7" spellcheck="false" autocomplete="off" class="mono" aria-describedby="{{ f.describe }}"></div>
+  <div class="colour"><input type="color" value="#{% if f.value == "" %}9e9e9e{% else %}{{ f.value }}{% endif %}" aria-label="{{ f.label }}: choose" data-colour><input type="text" id="{{ f.id }}" {% if f.required %}aria-required="true" {% endif %} name="{{ f.name }}" value="{{ f.value }}" maxlength="7" spellcheck="false" autocomplete="off" class="mono" aria-describedby="{{ f.describe }}"></div>
+  {% else if f.kind == "file" %}
+  <div class="upload">{% if f.value != "" %}<img src="{{ f.value }}" alt="">{% endif %}<input type="file" id="{{ f.id }}" {% if f.required %}aria-required="true" {% endif %} name="{{ f.name }}" accept="image/avif,image/bmp,image/gif,image/jpeg,image/png,image/tiff,image/webp" aria-describedby="{{ f.describe }}">
+  {% if f.value != "" and not f.required %}<label class="tick"><input type="checkbox" name="{{ f.name }}-clear" value="on"><span>Remove</span></label>{% endif %}</div>
   {% else if f.kind == "password" %}
-  <input type="password" id="{{ f.id }}" name="{{ f.name }}" autocomplete="new-password" aria-describedby="{{ f.describe }}">
+  <input type="password" id="{{ f.id }}" {% if f.required %}aria-required="true" {% endif %} name="{{ f.name }}" autocomplete="new-password" aria-describedby="{{ f.describe }}">
   {% else if f.kind == "date" %}
-  <input type="date" id="{{ f.id }}" name="{{ f.name }}" value="{{ f.value }}" aria-describedby="{{ f.describe }}">
+  <input type="date" id="{{ f.id }}" {% if f.required %}aria-required="true" {% endif %} name="{{ f.name }}" value="{{ f.value }}" aria-describedby="{{ f.describe }}">
   {% else if f.kind == "moment" %}
-  <input type="datetime-local" id="{{ f.id }}" name="{{ f.name }}" value="{{ f.value }}" aria-describedby="{{ f.describe }}">
+  <input type="datetime-local" id="{{ f.id }}" {% if f.required %}aria-required="true" {% endif %} name="{{ f.name }}" value="{{ f.value }}" aria-describedby="{{ f.describe }}">
   {% else %}
-  <input type="text" id="{{ f.id }}" name="{{ f.name }}" value="{{ f.value }}" {% if f.kind == "number" %}inputmode="decimal"{% endif %} {% if f.list != "" %}list="{{ f.list }}"{% endif %} {% if f.slug_from != "" %}data-slug-from="{{ f.slug_from }}"{% endif %} autocomplete="off" aria-describedby="{{ f.describe }}">
+  <input type="text" id="{{ f.id }}" {% if f.required %}aria-required="true" {% endif %} name="{{ f.name }}" value="{{ f.value }}" {% if f.kind == "number" %}inputmode="decimal"{% endif %} {% if f.list != "" %}list="{{ f.list }}"{% endif %} {% if f.slug_from != "" %}data-slug-from="{{ f.slug_from }}"{% endif %} autocomplete="off" aria-describedby="{{ f.describe }}">
   {% endif %}
 {% endif %}
 {% if f.help != "" %}<small id="{{ f.id }}-help">{{ f.help }}</small>{% endif %}

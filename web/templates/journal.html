@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+{% block content %}
+{% include "_object.html" %}
+<section class="journal" id="journal">
+  {% if journal.error != "" %}<p class="notice" role="alert">{{ journal.error }}</p>{% endif %}
+  {% if journal.may_add and journal.editing == "" %}
+  <form class="card entry-new" method="post" action="{{ journal.here }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="kinds" role="radiogroup" aria-label="Kind">{% for k in journal.kinds %}<label class="kind"><input type="radio" name="kind" value="{{ k.value }}" {% if k.on %}checked{% endif %}><span class="pill hue-{{ k.colour }}">{{ k.label }}</span></label>{% endfor %}</div>
+    <label class="wide">Entry<textarea name="comments" rows="3" data-markdown placeholder="Markdown works here">{{ journal.comments }}</textarea></label>
+    <div class="actions"><button class="button">Add entry</button></div>
+  </form>
+  {% endif %}
+
+  {% for e in journal.entries %}
+  <article class="card entry{% if e.open %} editing{% endif %}" id="entry-{{ e.id }}">
+    <header>
+      <span class="pill hue-{{ e.colour }}">{{ e.kind }}</span>
+      <small>{{ e.by }}{% if e.by != "" %} · {% endif %}<time>{{ e.when }}</time></small>
+      {% if length(e.tags) > 0 %}<ul class="tags">{% for t in e.tags %}<li class="tag">{{ t }}</li>{% endfor %}</ul>{% endif %}
+      <span class="acts">
+        {% if e.edit != "" and not e.open %}<a class="quiet" href="{{ e.edit }}">Edit</a>{% endif %}
+        {% if e.delete != "" %}<form method="post" action="{{ e.delete }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="quiet risky">Delete</button></form>{% endif %}
+      </span>
+    </header>
+    {% if e.open %}
+    <form method="post" action="{{ journal.here }}?edit={{ e.id }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="kinds" role="radiogroup" aria-label="Kind">{% for k in e.kinds %}<label class="kind"><input type="radio" name="kind" value="{{ k.value }}" {% if k.on %}checked{% endif %}><span class="pill hue-{{ k.colour }}">{{ k.label }}</span></label>{% endfor %}</div>
+      <label class="wide">Entry<textarea name="comments" rows="4" data-markdown>{{ e.comments }}</textarea></label>
+      <div class="actions"><a class="ghost" href="{{ journal.here }}">Cancel</a><button class="button">Save</button></div>
+    </form>
+    {% else %}
+    <div class="written">{{ markdown(e.comments) }}</div>
+    {% endif %}
+  </article>
+  {% endfor %}
+  {% if length(journal.entries) == 0 and journal.editing == "" %}<p class="none">No entries yet.</p>{% endif %}
+  {% include "_pager.html" %}
+</section>
+{% endblock %}

@@ -26,7 +26,7 @@ constexpr Field a1[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | 
     {"group", "group_id", Type::ForeignKey, "ForeignKey", Null | Blank | Editable, 0, 0, "virtualization.clustergroup", OnDelete::Protect, "", {}},
     {"status", "status", Type::Text, "CharField", Editable, 50, 0, "", OnDelete::None, "\042active\042", a0},
     {"tenant", "tenant_id", Type::ForeignKey, "ForeignKey", Null | Blank | Editable, 0, 0, "tenancy.tenant", OnDelete::Protect, "", {}}};
-constexpr ManyToMany a2[] = {{"tags", "extras.tag", "extras.taggeditem"}};
+constexpr ManyToMany a2[] = {{"tags", "extras.tag", "extras.taggeditem", false}};
 constexpr GenericFk a3[] = {{"scope", "scope_type", "scope_id"}};
 constexpr string_view a4[] = {"name", "pk"};
 constexpr string_view a5[] = {"Bookmarks",
@@ -209,8 +209,8 @@ constexpr Field a20[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique |
     {"_name", "_name", Type::Text, "NaturalOrderingField", Blank | Editable, 100, 0, "", OnDelete::None, "", {}},
     {"virtual_machine", "virtual_machine_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "virtualization.virtualmachine", OnDelete::Cascade, "", {}},
     {"vrf", "vrf_id", Type::ForeignKey, "ForeignKey", Null | Blank | Editable, 0, 0, "ipam.vrf", OnDelete::SetNull, "", {}}};
-constexpr ManyToMany a21[] = {{"tags", "extras.tag", "extras.taggeditem"},
-    {"tagged_vlans", "ipam.vlan", "virtualization.vminterface_tagged_vlans"}};
+constexpr ManyToMany a21[] = {{"tags", "extras.tag", "extras.taggeditem", false},
+    {"tagged_vlans", "ipam.vlan", "virtualization.vminterface_tagged_vlans", true}};
 constexpr string_view a22[] = {"virtual_machine", "CollateAsChar(F(_name))"};
 constexpr Field a23[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"vminterface", "vminterface_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "virtualization.vminterface", OnDelete::Cascade, "", {}},

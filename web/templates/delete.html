@@ -14,7 +14,8 @@
 </section>
 {% endif %}
 <form class="edit" method="post" action="{{ deletion.action }}">
-<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="csrf" value="{{ csrf }}">{% if deletion.back != "" %}<input type="hidden" name="return_url" value="{{ deletion.back }}">{% endif %}
+
 <div class="actions">
   {% if deletion.logged %}<input type="text" name="changelog_message" maxlength="200" placeholder="Reason for this change" aria-label="Reason for this change">{% endif %}
   <a class="ghost" href="{{ deletion.cancel }}">Cancel</a>

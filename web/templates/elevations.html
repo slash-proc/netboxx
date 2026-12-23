@@ -1,0 +1,5 @@
+{% extends "layout.html" %}
+{% block content %}
+<header class="head"><h1>{{ title }}</h1><div class="acts"><a class="button" href="/dcim/racks/">Racks</a></div></header>
+<section id="results">{% include "_elevations.html" %}</section>
+{% endblock %}

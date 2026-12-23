@@ -1,0 +1,32 @@
+{% extends "layout.html" %}
+{% block content %}
+<header class="head"><h1>{{ file }}</h1></header>
+{% if not on %}
+<p class="notice">Custom scripts are off. Set scripts to on in the settings.</p>
+{% else %}
+{% if error != "" %}<p class="notice error">{{ error }}</p>{% endif %}
+{% if mode == "delete" %}
+<p>Delete {{ file }}?{% if length(scripts) == 0 %} It has no scripts.{% else %} Its scripts {% for n in scripts %}<code>{{ n }}</code> {% endfor %}are removed, except those with runs: they keep their runs in the history and can no longer run.{% endif %}</p>
+<form method="post" action="{{ action }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="actions"><a class="ghost" href="{{ list }}">Cancel</a><button class="main" name="delete" value="1">Delete</button></div>
+</form>
+{% else if mode == "edit" %}
+<form class="edit" method="post" action="{{ action }}" enctype="multipart/form-data">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label><span>File</span><input type="file" name="file" accept=".py"></label>
+<div class="field"><span>Data source</span>{% set picker = source_picker %}{% include "_picker.html" %}</div>
+<div class="field"><span>Data file</span>{% set picker = file_picker %}{% include "_picker.html" %}</div>
+<label class="tick"><input type="checkbox" name="auto_sync" value="1"><span>Sync automatically</span></label>
+<div class="actions"><a class="ghost" href="{{ list }}">Cancel</a><button class="main" name="replace" value="1">Replace</button></div>
+</form>
+{% else if mode == "jobs" %}
+{% if length(jobs) == 0 %}<p class="empty">No runs yet.</p>{% else %}
+<table><tbody>{% for j in jobs %}<tr><td><a href="{{ j.href }}">{{ j.state }}</a></td><td>{{ j.time }}</td></tr>{% endfor %}</tbody></table>
+{% endif %}
+{% else if mode == "sync" %}
+<form method="post" action="{{ action }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="actions"><a class="ghost" href="{{ list }}">Cancel</a><button class="main" name="sync" value="1">Sync</button></div>
+</form>
+{% endif %}
+{% endif %}
+{% endblock %}

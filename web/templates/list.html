@@ -1,6 +1,6 @@
 {% extends "layout.html" %}
 {% block content %}
-<header class="head"><h1>{{ title }}</h1><div class="acts">{% for a in extra_actions %}<a class="button" href="{{ a.href }}">{{ a.label }}</a>{% endfor %}{% if add != "" %}<a class="button" href="{{ add }}">Add</a>{% endif %}</div></header>
+<header class="head"><h1>{{ title }}</h1><div class="acts">{% include "_actions.html" %}{% if add != "" %}<a class="button" href="{{ add }}">Add</a>{% endif %}</div></header>
 <!--slot top-->
 <section id="results">{% include "_results.html" %}</section>
 <!--slot bottom-->

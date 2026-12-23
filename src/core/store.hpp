@@ -25,6 +25,9 @@ public:
     struct Related { const Entry* entry; std::vector<Json> rows; };
     std::optional<Related> related(const Entry& e, const Json& row, string_view relation, std::int64_t limit = -1);
     std::optional<std::int64_t> count(const Entry& e, const Json& row, string_view relation);
+    std::optional<std::string> count_relation(const Entry& e, string_view column);  // "<thing>_count": the relation it counts
+    std::map<std::string, std::int64_t> counts(const Entry& e, const std::vector<Json>& rows, string_view relation);  // all rows in one query, keyed by id text
+    std::map<std::string, std::int64_t> direct_counts(const Entry& e, const std::vector<Json>& rows, string_view relation);  // the same without the subtrees
 
     static Json value(const Field& f, const Json& raw);                       // as the REST API shows it
     static std::string label(const Entry& e, string_view field, const Json& raw);  // choice label, or the value

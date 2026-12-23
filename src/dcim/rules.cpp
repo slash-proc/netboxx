@@ -229,7 +229,7 @@ void clean_template(Writer& w, Object& o) {
 std::string natural_name(const std::string& name) {
     static const std::regex form(R"(^([^\d.:]+)?(?:(\d+)/)?(?:(\d+)/)?(?:(\d+)/)?(?:(\d+)/)?(\d+)?(?::(\d+))?(?:\.(\d+))?([\s\S]*)$)");
     std::smatch m;
-    if (!std::regex_match(name, m, form)) return name;
+    if (!regex_fits(name, m, form)) return name;
     const auto pad = [](std::string s, size_t n) { return s.size() < n ? std::string(n - s.size(), '0') + s : s; };
     std::string out;
     for (int i = 2; i <= 5; ++i) out += m[i].matched ? pad(m[i], 4) : "9999";

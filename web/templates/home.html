@@ -1,39 +1,25 @@
 {% extends "layout.html" %}
 {% block content %}
-<h1 class="hidden">Overview</h1>
-<ul class="stats">{% for s in home.stats %}<li class="hue-{{ s.hue }}"><a href="{{ s.path }}"><b>{{ s.count }}</b><span>{{ s.label }}</span></a></li>{% endfor %}</ul>
+<div class="overview-bar">
+  <h1 class="hidden">Overview</h1>
+  {% if editing %}
+  <nav class="acts" aria-label="Editing the overview">
+    <a class="button" href="/extras/dashboard/widgets/add/">Add block</a>
+    <a class="ghost" href="/extras/dashboard/reset/">Reset</a>
+    <a class="button" href="/">Done</a>
+  </nav>
+  {% else if changeable %}
+  <nav class="acts"><a class="quiet" href="/?edit=1">Customise</a></nav>
+  {% endif %}
+</div>
 
-{% if length(home.sites) > 0 %}
-<section class="card wall">
-  <header><h2><a href="/dcim/racks/">Racks</a></h2>
-    <ul class="legend">{% for r in home.roles %}<li><a href="{{ r.href }}"><i style="--c:#{{ r.hex }}"></i>{{ r.name }} <span>{{ r.count }}</span></a></li>{% endfor %}</ul>
-  </header>
-  <div class="floor">
-  {% for site in home.sites %}
-    <div class="row"><div>
-      {% for rack in site.racks %}
-      <figure><svg width="38" height="{{ rack.height }}" viewBox="0 0 38 {{ rack.height }}" role="img" aria-label="Rack {{ rack.name }}">
-        <a href="{{ rack.href }}"><title>{{ rack.name }}</title><rect class="frame" x=".5" y=".5" width="37" height="{{ rack.height - 1 }}" rx="3"/></a>
-        {% for d in rack.slots %}<a href="{{ d.href }}"><title>{{ d.title }}</title><rect x="4" y="{{ d.y }}" width="30" height="{{ d.h }}" rx=".8" fill="#{{ d.hex }}"/></a>{% endfor %}
-      </svg></figure>
-      {% endfor %}
-    </div><a href="{{ site.href }}">{{ site.name }}</a></div>
-  {% endfor %}
-  </div>
-  {% if home.hidden > 0 %}<p><a href="/dcim/racks/">{{ home.hidden }} more</a></p>{% endif %}
+{% if steps != null %}
+<section class="steps" aria-label="First steps">
+  {% for s in steps %}<a class="card step hue-{{ s.hue }}" href="{{ s.href }}"><i aria-hidden="true">+</i>{{ s.label }}</a>{% endfor %}
 </section>
 {% endif %}
 
-<div class="columns">
-  {% if length(home.networks) > 0 %}
-  <section class="card hue-blue"><h2><a href="/ipam/prefixes/">Fullest networks</a></h2>
-    <ul class="bars">{% for n in home.networks %}<li><a href="{{ n.href }}"><span class="mono">{{ n.text }}</span><small>{{ n.used }} / {{ n.size }}</small><i class="track"><i style="width:{{ n.percent }}%"></i></i></a></li>{% endfor %}</ul>
-  </section>
-  {% endif %}
-  {% if length(home.cables) > 0 %}
-  <section class="card hue-pink"><h2><a href="/dcim/cables/">Cabling</a><small>{{ home.paths.up }} of {{ home.paths.total }} paths up</small></h2>
-    <ul class="bars">{% for c in home.cables %}<li><a href="{{ c.href }}"><span>{{ c.text }}</span><small>{{ c.count }}</small><i class="track bare"><i style="width:{{ c.percent }}%"></i></i></a></li>{% endfor %}</ul>
-  </section>
-  {% endif %}
+<div class="board{% if editing %} editing{% endif %}" data-layout="{{ editing }}" data-csrf="{{ csrf }}" data-layout-url="/extras/dashboard/layout/">
+  {% for w in board %}{% include "_widget.html" %}{% endfor %}
 </div>
 {% endblock %}

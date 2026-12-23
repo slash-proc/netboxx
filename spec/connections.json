@@ -186207,7 +186207,7 @@ null
 "name": "description"
 }
 ],
-"default": []
+"default": ["pk", "id", "name", "users_count", "description"]
 },
 "tabs": [],
 "unique": {

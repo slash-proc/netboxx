@@ -17,8 +17,6 @@ std::int64_t descendants_count(Store& s, const Entry& e, const Json& row, const 
                                    target_table, column, e.model->table, p), {row[p]});
 }
 
-bool set(const Json& v) { return !v.is_null() && v != ""; }
-
 // Later values win; objects are merged key by key, everything else is replaced.
 void merge(Json& into, const Json& from) {
     for (const auto& [key, v] : from.items()) {
@@ -40,6 +38,7 @@ Json Serializer::object(const Entry& e, const Json& row, int shape, bool top) {
     Json out = Json::object();
     for (const Json& def : s_.cat.serializer(shape)) {
         if (def.value("write_only", false)) continue;  // passwords, and switches that are not data
+        if (top && chosen_.contains(def["name"].get<std::string>()) == omit_) continue;
         bool known = true;
         Json v = field(e, row, def, top, known);
         if (v.is_discarded()) continue;
@@ -66,11 +65,9 @@ Json Serializer::custom_fields(const Entry& e, const Json& row) {
             }
         }
         if (!v.is_null() && (cf["type"] == "select" || cf["type"] == "multiselect")) {
-            const Json choices = cf["extra_choices"].is_string() ? Json::parse(cf["extra_choices"].get_ref<const std::string&>()) : Json::array();
-            const auto labelled = [&](const Json& x) -> Json {
-                const auto at = std::find_if(choices.begin(), choices.end(), [&](const Json& c) { return c[0] == x; });
-                if (at == choices.end() && set(cf["base_choices"])) missing_.insert(e.key + ".custom_fields.label");  // built-in lists are not carried
-                return {{"value", x}, {"label", at == choices.end() ? x : (*at)[1]}};
+            const auto labelled = [&](const Json& x) -> Json {  // cf carries the set's base and extra choices
+                const auto label = s_.cat.choice_label(cf, x);
+                return {{"value", x}, {"label", label ? Json(*label) : x}};
             };
             if (v.is_array())
                 for (Json& x : v) x = labelled(x);
@@ -90,13 +87,14 @@ Json Serializer::config_context(const Entry& e, const Json& row) {
         std::map<std::int64_t, size_t> place;
         for (const Json& c : s_.db.query("SELECT id, data FROM extras_configcontext WHERE is_active = 1 ORDER BY weight, name")) {
             place[c["id"]] = contexts_->size();
-            contexts_->push_back({Json::parse(c["data"].get_ref<const std::string&>()), {}});
+            contexts_->push_back({c["id"], Json::parse(c["data"].get_ref<const std::string&>()), {}});
         }
         if (!place.empty())
             for (const auto& [table, column] : limits)
                 for (const Json& r : s_.db.query(std::format("SELECT configcontext_id AS c, {} AS x FROM extras_configcontext_{}", column, table)))
                     if (const auto at = place.find(r["c"]); at != place.end()) (*contexts_)[at->second].only[table].insert(r["x"].get<std::int64_t>());
     }
+    applied.clear();
     Json out = Json::object();
     if (!contexts_->empty()) {
         std::map<std::string, std::set<std::int64_t>> has;
@@ -124,7 +122,7 @@ Json Serializer::config_context(const Entry& e, const Json& row) {
         if (std::ranges::any_of(*contexts_, [](const Context& c) { return c.only.contains("tags"); }))
             for (const Json& t : s_.db.query("SELECT tag_id FROM extras_taggeditem WHERE content_type_id = ?1 AND object_id = ?2", {e.content_type, Store::id(e, row)})) put("tags", t["tag_id"]);
         for (const Context& c : *contexts_)
-            if (std::ranges::all_of(c.only, [&](const auto& limit) { return std::ranges::any_of(has[limit.first], [&](auto id) { return limit.second.contains(id); }); })) merge(out, c.data);
+            if (std::ranges::all_of(c.only, [&](const auto& limit) { return std::ranges::any_of(has[limit.first], [&](auto id) { return limit.second.contains(id); }); })) applied.push_back(c.id), merge(out, c.data);
     }
     if (const Json& local = row["local_context_data"]; local.is_string())
         if (const Json own = Json::parse(local.get_ref<const std::string&>()); own.is_object()) merge(out, own);
@@ -137,6 +135,7 @@ Json Serializer::field(const Entry& e, const Json& row, const Json& def, bool to
     if (cls == "NetBoxAPIHyperlinkedIdentityField" || cls == "HyperlinkedIdentityField") return base_ + e.api_path + id + "/";
     if (cls == "NetBoxURLHyperlinkedIdentityField")
         return base_ + (e.list_path.empty() ? "/" + e.api_path.substr(5) : e.list_path) + id + "/";
+    if (name == "id") return Store::id(e, row);  // the key of the table: not always a column named id (object types)
     if (name == "display") return s_.display(e, row);
     if (cls == "CustomFieldsDataField") return custom_fields(e, row);
     if (cls == "RelatedObjectCountField") {
@@ -308,7 +307,7 @@ Json Serializer::computed(const Entry& e, const Json& row, const std::string& na
         return a.empty() || b.empty() || std::ranges::any_of(a, [&](auto t) { return b.contains(t); });
     }
     if (name == "config_context") return config_context(e, row);
-    if (name == "choices_count" && !set(row["base_choices"])) return row["extra_choices"].is_string() ? Json::parse(row["extra_choices"].get_ref<const std::string&>()).size() : 0;
+    if (name == "choices_count") return s_.cat.choice_count(row);
     if (e.key == "dcim.macaddress" && name == "is_primary") {
         const Entry* t = row["assigned_object_type_id"].is_null() ? nullptr : s_.cat.by_content_type(row["assigned_object_type_id"]);
         const Json on = t ? s_.get(*t, row["assigned_object_id"]) : Json();

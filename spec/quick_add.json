@@ -1,0 +1,78 @@
+{
+ "circuits.circuit": {
+  "provider": "circuits.provider",
+  "type": "circuits.circuittype"
+ },
+ "circuits.provideraccount": {
+  "provider": "circuits.provider"
+ },
+ "circuits.providernetwork": {
+  "provider": "circuits.provider"
+ },
+ "circuits.virtualcircuit": {
+  "type": "circuits.virtualcircuittype"
+ },
+ "dcim.coolingfeed": {
+  "cooling_source": "dcim.coolingsource"
+ },
+ "dcim.device": {
+  "role": "dcim.devicerole"
+ },
+ "dcim.devicetype": {
+  "manufacturer": "dcim.manufacturer"
+ },
+ "dcim.platform": {
+  "manufacturer": "dcim.manufacturer"
+ },
+ "dcim.powerfeed": {
+  "power_panel": "dcim.powerpanel"
+ },
+ "dcim.racktype": {
+  "manufacturer": "dcim.manufacturer"
+ },
+ "dcim.site": {
+  "group": "dcim.sitegroup",
+  "region": "dcim.region"
+ },
+ "ipam.aggregate": {
+  "rir": "ipam.rir"
+ },
+ "ipam.asn": {
+  "rir": "ipam.rir",
+  "role": "ipam.role"
+ },
+ "ipam.asnrange": {
+  "rir": "ipam.rir"
+ },
+ "ipam.iprange": {
+  "role": "ipam.role"
+ },
+ "ipam.prefix": {
+  "role": "ipam.role"
+ },
+ "ipam.vlan": {
+  "role": "ipam.role"
+ },
+ "users.owner": {
+  "group": "users.ownergroup"
+ },
+ "virtualization.cluster": {
+  "group": "virtualization.clustergroup",
+  "type": "virtualization.clustertype"
+ },
+ "virtualization.vminterface": {
+  "primary_mac_address": "dcim.macaddress"
+ },
+ "vpn.ikepolicy": {
+  "proposals": "vpn.ikeproposal"
+ },
+ "vpn.ipsecpolicy": {
+  "proposals": "vpn.ipsecproposal"
+ },
+ "vpn.tunnel": {
+  "group": "vpn.tunnelgroup"
+ },
+ "wireless.wirelesslan": {
+  "group": "wireless.wirelesslangroup"
+ }
+}

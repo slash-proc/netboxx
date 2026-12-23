@@ -1,0 +1,2 @@
+{% if not exists("profile") %}<h1 class="hidden">{{ title }}</h1>{% endif %}
+<nav class="tabs" aria-label="Account">{% for t in account.tabs %}<a href="{{ t.href }}" {% if t.active %}aria-current="page"{% endif %}>{{ t.label }}</a>{% endfor %}</nav>

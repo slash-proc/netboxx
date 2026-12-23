@@ -1,9 +1,12 @@
 #include "web/history.hpp"
 
+#include "core/settings.hpp"
+
 #include <algorithm>
 #include <format>
 #include <set>
 
+#include "core/preferences.hpp"
 #include "web/view.hpp"
 
 namespace nbx {
@@ -31,10 +34,7 @@ std::string title_case(std::string s) {
 }
 
 std::string when(const Json& time) {  // 2026-12-22 14:05
-    if (!time.is_string()) return "";
-    std::string t = time.get<std::string>().substr(0, 16);
-    std::ranges::replace(t, 'T', ' ');
-    return t;
+    return time.is_string() ? time_for_people(time) : "";
 }
 
 Json verb(const Json& action) {
@@ -99,7 +99,7 @@ Json readable(Store& s, const Entry* e, const std::string& name, const Json& v, 
         if (name.ends_with("_id") && v.is_number_integer())  // half of a reference to any type of object
             if (const auto type = record.find(name.substr(0, name.size() - 3) + "_type"); type != record.end() && type->is_number_integer()) return linked(s, s.cat.by_content_type(*type), v);
         if (v.is_string() && (f->type == Type::Json || f->type == Type::Array))
-            if (const Json inner = Json::parse(v.get<std::string>(), nullptr, false); inner.is_structured()) {
+            if (const Json inner = parse_json(v.get<std::string>()); inner.is_structured()) {
                 if (inner.is_array() && std::ranges::none_of(inner, [](const Json& x) { return x.is_structured(); })) {
                     std::string all;
                     for (const Json& x : inner) all += (all.empty() ? "" : ", ") + (x.is_string() ? x.get<std::string>() : x.dump());
@@ -200,7 +200,7 @@ std::string plain(std::string s) {  // browsers send line ends as CR LF
 // --- change log ---
 
 Json change_list(Store& s, const Query::Args& args, const Entry* of, const Json& id) {
-    constexpr int per_page = 100;
+    const int per_page = page_size(s, args, 100);
     const Entry& e = log_entry(s);
     const std::string base = of ? of->list_path + id.dump() + "/changelog/" : "/core/changelog/";
     Json out{{"base", base}, {"object", nullptr}, {"error", ""}, {"groups", Json::array()}, {"total", 0}, {"first", 0}, {"last", 0}, {"previous", ""}, {"next", ""}, {"clear", ""}, {"single", of != nullptr}};
@@ -374,7 +374,7 @@ Json settings_input(const Query::Args& posted, Json& errors) {
             const bool whole = !bare.empty() && bare.size() < 16 && bare.find_first_not_of("0123456789", bare[0] == '-') == std::string::npos && bare != "-";
             if (whole) v = std::stoll(bare);
         } else if (p.kind == Param::Object) {
-            if (const Json o = bare.empty() ? Json::object() : Json::parse(bare, nullptr, false); o.is_object()) v = o;
+            if (const Json o = bare.empty() ? Json::object() : parse_json(bare); o.is_object()) v = o;
         } else if (p.kind == Param::Words) {
             v = Json::array();
             std::string word;
@@ -387,7 +387,7 @@ Json settings_input(const Query::Args& posted, Json& errors) {
     }
     errors = config_errors(known);
     Json data = Json::object();  // settings of NetBox's own that we do not know come along unchanged
-    if (const Json kept = Json::parse(arg(posted, "kept"), nullptr, false); kept.is_object())
+    if (const Json kept = parse_json(arg(posted, "kept")); kept.is_object())
         for (const auto& [name, v] : kept.items())
             if (!param(name)) data[name] = v;
     data.update(known);
@@ -396,7 +396,7 @@ Json settings_input(const Query::Args& posted, Json& errors) {
 
 // --- account ---
 
-Json profile_page(Store& s, const Query::Args& posted, const Json& errors, const std::string& notice) {
+Json profile_page(Store& s, const Json& errors, const std::string& notice) {
     const auto rows = s.db.query("SELECT * FROM users_user WHERE id = ?1", {s.viewer.id});
     if (rows.empty()) return nullptr;
     const Json& u = rows[0];
@@ -405,17 +405,17 @@ Json profile_page(Store& s, const Query::Args& posted, const Json& errors, const
     const std::string now = now_text();
     const Entry& token = s.cat.at("users.token");
     for (const Json& t : s.db.query("SELECT * FROM users_token WHERE user_id = ?1 ORDER BY created DESC, id DESC", {s.viewer.id}))
-        tokens.push_back({{"name", s.display(token, t)}, {"description", t["description"]}, {"created", when(t["created"])}, {"expires", when(t["expires"])}, {"used", when(t["last_used"])}, {"write", t["write_enabled"] == 1},
+        tokens.push_back({{"name", s.display(token, t)}, {"description", t["description"]}, {"created", when(t["created"])}, {"expires", when(t["expires"])}, {"used", when(t["last_used"])}, {"write", t["write_enabled"] == 1}, {"edit", "/user/api-tokens/" + t["id"].dump() + "/edit/"}, {"from", t["allowed_ips"].is_string() ? setting_text(Json::parse(t["allowed_ips"].get<std::string>())) : ""},
                           {"state", t["enabled"] != 1 ? "Off" : t["expires"].is_string() && t["expires"].get<std::string>() <= now ? "Expired" : ""}, {"remove", "/user/api-tokens/" + t["id"].dump() + "/delete/"}});
     Query q = s.visible(log_entry(s));
     q.where("o.user_id = " + q.param(s.viewer.id));
     Json wrong = Json::object();
-    for (const char* f : {"old_password", "new_password1", "new_password2", "description", "expires"}) {
+    for (const char* f : {"old_password", "new_password1", "new_password2"}) {
         const Json why = errors.is_object() && errors.contains(f) ? errors[f] : Json("");
         wrong[f] = why.is_array() && !why.empty() ? why[0] : why;
     }
     return {{"name", s.viewer.full_name}, {"username", u["username"]}, {"email", u["email"]}, {"superuser", u["is_superuser"] == 1}, {"groups", groups_of}, {"since", when(u["date_joined"]).substr(0, 10)},
-            {"errors", wrong}, {"notice", notice}, {"description", arg(posted, "description")}, {"expires", arg(posted, "expires")}, {"tokens", tokens},
+            {"errors", wrong}, {"notice", notice}, {"tokens", tokens},
             {"changes", groups(s, q.select(s.db, columns, "", "ORDER BY o.time DESC, o.id DESC LIMIT 30"))}, {"all", "/core/changelog/?user=" + url_encode(u["username"])}};
 }
 

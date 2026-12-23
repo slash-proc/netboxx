@@ -2,11 +2,11 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
-#include <filesystem>
 #include <format>
 #include <regex>
 
 #include "core/ip.hpp"
+#include "core/settings.hpp"
 #include "core/write.hpp"
 
 namespace nbx {
@@ -32,7 +32,7 @@ std::optional<std::int64_t> whole(const Json& v) {
     if (v.is_number_float() && std::trunc(v.get<double>()) == v.get<double>() && std::abs(v.get<double>()) < 9e15) return std::int64_t(v.get<double>());
     static const std::regex digits(R"([+-]?\d{1,18}(\.0*)?)");
     if (v.is_string())
-        if (const std::string t = trim(v); std::regex_match(t, digits)) return std::stoll(t);
+        if (const std::string t = trim(v); regex_fits(t, digits)) return std::stoll(t);
     return {};
 }
 
@@ -52,18 +52,19 @@ Json text(const Json& def, const Json& v) {
     Json wrong = Json::array();
     if (def.contains("max_length") && length(s) > def["max_length"].get<std::int64_t>()) wrong.push_back("Ensure this field has no more than " + def["max_length"].dump() + " characters.");
     if (def.contains("min_length") && length(s) < def["min_length"].get<std::int64_t>()) wrong.push_back("Ensure this field has at least " + def["min_length"].dump() + " characters.");
+    if (!wrong.empty() && s.size() > 1000) throw Bad{wrong};  // looking closer is not worth it
     const std::string cls = def["class"];
     if (cls == "URLField") {
         static const std::regex url(R"((https?|ftps?)://[^\s/?#]+\S*)", std::regex::icase);
-        if (!std::regex_match(s, url)) wrong.push_back("Enter a valid URL.");
+        if (!regex_fits(s, url)) wrong.push_back("Enter a valid URL.");
     } else if (cls == "EmailField") {
         static const std::regex email(R"([^\s@"(),:;<>\[\]\\]+@[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+)");
-        if (!std::regex_match(s, email)) wrong.push_back("Enter a valid email address.");
+        if (!regex_fits(s, email)) wrong.push_back("Enter a valid email address.");
     } else if (def.contains("patterns")) {
         for (const Json& p : def["patterns"]) {
             std::string pattern = p[0];
             if (pattern.ends_with("\\Z")) pattern.replace(pattern.size() - 2, 2, "$");
-            if (!std::regex_search(s, std::regex(pattern))) wrong.push_back(p[1]);
+            if (!std::regex_search(s, compile_regex(pattern))) wrong.push_back(p[1]);
         }
     }
     if (!wrong.empty()) throw Bad{wrong};
@@ -73,7 +74,7 @@ Json text(const Json& def, const Json& v) {
 Json decimal(const Json& def, const Json& v) {
     std::string s = v.is_string() ? trim(v) : v.is_number() ? v.dump() : "";
     static const std::regex form(R"([+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?)");
-    if (s.size() > 60 || !std::regex_match(s, form)) bad("A valid number is required.");
+    if (s.size() > 60 || !regex_fits(s, form)) bad("A valid number is required.");
     if (s.contains('e') || s.contains('E')) s = std::format("{}", std::stod(s));
     const auto point = s.find('.');
     std::string whole = s.substr(0, point), part = point == std::string::npos ? "" : s.substr(point + 1);
@@ -96,7 +97,7 @@ Json moment(const Json& v) {
     const std::string s = v.is_string() ? v.get<std::string>() : "";
     const auto n = [&](int i) { return m[i].matched ? std::stoi(m[i]) : 0; };
     const auto wrong = [] { bad("Datetime has wrong format. Use one of these formats instead: YYYY-MM-DDThh:mm[:ss[.uuuuuu]][+HH:MM|-HH:MM|Z]."); };
-    if (!std::regex_match(s, m, form)) wrong();
+    if (!regex_fits(s, m, form)) wrong();
     const std::chrono::year_month_day day{std::chrono::year(n(1)), std::chrono::month(unsigned(n(2))), std::chrono::day(unsigned(n(3)))};
     if (!day.ok() || n(4) > 23 || n(5) > 59 || n(6) > 59) wrong();
     std::string fraction = m[7].matched ? m[7].str() : "";
@@ -105,7 +106,7 @@ Json moment(const Json& v) {
     if (const std::string zone = m[8]; zone.size() > 1) {
         const int hours = std::stoi(zone.substr(1, 2)), minutes = zone.size() > 3 ? std::stoi(zone.substr(zone.size() - 2)) : 0;
         us -= (zone[0] == '-' ? -1 : 1) * (hours * 60LL + minutes) * 60 * 1000000;
-    }
+    } else if (zone.empty()) us = from_local(us);
     return time_text(us);
 }
 
@@ -113,7 +114,7 @@ Json date(const Json& v) {
     static const std::regex form(R"((\d{4})-(\d\d)-(\d\d))");
     std::smatch m;
     const std::string s = v.is_string() ? v.get<std::string>() : "";
-    if (!std::regex_match(s, m, form) || !std::chrono::year_month_day{std::chrono::year(std::stoi(m[1])), std::chrono::month(unsigned(std::stoi(m[2]))), std::chrono::day(unsigned(std::stoi(m[3])))}.ok())
+    if (!regex_fits(s, m, form) || !std::chrono::year_month_day{std::chrono::year(std::stoi(m[1])), std::chrono::month(unsigned(std::stoi(m[2]))), std::chrono::day(unsigned(std::stoi(m[3])))}.ok())
         bad("Date has wrong format. Use one of these formats instead: YYYY-MM-DD.");
     return s;
 }
@@ -415,15 +416,27 @@ void Writer::parse(Object& o, const Json& input, bool partial) {
         }
         if (cls == "TimeZoneSerializerField") {
             const std::string zone = python_text(v);
-            if (zone.empty() || zone.contains("..") || zone.starts_with('/') || !std::filesystem::is_regular_file("/usr/share/zoneinfo/" + zone)) bad("A valid timezone is required.");
+            if (!known_time_zone(zone)) bad("A valid timezone is required.");
             return zone;
         }
         if (cls == "UUIDField") {
             static const std::regex uuid("[0-9a-fA-F]{8}-?([0-9a-fA-F]{4}-?){3}[0-9a-fA-F]{12}");
-            if (!v.is_string() || !std::regex_match(v.get_ref<const std::string&>(), uuid)) bad("Must be a valid UUID.");
+            if (!v.is_string() || !regex_fits(v.get_ref<const std::string&>(), uuid)) bad("Must be a valid UUID.");
             return v;
         }
-        if (cls == "ImageField") bad("Uploading images is not supported yet.");
+        if (cls == "ImageField") {
+            if (!is_upload(v)) bad("The submitted data was not a file. Check the encoding type on the form.");
+            const std::string file = v["name"];
+            const auto& content = v["content"].get_binary();
+            if (content.empty()) bad("The submitted file is empty.");
+            if (content.size() > max_picture_bytes) bad("The submitted file is larger than 10 MB.");
+            if (length(file) > def.value("max_length", 100)) bad(std::format("Ensure this filename has at most {} characters (it has {}).", def.value("max_length", 100), length(file)));
+            const auto picture = read_picture({reinterpret_cast<const char*>(content.data()), content.size()});
+            if (!picture) bad("Upload a valid image. The file you uploaded was either not an image or a corrupted image.");
+            o.special["upload_" + std::string(f->column)] = v;
+            if (o.has("image_width")) o["image_width"] = picture->width, o["image_height"] = picture->height, o["image_size"] = content.size();
+            return file;  // the name it is kept under is chosen when saving
+        }
         const Json out = text(def, v);
         if (f && f->type == Type::Wwn && out != "") {
             const auto wwn = mac_text(out, 8);
@@ -477,7 +490,7 @@ void Writer::parse(Object& o, const Json& input, bool partial) {
             if (!given) {
                 if (partial) continue;
                 if (e.key == "dcim.device" && name == "face") o["face"] = "";
-                if (def.value("required", false)) bad("This field is required.");
+                if (def.value("required", false)) bad(cls == "ImageField" ? "No file was submitted." : "This field is required.");
                 continue;
             }
             Json v = input[name];

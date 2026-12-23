@@ -1,0 +1,20 @@
+<form class="filters" action="{{ list }}" hx-get="{{ list }}" hx-target="#results" hx-push-url="true" hx-trigger="input changed delay:250ms from:find input[name=q], change from:find select, submit">
+  <input type="search" name="q" id="filter-q" value="{{ filters.q }}" placeholder="Filter racks" aria-label="Filter racks" autocomplete="off">
+  {% for s in filters.selects %}
+  <label><span>{{ s.label }}</span>
+    <select name="{{ s.name }}" id="filter-{{ s.name }}"><option value="">Any</option>{% for o in s.options %}<option value="{{ o.value }}" {% if o.on %}selected{% endif %}>{{ o.label }} ({{ o.count }})</option>{% endfor %}</select>
+  </label>
+  {% endfor %}
+  {% for h in filters.hidden %}<input type="hidden" name="{{ h.name }}" value="{{ h.value }}">{% endfor %}
+  {% for c in filters.chips %}<a class="chip" href="{{ c.href }}" title="Remove this filter">{{ c.label }}: {{ c.value }} <b aria-hidden="true">×</b></a>{% endfor %}
+</form>
+<div class="wallbar">
+  <nav class="switch" aria-label="Side">{% for x in wall.sides %}<a href="{{ x.href }}" {% if x.on %}aria-current="true"{% endif %}>{{ x.label }}</a>{% endfor %}</nav>
+  {% if wall.pictures %}{% include "_show.html" %}{% endif %}
+  <nav class="sorts" aria-label="Order">{% for x in wall.sorts %}<a href="{{ x.href }}" {% if x.dir != "" %}aria-current="true" class="{{ x.dir }}"{% endif %}>{{ x.label }}</a>{% endfor %}</nav>
+</div>
+{% if error != "" %}<p class="notice">{{ error }}</p>{% else %}
+<div class="racks {% if wall.both %}both{% endif %}">{% for c in wall.cards %}{% include "_wallrack.html" %}{% endfor %}</div>
+{% if wall.total == 0 %}<p class="empty">No racks match.</p>{% endif %}
+<footer class="pager"><span>{% if wall.total > 0 %}{{ wall.first }}–{{ wall.last }} of {{ wall.total }}{% endif %}</span><span class="turn">{% if wall.previous != "" %}<a href="{{ wall.previous }}">Previous</a>{% endif %}{% if wall.next != "" %}<a href="{{ wall.next }}">Next</a>{% endif %}</span></footer>
+{% endif %}

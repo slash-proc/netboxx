@@ -1,0 +1,5 @@
+<section class="space" aria-label="Use of this space">
+<p>{{ percent }}% used</p>
+<div class="track" role="img" aria-label="{{ percent }}% used"><i style="width:{{ fill }}%"></i></div>
+<div class="map">{% for part in parts %}<i class="{{ part.kind }}" style="width:{{ part.width }}%"></i>{% endfor %}</div>
+</section>

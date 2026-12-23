@@ -11,8 +11,6 @@
 
 namespace nbx {
 
-struct BadRequest : std::runtime_error { using std::runtime_error::runtime_error; };
-
 // One step across a relation, from any side: foreign key, many-to-many, reverse or generic.
 struct Link {
     std::string target;
@@ -40,7 +38,10 @@ public:
     void where(const std::string& sql) { where_.push_back(sql); }
     std::string param(Json value) { params_.push_back(std::move(value)); return "?" + std::to_string(params_.size()); }
     void order(const std::string& comma_separated);
+    void table_order();  // a list page without a sort: a device component's table orders by device, then name, as NetBox's table does
 
+    std::string sql(const std::string& columns) const { return "SELECT " + columns + " FROM \"" + std::string(entry_.model->table) + "\" o" + sql_where(); }
+    const Params& params() const { return params_; }
     std::int64_t count(Db& db) const;
     std::vector<Json> rows(Db& db, std::int64_t limit = -1, std::int64_t offset = 0) const;
     std::vector<Json> select(Db& db, const std::string& columns, const std::string& joins = {}, const std::string& tail = {}) const;  // our table is "o"

@@ -15,7 +15,7 @@ Json revision_page(Store& store, std::int64_t id);     // for revision.html: its
 Json settings_page(Store& store, const Query::Args* posted, const Json& errors);
 Json settings_input(const Query::Args& posted, Json& errors);  // the data of a new revision: only what differs from the defaults
 
-Json profile_page(Store& store, const Query::Args& posted, const Json& errors, const std::string& notice);  // for profile.html
+Json profile_page(Store& store, const Json& errors, const std::string& notice);  // for profile.html
 Json change_password(Store& store, const Query::Args& posted);  // errors {field: message}, or null when done; caller owns the transaction
 
 }  // namespace nbx

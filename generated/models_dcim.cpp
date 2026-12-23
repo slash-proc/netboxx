@@ -92,7 +92,7 @@ constexpr Field a4[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | 
     {"length_unit", "length_unit", Type::Text, "CharField", Null | Blank | Editable, 50, 0, "", OnDelete::None, "", a3},
     {"_abs_length", "_abs_length", Type::Decimal, "DecimalField", Null | Blank | Editable, 0, 4, "", OnDelete::None, "", {}},
     {"bundle", "bundle_id", Type::ForeignKey, "ForeignKey", Null | Blank | Editable, 0, 0, "dcim.cablebundle", OnDelete::SetNull, "", {}}};
-constexpr ManyToMany a5[] = {{"tags", "extras.tag", "extras.taggeditem"}};
+constexpr ManyToMany a5[] = {{"tags", "extras.tag", "extras.taggeditem", false}};
 constexpr string_view a6[] = {"pk"};
 constexpr string_view a7[] = {"Bookmarks",
     "ChangeLogging",
@@ -1169,10 +1169,10 @@ constexpr Field a72[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique |
     {"poe_type", "poe_type", Type::Text, "CharField", Null | Blank | Editable, 50, 0, "", OnDelete::None, "", a71},
     {"wireless_link", "wireless_link_id", Type::ForeignKey, "ForeignKey", Null | Blank | Editable, 0, 0, "wireless.wirelesslink", OnDelete::SetNull, "", {}},
     {"vrf", "vrf_id", Type::ForeignKey, "ForeignKey", Null | Blank | Editable, 0, 0, "ipam.vrf", OnDelete::SetNull, "", {}}};
-constexpr ManyToMany a73[] = {{"tags", "extras.tag", "extras.taggeditem"},
-    {"tagged_vlans", "ipam.vlan", "dcim.interface_tagged_vlans"},
-    {"vdcs", "dcim.virtualdevicecontext", "dcim.interface_vdcs"},
-    {"wireless_lans", "wireless.wirelesslan", "dcim.interface_wireless_lans"}};
+constexpr ManyToMany a73[] = {{"tags", "extras.tag", "extras.taggeditem", false},
+    {"tagged_vlans", "ipam.vlan", "dcim.interface_tagged_vlans", true},
+    {"vdcs", "dcim.virtualdevicecontext", "dcim.interface_vdcs", false},
+    {"wireless_lans", "wireless.wirelesslan", "dcim.interface_wireless_lans", true}};
 constexpr string_view a74[] = {"device", "CollateAsChar(F(_name))"};
 constexpr string_view a75[] = {"Bookmarks",
     "ChangeLogging",
@@ -1385,8 +1385,8 @@ constexpr Field a98[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique |
     {"position", "position", Type::Text, "CharField", Blank | Editable, 30, 0, "", OnDelete::None, "", {}},
     {"enabled", "enabled", Type::Boolean, "BooleanField", Editable, 0, 0, "", OnDelete::None, "true", {}},
     {"sort_path", "sort_path", Type::TreePath, "SortPathField", Blank | NaturalSort, 0, 0, "", OnDelete::None, "\042\042", {}}};
-constexpr ManyToMany a99[] = {{"tags", "extras.tag", "extras.taggeditem"},
-    {"module_bay_types", "dcim.modulebaytype", "dcim.modulebay_module_bay_types"}};
+constexpr ManyToMany a99[] = {{"tags", "extras.tag", "extras.taggeditem", false},
+    {"module_bay_types", "dcim.modulebaytype", "dcim.modulebay_module_bay_types", true}};
 constexpr string_view a100[] = {"sort_path", "pk"};
 constexpr Field a101[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"modulebay", "modulebay_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "dcim.modulebay", OnDelete::Cascade, "", {}},
@@ -1401,7 +1401,7 @@ constexpr Field a102[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique 
     {"module_type", "module_type_id", Type::ForeignKey, "ForeignKey", Null | Blank | Editable, 0, 0, "dcim.moduletype", OnDelete::Cascade, "", {}},
     {"position", "position", Type::Text, "CharField", Blank | Editable, 30, 0, "", OnDelete::None, "", {}},
     {"enabled", "enabled", Type::Boolean, "BooleanField", Editable, 0, 0, "", OnDelete::None, "true", {}}};
-constexpr ManyToMany a103[] = {{"module_bay_types", "dcim.modulebaytype", "dcim.modulebaytemplate_module_bay_types"}};
+constexpr ManyToMany a103[] = {{"module_bay_types", "dcim.modulebaytype", "dcim.modulebaytemplate_module_bay_types", true}};
 constexpr Field a104[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"modulebaytemplate", "modulebaytemplate_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "dcim.modulebaytemplate", OnDelete::Cascade, "", {}},
     {"modulebaytype", "modulebaytype_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "dcim.modulebaytype", OnDelete::Cascade, "", {}}};
@@ -1452,8 +1452,8 @@ constexpr Field a108[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique 
     {"front_port_template_count", "front_port_template_count", Type::Integer, "CounterCacheField", 0, 0, 0, "", OnDelete::None, "0", {}},
     {"rear_port_template_count", "rear_port_template_count", Type::Integer, "CounterCacheField", 0, 0, 0, "", OnDelete::None, "0", {}},
     {"module_bay_template_count", "module_bay_template_count", Type::Integer, "CounterCacheField", 0, 0, 0, "", OnDelete::None, "0", {}}};
-constexpr ManyToMany a109[] = {{"tags", "extras.tag", "extras.taggeditem"},
-    {"module_bay_types", "dcim.modulebaytype", "dcim.moduletype_module_bay_types"}};
+constexpr ManyToMany a109[] = {{"tags", "extras.tag", "extras.taggeditem", false},
+    {"module_bay_types", "dcim.modulebaytype", "dcim.moduletype_module_bay_types", true}};
 constexpr string_view a110[] = {"profile", "manufacturer", "model"};
 constexpr Field a111[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"moduletype", "moduletype_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "dcim.moduletype", OnDelete::Cascade, "", {}},
@@ -1973,7 +1973,7 @@ constexpr Field a146[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique 
     {"shipping_address", "shipping_address", Type::Text, "CharField", Blank | Editable, 200, 0, "", OnDelete::None, "", {}},
     {"latitude", "latitude", Type::Decimal, "DecimalField", Null | Blank | Editable, 0, 6, "", OnDelete::None, "", {}},
     {"longitude", "longitude", Type::Decimal, "DecimalField", Null | Blank | Editable, 0, 6, "", OnDelete::None, "", {}}};
-constexpr ManyToMany a147[] = {{"tags", "extras.tag", "extras.taggeditem"}, {"asns", "ipam.asn", "dcim.site_asns"}};
+constexpr ManyToMany a147[] = {{"tags", "extras.tag", "extras.taggeditem", false}, {"asns", "ipam.asn", "dcim.site_asns", true}};
 constexpr Field a148[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | PrimaryKey | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"site", "site_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "dcim.site", OnDelete::Cascade, "", {}},
     {"asn", "asn_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "ipam.asn", OnDelete::Cascade, "", {}}};

@@ -1,0 +1,8 @@
+<footer class="pager">
+  <span>{% if table.total > 0 %}{{ table.first }}–{{ table.last }} of {{ table.total }}{% endif %}</span>
+  {% if table.embedded %}{% if table.pages > 1 %}<a href="{{ table.all }}">See all {{ table.total }}</a>{% endif %}{% else %}
+  <span class="turn">
+    {% if table.previous != "" %}<a href="{{ table.previous }}" hx-get="{{ table.previous }}" hx-target="#results" hx-push-url="true" hx-swap="innerHTML show:window:top">Previous</a>{% endif %}
+    {% if table.next != "" %}<a href="{{ table.next }}" hx-get="{{ table.next }}" hx-target="#results" hx-push-url="true" hx-swap="innerHTML show:window:top">Next</a>{% endif %}
+  </span>{% endif %}
+</footer>

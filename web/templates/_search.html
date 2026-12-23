@@ -1,9 +1,9 @@
-{% if length(q) > 1 %}
+{% if not found.short %}
 <div class="results">
-{% for group in groups %}
+{% for group in found.groups %}
 <section><h2><a href="{{ group.all }}">{{ group.label }} <span class="count">{{ group.count }}</span></a></h2>
 <ul>{% for atom in group.items %}<li>{% include "_atom.html" %}{% if atom.note != "" %} <small>{{ atom.note }}</small>{% endif %}</li>{% endfor %}</ul></section>
 {% endfor %}
-{% if length(groups) == 0 %}<p class="empty">Nothing matches “{{ q }}”.</p>{% endif %}
+{% if length(found.groups) == 0 %}<p class="empty">Nothing matches “{{ found.q }}”.</p>{% else %}<p><a href="{{ found.all }}">Everything that matches</a></p>{% endif %}
 </div>
 {% endif %}

@@ -1,23 +1,17 @@
 {% if error != "" %}
 <p class="notice">{{ error }}</p>
 {% else %}
-<div class="scroll">
+{% if table.top %}{% include "_table_pager.html" %}{% endif %}
+<div class="scroll{% if table.striped %} striped{% endif %}" data-total="{{ table.total }}">
 <table>
-  <thead><tr>{% for col in table.head %}<th scope="col" {% if col.dir == "up" %}aria-sort="ascending"{% endif %}{% if col.dir == "down" %}aria-sort="descending"{% endif %}>{% if col.sortable %}<a href="{{ col.href }}" hx-get="{{ col.href }}" hx-target="#results" hx-push-url="true">{{ col.label }}</a>{% else %}{{ col.label }}{% endif %}</th>{% endfor %}</tr></thead>
+  <thead><tr>{% if table.selectable %}<th class="pick"><input type="checkbox" data-select-page aria-label="Select all on this page"></th>{% endif %}{% for col in table.head %}<th scope="col" {% if col.dir == "up" %}aria-sort="ascending"{% endif %}{% if col.dir == "down" %}aria-sort="descending"{% endif %}>{% if col.sortable %}<a href="{{ col.href }}" hx-get="{{ col.href }}" hx-target="#results" hx-push-url="true">{{ col.label }}</a>{% else %}{{ col.label }}{% endif %}</th>{% endfor %}</tr></thead>
   <tbody>
   {% for row in table.rows %}
-  <tr>{% for cell in row.cells %}<td {% if loop.is_first and row.depth > 0 %} style="--depth:{{ row.depth }}" class="nested"{% endif %}>{% include "_cell.html" %}</td>{% endfor %}</tr>
+  <tr>{% if table.selectable %}{% if existsIn(row, "free") and row.free %}<td class="pick"></td>{% else %}<td class="pick"><input type="checkbox" data-pick="{{ row.id }}" aria-label="Select this row"></td>{% endif %}{% endif %}{% for cell in row.cells %}<td {% if loop.is_first and row.depth > 0 %} style="--depth:{{ row.depth }}" class="nested"{% endif %}>{{ cell_html(cell) }}</td>{% endfor %}</tr>
   {% endfor %}
   </tbody>
 </table>
 </div>
 {% if table.total == 0 %}<p class="empty">No {{ table.label }} match. Clear a filter to see more.</p>{% endif %}
-<footer class="pager">
-  <span>{% if table.total > 0 %}{{ table.first }}–{{ table.last }} of {{ table.total }}{% endif %}</span>
-  {% if table.embedded %}{% if table.pages > 1 %}<a href="{{ table.all }}">See all {{ table.total }}</a>{% endif %}{% else %}
-  <span class="turn">
-    {% if table.previous != "" %}<a href="{{ table.previous }}" hx-get="{{ table.previous }}" hx-target="#results" hx-push-url="true" hx-swap="innerHTML show:window:top">Previous</a>{% endif %}
-    {% if table.next != "" %}<a href="{{ table.next }}" hx-get="{{ table.next }}" hx-target="#results" hx-push-url="true" hx-swap="innerHTML show:window:top">Next</a>{% endif %}
-  </span>{% endif %}
-</footer>
+{% if table.bottom %}{% include "_table_pager.html" %}{% endif %}
 {% endif %}

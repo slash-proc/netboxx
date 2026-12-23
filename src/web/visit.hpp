@@ -14,7 +14,7 @@ namespace nbx {
 struct Visit {
     const httplib::Request& req;
     httplib::Response& res;
-    const Session& session;
+    const Session& session;       // user 0 when nobody is signed in and login_required is off
     Store& store;
     View& view;
     const Peppers& peppers;
@@ -33,14 +33,18 @@ struct Visit {
     void show(int status, const std::string& name, const std::string& title);  // a template inside the site's layout
     void message(int status, const std::string& title, const std::string& text);
     void not_found() { message(404, "Not found", "There is nothing here, or you may not see it."); }
-    void not_allowed() { message(403, "Not allowed", "Your account does not have permission to do this."); }
+    void not_allowed();  // asks those who are not signed in to do so
     void go(const std::string& to) { res.set_redirect(to, 303); }
     void send(const std::string& body, const std::string& type, const std::string& save_as = {});  // a file; save_as makes browsers download it
     Writer writer() const;  // finish with w.commit(transaction)
 };
 
+void ask_to_sign_in(const httplib::Request& req, httplib::Response& res);
+
 // "/dcim/sites/24/" -> {"/dcim/sites/", "24"}
 std::pair<std::string, std::string> split_id(const std::string& path);
+std::string safe_next(const std::string& next);  // the address if it is on this site, else "/"
+std::string first_error(const Json& body);             // of a Rejected, as one sentence
 bool all_digits(const std::string& s);
 std::string capital(string_view s);
 

@@ -35,7 +35,7 @@ struct Field {
     constexpr bool has(FieldFlag f) const { return flags & f; }
 };
 
-struct ManyToMany { string_view name, target, through; };
+struct ManyToMany { string_view name, target, through; bool blank = false; };
 struct GenericFk { string_view name, type_field, id_field; };
 
 struct Model {

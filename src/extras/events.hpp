@@ -17,8 +17,12 @@ void prepare_events(Db& db);  // adds the queue to databases that lack it
 void check_conditions(const Json& rules);
 bool conditions_match(const Json& rules, const Json& data);
 
-std::string render_text(const std::string& source, const Json& context);  // a Jinja template, as far as inja understands it
+std::string render_text(const std::string& source, const Json& context);  // a Jinja template
 std::string signature(const std::string& body, const std::string& secret);
+
+struct WebAddress { std::string origin, path, user, password; bool has_user = false; };  // origin: "https://host:port"
+WebAddress web_address(const std::string& url);  // http and https only; throws std::runtime_error
+WebAddress redirected(const WebAddress& from, const std::string& to);  // where a Location header leads
 
 struct Delivery { bool ok = false; std::string error; Json status; };
 

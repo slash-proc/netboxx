@@ -13,7 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'generated'
 
 # Out of scope: GraphQL, and anything that runs user-supplied Python.
-SKIP_MODELS = {'extras.script', 'extras.scriptmodule'}
+SKIP_MODELS = set()
 SKIP_PATHS = re.compile(r'^(graphql/|(api/)?plugins/|core/plugins/|api/core/plugins/|(api/)?extras/(scripts|script-modules)/)')
 
 # Django field class -> (C++ Type, SQLite column type).
@@ -123,7 +123,7 @@ def write_app(app, models):
             q(key(m)), q(app), q(m['name']), q(m['class']), q(m['table']), q(m['verbose_name']),
             q(m['verbose_name_plural']), ' | '.join(flags) or '0',
             u.array('Field', [field_row(u, f) for f in m['fields']]),
-            u.array('ManyToMany', [f"{{{q(r['name'])}, {q(r['to'])}, {q(r['through'])}}}" for r in m['many_to_many']]),
+            u.array('ManyToMany', [f"{{{q(r['name'])}, {q(r['to'])}, {q(r['through'])}, {'true' if r['blank'] else 'false'}}}" for r in m['many_to_many']]),
             u.array('GenericFk', [f"{{{q(g['name'])}, {q(g['type_field'])}, {q(g['id_field'])}}}"
                                   for g in m['generic_fks']]),
             u.strings(m['ordering']), u.strings(features(m))))

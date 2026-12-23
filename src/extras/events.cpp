@@ -11,11 +11,14 @@
 #include <regex>
 
 #include <httplib.h>
-#include <inja/inja.hpp>
 #include <openssl/hmac.h>
 
 #include "core/serialize.hpp"
+#include "core/settings.hpp"
 #include "core/write.hpp"
+#include "extras/jinja.hpp"
+#include "extras/script_jobs.hpp"
+#include "extras/sync.hpp"
 
 namespace nbx {
 namespace {
@@ -114,7 +117,7 @@ bool compare(const std::string& op, const Json& value, const Json& wanted) {
         const std::string& s = value.get_ref<const std::string&>();
         if (s.size() > 10000) throw WrongType("the text is too long to search");  // std::regex uses the stack for every character
         try {
-            return std::regex_search(s, std::regex(wanted.get<std::string>()), std::regex_constants::match_continuous);
+            return std::regex_search(s, compile_regex(wanted), std::regex_constants::match_continuous);
         } catch (const std::regex_error&) { throw WrongType("this regular expression is not supported: " + wanted.get<std::string>()); }
     }
     const Json a = as_number(value);
@@ -198,7 +201,9 @@ std::string iso_now() {
 
 const std::map<std::string, std::string> public_names{{"object_created", "created"}, {"object_updated", "updated"}, {"object_deleted", "deleted"}};
 
-bool carry_out(Writer& w, const Json& rule, const Writer::Event& ev, const Json& data, const Json& snapshots) {
+constexpr int max_script_depth = 5;  // a run at this depth starts no further script
+
+bool carry_out(Writer& w, const Json& rule, const Writer::Event& ev, const Json& data, const Json& snapshots, bool& script) {
     const std::string action = rule["action_type"], name = rule["name"];
     const Json about{{"event", public_names.at(ev.type)}, {"event_rule", name}, {"object_type", ev.e->key}, {"object_id", ev.id}, {"object", data.value("display", "")}};
     if (const Json conditions = parsed(rule["conditions"]); conditions.is_object() && !conditions.empty()) {
@@ -222,7 +227,18 @@ bool carry_out(Writer& w, const Json& rule, const Writer::Event& ev, const Json&
         w.s.forget();
         return false;
     }
-    if (action != "webhook") return add_job(w, rule, "Event rule " + name, about, action == "script" ? "Skipped: running scripts is not supported." : "Skipped: unknown action type \"" + action + "\"."), false;
+    if (action == "script") {
+        if (w.actor.depth >= max_script_depth) return add_job(w, rule, "Event rule " + name, about, "Stopped: five script runs have already followed each other, so no further script is started."), false;
+        if (!settings().scripts) return add_job(w, rule, "Event rule " + name, about, "Custom scripts are off: set scripts to on in the settings."), false;
+        if (w.db.scalar("SELECT id FROM extras_script WHERE id = ?1", {rule["action_object_id"].get<std::int64_t>()}).is_null()) return add_job(w, rule, "Event rule " + name, about, "The script no longer exists."), false;
+        Json merged = parsed(rule["action_data"]);  // the object's own fields win, as for webhooks
+        if (!merged.is_object()) merged = Json::object();
+        merged.update(data);
+        start_script(w.db, w.s.cat, rule["action_object_id"].get<std::int64_t>(), w.actor.user.id, merged, true, "", 0, rule["id"].get<std::int64_t>(), w.actor.depth + 1);
+        script = true;
+        return false;
+    }
+    if (action != "webhook") return add_job(w, rule, "Event rule " + name, about, "Skipped: unknown action type \"" + action + "\"."), false;
     const Json hook = w.get("extras.webhook", rule["action_object_id"]);
     if (hook.is_null()) return add_job(w, rule, "Event rule " + name, about, "The webhook no longer exists."), false;
 
@@ -238,7 +254,7 @@ bool carry_out(Writer& w, const Json& rule, const Writer::Event& ev, const Json&
     return true;
 }
 
-bool run_rules(Writer& w) {
+bool run_rules(Writer& w, bool& scripts) {
     bool queued = false;
     Store all(w.s.cat, w.db, User::system(), w.s.config);  // receivers get the whole object, not what this user may see
     for (const Writer::Event& ev : w.events) {
@@ -256,9 +272,11 @@ bool run_rules(Writer& w) {
             // Whatever goes wrong with a rule, the change itself stands.
             try {
                 Transaction one(w.db);
-                const bool sends = carry_out(w, rule, ev, data, {{"prechange", ev.before}, {"postchange", after}});
+                bool script = false;
+                const bool sends = carry_out(w, rule, ev, data, {{"prechange", ev.before}, {"postchange", after}}, script);
                 one.commit();
                 queued |= sends;
+                scripts |= script;
             } catch (const std::exception& why) {
                 std::println(stderr, "event rule {}: {}", rule["name"].get<std::string>(), why.what());
             }
@@ -311,182 +329,45 @@ void Writer::event(const Object& o, const char* type) {
 }
 
 void Writer::commit(Transaction& t) {
-    bool queued = false;
+    bool queued = false, scripts = false;
     try {
-        queued = !events.empty() && run_rules(*this);
+        queued = !events.empty() && run_rules(*this, scripts);
     } catch (const std::exception& why) { std::println(stderr, "event rules: {}", why.what()); }
     t.commit();
+    files.keep(db);
     events.clear();
     if (queued) WebhookSender::wake();
+    if (scripts) ScriptRunner::wake();
+    if (sync_waits) SourceSyncer::wake(), sync_waits = false;
 }
 
 // --- webhooks ---
 
 namespace {
 
-[[noreturn]] void unsupported(const std::string& what) { throw std::runtime_error("The template uses something that is not supported here: " + what); }
-bool word_char(char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '_'; }
-
 std::string trim(const std::string& s) {
     const auto a = s.find_first_not_of(" \t\r\n\v\f"), b = s.find_last_not_of(" \t\r\n\v\f");
     return a == std::string::npos ? "" : s.substr(a, b - a + 1);
 }
 
-// Where a word stands in an expression, outside quotes and (unless any depth is asked for) outside brackets.
-size_t find_word(const std::string& e, std::string_view word, bool any_depth = false) {
-    int depth = 0;
-    char quote = 0;
-    for (size_t i = 0; i < e.size(); ++i) {
-        const char c = e[i];
-        if (quote) {
-            if (c == '\\') ++i;
-            else if (c == quote) quote = 0;
-        } else if (c == '"') quote = c;
-        else if (c == '(' || c == '[' || c == '{') ++depth;
-        else if (c == ')' || c == ']' || c == '}') --depth;
-        else if ((!depth || any_depth) && e.compare(i, word.size(), word) == 0 && (i == 0 || (!word_char(e[i - 1]) && e[i - 1] != '.')) && (i + word.size() == e.size() || !word_char(e[i + word.size()]))) return i;
-    }
-    return std::string::npos;
-}
-
-// inja reads much of Jinja's language but means other things by some of it. Rather than send something subtly wrong, expressions are
-// rewritten to give what Jinja gives, or refused.
-std::string plain_expression(const std::string& e) {
-    if (const auto at = find_word(e, "in"); at != std::string::npos) {
-        std::string left = trim(e.substr(0, at));
-        const bool negated = find_word(left, "not") != std::string::npos && left.ends_with("not");
-        if (negated) left = trim(left.substr(0, left.size() - 3));
-        return (negated ? "not_within_(" : "within_(") + plain_expression(left) + ", " + plain_expression(trim(e.substr(at + 2))) + ")";
-    }
-    for (const char* word : {"and", "or", "not", "in", "is", "if", "else"})
-        if (find_word(e, word, true) != std::string::npos) unsupported("\"" + std::string(word) + "\" in \"" + e + "\"");
-    return e;
-}
-
-std::string test_expression(const std::string& given) {
-    const std::string e = trim(given);
-    if (e.starts_with('(')) {
-        int depth = 0;
-        size_t end = 0;
-        char quote = 0;
-        for (; end < e.size(); ++end) {
-            if (quote) { if (e[end] == '\\') ++end; else if (e[end] == quote) quote = 0; continue; }
-            if (e[end] == '"') quote = '"';
-            if (e[end] == '(') ++depth;
-            if (e[end] == ')' && !--depth) break;
-        }
-        if (end + 1 == e.size()) return "(" + test_expression(e.substr(1, end - 1)) + ")";
-    }
-    for (const std::string word : {"or", "and"})
-        if (const auto at = find_word(e, word); at != std::string::npos) return "(" + test_expression(e.substr(0, at)) + " " + word + " " + test_expression(e.substr(at + word.size())) + ")";
-    if (find_word(e, "not") == 0) return "false_(" + test_expression(e.substr(3)) + ")";
-    return "true_(" + plain_expression(e) + ")";
-}
-
-std::string translate(const std::string& source) {
+// Drops what cannot travel in a header: anything but printable ASCII and U+00A0 to U+00FF.
+py::Value header_safe(jinja::Engine&, const py::Value& v, py::Args&) {
     std::string out;
-    for (size_t i = 0; i < source.size();) {
-        const std::string open = source.substr(i, 2);
-        if (open == "{#") {
-            const auto end = source.find("#}", i + 2);
-            if (end == std::string::npos) unsupported("a comment without an end");
-            out += source.substr(i, end + 2 - i), i = end + 2;
-            continue;
-        }
-        if (open != "{{" && open != "{%") { out += source[i++]; continue; }
-        const std::string close = open == "{{" ? "}}" : "%}";
-        std::string code, before, after;
-        for (i += 2;; ++i) {
-            if (i >= source.size()) unsupported("\"" + open + "\" without \"" + close + "\"");
-            if (source.compare(i, 2, close) == 0) break;
-            if (source[i] != '"' && source[i] != '\'') { code += source[i]; continue; }
-            const char quote = source[i];  // inja knows only double quotes
-            code += '"';
-            for (++i; i < source.size() && source[i] != quote; ++i) {
-                if (source[i] == '\\' && i + 1 < source.size()) {
-                    ++i;
-                    code += source[i] == '\'' ? "'" : std::string("\\") + source[i];
-                } else if (source[i] == '"') code += "\\\"";
-                else code += source[i];
-            }
-            code += '"';
-        }
-        i += 2;
-        if (code.starts_with('-') || code.starts_with('+')) before = code[0] == '-' ? "-" : "", code.erase(0, 1);
-        if (code.ends_with('-') || code.ends_with('+')) after = code.back() == '-' ? "-" : "", code.pop_back();
-        code = trim(code);
-        std::string done;
-        for (size_t from = 0;;) {
-            const auto at = find_word(code.substr(from), "loop", true);
-            if (at == std::string::npos) { done += code.substr(from); break; }
-            size_t end = from + at + 4;
-            std::string name;
-            if (end < code.size() && code[end] == '.') for (++end; end < code.size() && word_char(code[end]); ++end) name += code[end];
-            static const std::map<std::string, std::string> names{{"index", "index1"}, {"index0", "index"}, {"first", "is_first"}, {"last", "is_last"}};
-            if (!names.contains(name)) unsupported("loop." + name);
-            done += code.substr(from, at) + "loop." + names.at(name), from = end;
-        }
-        code = done;
-        if (open == "{{") code = "text_(" + plain_expression(code) + ")";
-        else {
-            const auto space = std::ranges::find_if_not(code, word_char) - code.begin();
-            const std::string word = code.substr(0, space), rest = code.substr(space);
-            if (word == "if") code = "if " + test_expression(rest);
-            else if (word == "elif") code = "else if " + test_expression(rest);
-            else if (word == "for") {
-                const auto in = find_word(rest, "in");
-                if (in == std::string::npos) unsupported(code);
-                code = "for" + rest.substr(0, in) + "in " + plain_expression(trim(rest.substr(in + 2)));
-            } else if (word == "set") {
-                const auto is = rest.find('=');
-                if (is == std::string::npos) unsupported(code);
-                code = "set" + rest.substr(0, is) + "= " + plain_expression(trim(rest.substr(is + 1)));
-            } else if ((word != "else" && word != "endif" && word != "endfor") || !trim(rest).empty()) unsupported("{% " + code + " %}");
-        }
-        out += open + before + " " + code + " " + after + close;
-    }
+    for (const char32_t c : py::decode(py::str(v)))
+        if ((c >= 0x20 && c < 0x7F) || (c >= 0xA0 && c <= 0xFF)) out += py::encode({c});
     return out;
-}
-
-bool truthy(const inja::json& v) { return v.is_boolean() ? v.get<bool>() : v.is_number() ? v != 0 : v.is_string() ? !v.get_ref<const std::string&>().empty() : !v.empty(); }
-
-bool within(const inja::json& x, const inja::json& all) {
-    if (all.is_string() && x.is_string()) return all.get_ref<const std::string&>().contains(x.get_ref<const std::string&>());
-    if (all.is_object() && x.is_string()) return all.contains(x.get<std::string>());
-    if (!all.is_array()) unsupported("\"in\" with this kind of value");
-    return std::ranges::find(all, x) != all.end();
 }
 
 }  // namespace
 
 std::string render_text(const std::string& source, const Json& context) {
-    std::string text = source;
-    if (text.ends_with('\n')) text.pop_back();  // as Jinja does
-    if (text.find("{{") == std::string::npos && text.find("{%") == std::string::npos && text.find("{#") == std::string::npos) return text;
-    inja::Environment env;
-    env.set_line_statement("\x01\x02\x01");  // Jinja has no "##" lines
-    env.set_search_included_templates_in_files(false);
-    env.add_callback("tojson", 1, [](inja::Arguments& a) -> inja::json {
-        std::string out;
-        for (char c : a.at(0)->dump(-1, ' ', true, inja::json::error_handler_t::replace)) out += c == '<' ? "\\u003c" : c == '>' ? "\\u003e" : c == '&' ? "\\u0026" : c == '\'' ? "\\u0027" : std::string(1, c);
-        return out;
-    });
-    env.add_callback("header_safe", 1, [](inja::Arguments& a) -> inja::json {
-        const std::string in = a.at(0)->is_string() ? a.at(0)->get<std::string>() : a.at(0)->dump();
-        std::string out;
-        for (size_t i = 0; i < in.size(); ++i) {  // printable ASCII and U+00A0 to U+00FF
-            const unsigned char c = in[i], d = i + 1 < in.size() ? in[i + 1] : 0;
-            if (c >= 0x20 && c < 0x7F) out += char(c);
-            else if ((c == 0xC2 && d >= 0xA0 && d < 0xC0) || (c == 0xC3 && d >= 0x80 && d < 0xC0)) out += char(c), out += char(d), ++i;
-        }
-        return out;
-    });
-    env.add_callback("text_", 1, [](inja::Arguments& a) -> inja::json { return python_text(Json(*a.at(0))); });
-    env.add_callback("true_", 1, [](inja::Arguments& a) -> inja::json { return truthy(*a.at(0)); });
-    env.add_callback("false_", 1, [](inja::Arguments& a) -> inja::json { return !truthy(*a.at(0)); });
-    env.add_callback("within_", 2, [](inja::Arguments& a) -> inja::json { return within(*a.at(0), *a.at(1)); });
-    env.add_callback("not_within_", 2, [](inja::Arguments& a) -> inja::json { return !within(*a.at(0), *a.at(1)); });
-    return env.render(translate(text), nlohmann::json(context));
+    if (!source.contains("{{") && !source.contains("{%") && !source.contains("{#")) return source.ends_with('\n') ? source.substr(0, source.size() - 1) : source;
+    jinja::Options o;
+    o.filters["header_safe"] = header_safe;
+    o.filters["env"] = [](jinja::Engine&, const py::Value&, py::Args&) { return py::Value(); };
+    jinja::Context all;
+    for (const auto& [k, v] : context.items()) all.emplace_back(k, py::from_json(v));
+    try { return jinja::render(source, all, o); } catch (const py::Error& why) { throw std::runtime_error("Error in the template: " + jinja::error_text(why)); }
 }
 
 std::string signature(const std::string& body, const std::string& secret) {
@@ -498,27 +379,12 @@ std::string signature(const std::string& body, const std::string& secret) {
     return out;
 }
 
-struct WebhookSender::State {
-    std::string database;
-    std::mutex lock;
-    std::condition_variable changed;
-    bool work = true, stop = false, aborted = false, done = false;
-    int socket = -1;  // of the webhook being sent
-};
-
-namespace {
-
-std::mutex current_lock;
-std::weak_ptr<WebhookSender::State> current;
-
-struct Target { std::string origin, path, user, password; bool has_user = false; };
-
-Target parse_url(const std::string& url) {
+WebAddress web_address(const std::string& url) {
     static const std::regex shape(R"((https?)://(?:([^/?#@]*)@)?([^/?#@]+)([^#]*)(?:#.*)?)", std::regex::icase);
     std::smatch m;
     const std::string text = trim(url);
-    if (text.size() > 8000 || !std::regex_match(text, m, shape)) throw std::runtime_error("The URL is not a valid http:// or https:// address.");
-    Target t;
+    if (text.size() > 8000 || !regex_fits(text, m, shape)) throw std::runtime_error("The URL is not a valid http:// or https:// address.");
+    WebAddress t;
     std::string scheme = m[1], host = m[3];
     std::ranges::transform(scheme, scheme.begin(), [](unsigned char c) { return char(std::tolower(c)); });
     if (std::ranges::any_of(host, [](unsigned char c) { return c <= 0x20 || c == 0x7F || c == '\\'; })) throw std::runtime_error("The URL is not a valid http:// or https:// address.");
@@ -533,6 +399,27 @@ Target parse_url(const std::string& url) {
     for (unsigned char c : rest) t.path += c <= 0x20 || c >= 0x7F || std::string_view("\"<>\\^`{|}").contains(char(c)) ? std::format("%{:02X}", c) : std::string(1, char(c));
     return t;
 }
+
+WebAddress redirected(const WebAddress& from, const std::string& to) {
+    if (to.starts_with("//")) return web_address(from.origin.substr(0, from.origin.find(':') + 1) + to);
+    if (to.starts_with('/')) return web_address(from.origin + to);
+    if (to.contains("://")) return web_address(to);
+    const std::string folder = from.path.substr(0, from.path.find('?'));
+    return web_address(from.origin + folder.substr(0, folder.rfind('/') + 1) + to);
+}
+
+struct WebhookSender::State {
+    std::string database;
+    std::mutex lock;
+    std::condition_variable changed;
+    bool work = true, stop = false, aborted = false, done = false;
+    int socket = -1;  // of the webhook being sent
+};
+
+namespace {
+
+std::mutex current_lock;
+std::weak_ptr<WebhookSender::State> current;
 
 // Header values travel as Latin-1.
 std::string header_value(const std::string& name, const std::string& value) {
@@ -577,13 +464,13 @@ std::string excerpt(std::string s) {
 
 Delivery deliver(WebhookSender::State& state, const Json& hook, const Json& context) {
     std::string body, method = hook["http_method"];
-    Target to;
+    WebAddress to;
     Headers headers;
     try {
         headers = parse_headers(render_text(hook["additional_headers"], context), {{"Content-Type", header_value("Content-Type", hook["http_content_type"])}});
         const std::string source = hook["body_template"];
         body = source.empty() ? context.dump(-1, ' ', true, Json::error_handler_t::replace) : render_text(source, context);
-        to = parse_url(render_text(hook["payload_url"], context));
+        to = web_address(render_text(hook["payload_url"], context));
     } catch (const std::exception& why) { return {false, std::string("Nothing was sent. ") + why.what(), nullptr}; }
     if (to.has_user) drop(headers, "Authorization"), headers.push_back(httplib::make_basic_authentication_header(to.user, to.password));
     if (const std::string secret = hook["secret"]; !secret.empty()) drop(headers, "X-Hook-Signature"), headers.push_back({"X-Hook-Signature", signature(body, secret)});
@@ -628,10 +515,9 @@ Delivery deliver(WebhookSender::State& state, const Json& hook, const Json& cont
             return {false, where + (error == Connection ? "could not connect." : late ? std::format("no complete answer within {} seconds, or the connection was dropped.", timeout) : httplib::to_string(error)), nullptr};
         }
         if (const bool moved = status == 301 || status == 302 || status == 303 || status == 307 || status == 308; moved && !location.empty()) {
-            Target next;
+            WebAddress next;
             try {
-                next = parse_url(location.starts_with("//") ? to.origin.substr(0, to.origin.find(':') + 1) + location : location.starts_with('/') ? to.origin + location
-                                 : location.find("://") != std::string::npos ? location : to.origin + to.path.substr(0, to.path.substr(0, to.path.find('?')).rfind('/') + 1) + location);
+                next = redirected(to, location);
             } catch (const std::exception&) { return {false, std::format("Status {} pointed to an address that cannot be used.", status), status}; }
             if (next.origin != to.origin) drop(headers, "Authorization"), drop(headers, "Cookie"), drop(headers, "Host");
             if ((status == 303 && method != "HEAD") || status == 302 || (status == 301 && method == "POST")) method = "GET";
@@ -655,28 +541,18 @@ void finish(Db& db, const Json& job, const Delivery& d) {
     t.commit();
 }
 
-void forget_old(Db& db) {  // JOB_RETENTION, for the jobs made here
-    const auto days = Config::load(db).number("JOB_RETENTION");
-    if (days <= 0) return;
-    const auto now = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-    db.query("DELETE FROM core_job WHERE status IN ('completed', 'failed') AND created < ?1 AND object_type_id = (SELECT id FROM django_content_type WHERE app_label = 'extras' AND model = 'eventrule')",
-             {time_text(now - days * 86400 * 1000000)});
-}
-
 void send_all(WebhookSender::State& state) {
     Db db(state.database, Db::Mode::ReadWrite);
     prepare_events(db);
     for (const Json& r : db.query("SELECT q.job_id FROM nbx_webhook q LEFT JOIN core_job j ON j.id = q.job_id WHERE j.status IS NOT 'pending'"))
         finish(db, r["job_id"], {false, "Interrupted before the result was known, probably because the server stopped. It may or may not have arrived.", nullptr});
-    auto cleaned = std::chrono::steady_clock::time_point{};
     while (true) {
         {
             std::unique_lock hold(state.lock);
-            state.changed.wait_for(hold, 24h, [&] { return state.work || state.stop; });
+            state.changed.wait(hold, [&] { return state.work || state.stop; });
             if (state.stop) return;
             state.work = false;
         }
-        if (const auto now = std::chrono::steady_clock::now(); now - cleaned > 23h || cleaned == decltype(cleaned){}) forget_old(db), cleaned = now;
         while (true) {
             {
                 const std::lock_guard hold(state.lock);

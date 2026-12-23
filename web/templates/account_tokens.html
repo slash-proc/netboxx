@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+{% block content %}
+{% include "_account.html" %}
+{% if profile.notice != "" %}<section class="card fresh"><h2>Your new token</h2><p class="mono">{{ profile.notice }}</p><small>Copy it now. It is not shown again.</small></section>{% endif %}
+<section class="card">
+  <ul class="tokens">
+  {% for t in profile.tokens %}
+    <li><div><a href="{{ t.edit }}"><b class="mono">{{ t.name }}</b></a>{% if t.description != "" %}&#32;{{ t.description }}{% endif %}<small>{% if t.state != "" %}{{ t.state }} · {% endif %}{% if t.write %}Can write{% else %}Read only{% endif %}{% if t.expires != "" %}&#32;· until {{ t.expires }}{% endif %}&#32;· {% if t.used != "" %}used {{ t.used }}{% else %}never used{% endif %}</small></div>
+      <a class="quiet" href="{{ t.edit }}">Edit</a></li>
+  {% endfor %}
+  </ul>
+  {% if length(profile.tokens) == 0 %}<p class="none">No tokens yet.</p>{% endif %}
+  <div class="actions"><a class="button" href="/user/api-tokens/add/">New token</a></div>
+</section>
+{% endblock %}

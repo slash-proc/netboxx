@@ -1,3 +1,4 @@
 dev/netbox-ref/.env
 reference/
 build/
+__pycache__/

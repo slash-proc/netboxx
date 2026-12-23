@@ -1,0 +1,34 @@
+{% extends "layout.html" %}
+{% block content %}
+<header class="head"><h1>{{ name }}</h1></header>
+<nav class="tabs" aria-label="About this script"><a href="{{ base }}"{% if tab == "" %} aria-current="page"{% endif %}>Run</a><a href="{{ base }}source/"{% if tab == "source" %} aria-current="page"{% endif %}>Source</a><a href="{{ base }}jobs/"{% if tab == "jobs" %} aria-current="page"{% endif %}>Jobs</a></nav>
+{% if tab == "source" %}<pre>{{ source }}</pre>
+{% else %}{% if tab == "jobs" %}<table>
+{% for j in jobs %}<tr><td>{{ j.time }}</td><td>{{ j.state }}</td><td>{{ j.user }}</td><td><a href="{{ j.href }}">Result</a></td></tr>
+{% endfor %}</table>
+{% else %}
+{% if description != "" %}<p>{{ description }}</p>{% endif %}
+{% if can_run %}
+<form class="edit" method="post" enctype="multipart/form-data" action="{{ action }}">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+{% for f in fields %}
+{% if f.checkbox %}<label class="tick"><input type="checkbox" name="{{ f.field }}" value="1"{% if f.checked %} checked{% endif %}><span>{{ f.label }}</span></label>
+{% else %}{% if f.kind == "pick" %}<div class="field"><span>{{ f.label }}{% if f.required %} *{% endif %}</span>{% set picker = f.picker %}{% include "_picker.html" %}</div>
+{% else %}{% if f.kind == "select" %}<label><span>{{ f.label }}{% if f.required %} *{% endif %}</span><select name="{{ f.field }}"{% if f.many %} multiple{% endif %}{% if f.required %} required{% endif %}>{% for o in f.options %}<option value="{{ o.value }}"{% if o.on %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select></label>
+{% else %}<label><span>{{ f.label }}{% if f.required %} *{% endif %}</span><input type="{{ f.input }}" name="{{ f.field }}" value="{{ f.value }}"></label>{% if f.note != "" %}<p class="hint">{{ f.note }} Not checked here: type the value.</p>{% endif %}
+{% endif %}{% endif %}{% endif %}
+{% if f.error != "" %}<p class="notice error">{{ f.error }}</p>{% endif %}
+{% endfor %}
+<label class="tick"><input type="checkbox" name="commit" value="1"{% if commit %} checked{% endif %}><span>Commit</span></label>
+<fieldset>
+<legend>Schedule</legend>
+<label><span>Time</span><input type="text" name="schedule_at" value="{{ schedule_at }}" placeholder="2026-12-31T09:00:00Z"></label>
+{% if schedule_error != "" %}<p class="notice error">{{ schedule_error }}</p>{% endif %}
+<label><span>Every (minutes)</span><input type="text" name="interval" value="{{ interval }}"></label>
+{% if interval_error != "" %}<p class="notice error">{{ interval_error }}</p>{% endif %}
+</fieldset>
+<div class="actions"><button class="main" name="run" value="1">Run</button></div>
+</form>
+{% endif %}
+{% endif %}{% endif %}
+{% endblock %}

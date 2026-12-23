@@ -1,7 +1,8 @@
 <div class="picker" data-picker="{{ picker.name }}" data-to="{{ picker.to }}" data-type-from="{{ picker.type_from }}" data-filters="{{ picker.filters }}" {% if picker.many %}data-many{% endif %} {% if picker.typed %}data-typed{% endif %}>
   <span class="chosen">{% for c in picker.chosen %}<span class="choice"><span>{{ c.text }}</span><button type="button" aria-label="Remove {{ c.text }}">×</button>{% if picker.many %}<input type="hidden" name="{{ picker.name }}" value="{{ c.value }}">{% endif %}</span>{% endfor %}</span>
   <input type="hidden" name="{{ picker.name }}" value="{{ picker.value }}" data-value>
-  <input type="text" id="{{ picker.id }}" role="combobox" aria-label="{{ picker.label }}" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ picker.id }}-list" aria-describedby="{{ picker.describe }}" placeholder="Search" autocomplete="off" spellcheck="false"
+  <input type="text" id="{{ picker.id }}" role="combobox" {% if picker.required %}aria-required="true" {% endif %}aria-label="{{ picker.label }}" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ picker.id }}-list" aria-describedby="{{ picker.describe }}" placeholder="{{ picker.placeholder }}" autocomplete="off" spellcheck="false"
          hx-get="/pick/" hx-trigger="focus, input changed delay:150ms" hx-target="next ul" hx-sync="this:replace">
+  {% if picker.quick != "" %}<button type="button" class="ghost quick" data-quick="{{ picker.quick }}" aria-label="Add {{ picker.label }}" title="Add {{ picker.label }}">+</button>{% endif %}
   <ul role="listbox" id="{{ picker.id }}-list" aria-label="{{ picker.label }}"></ul>
 </div>

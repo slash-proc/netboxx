@@ -1,0 +1,21 @@
+/* The filter panel of a list: a button beside the search box, the panel opens below the row. */
+.filter-row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: flex-start; margin-bottom: .9rem; }
+.filter-row > .filters { flex: 0 1 auto; margin-bottom: 0; }
+.fp { flex: 0 0 auto; min-width: 0; max-width: 100%; }
+.fp[open] { flex-basis: 100%; }
+.fp > summary { list-style: none; }
+.fp > summary::-webkit-details-marker { display: none; }
+.fp > summary b { color: var(--hue-ink); }
+.fp-body { margin-top: .6rem; padding: 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.fp-body:empty { display: none; }
+.fp-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: .9rem 1.1rem; }
+.fp-group { min-width: 0; border: 0; padding: 0; margin: 0; display: contents; }
+.fp-group > legend { grid-column: 1 / -1; color: var(--soft); font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; padding: 0; }
+.fp-field { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+.fp-field > label, .fp-checks > legend { color: var(--soft); font-size: .9rem; }
+.fp-field > small { color: var(--soft); }
+.fp-field.bad input, .fp-field.bad select { border-color: var(--hue); }
+.fp-field .error { color: var(--hue); font-weight: 550; }
+.fp-field select, .fp-field input[type=text], .fp-field input[type=date], .fp-field input[type=datetime-local] { width: 100%; max-width: none; }
+.fp-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; }
+.fp-actions .button { font-weight: 550; }

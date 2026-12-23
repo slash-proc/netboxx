@@ -1,0 +1,18 @@
+<div class="notices">
+  <header><h2>Notifications{% if unread > 0 %}<span class="count">{{ unread }}</span>{% endif %}</h2>
+    {% if length(notices) > 0 %}<form method="post" action="/extras/notifications/dismiss-all/"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="quiet">Dismiss all</button></form>{% endif %}
+  </header>
+  {% if length(notices) == 0 %}<p class="none">Nothing new.</p>{% endif %}
+  <ul>
+  {% for n in notices %}
+    <li class="{% if n.unread %}unread{% endif %}">
+      <a href="{{ n.href }}">
+        {% if n.event != null %}<span class="pill hue-{{ n.event.hue }}">{{ n.event.text }}</span>{% endif %}
+        <b>{{ n.text }}</b><small>{{ n.type }} · {{ n.when }}</small>
+      </a>
+      <form method="post" action="{{ n.remove }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="icon" aria-label="Dismiss">×</button></form>
+    </li>
+  {% endfor %}
+  </ul>
+  <footer><a href="/user/notifications/">All notifications</a></footer>
+</div>

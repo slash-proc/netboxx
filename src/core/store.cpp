@@ -5,6 +5,7 @@
 #include <functional>
 
 #include "core/ip.hpp"
+#include "core/settings.hpp"
 
 namespace nbx {
 namespace {
@@ -105,8 +106,7 @@ const std::map<std::string, Namer, std::less<>>& namers() {
              if (!l.empty()) l[0] = char(std::toupper(static_cast<unsigned char>(l[0])));
              return l; }},
         {"extras.journalentry", [](Store&, const Entry& e, const Json& r) {
-             const std::string c = text(r, "created");
-             return std::format("{} {} ({})", c.substr(0, 10), c.size() > 16 ? c.substr(11, 5) : "", Store::label(e, "kind", r["kind"])); }},
+             return std::format("{} ({})", time_for_people(text(r, "created")), Store::label(e, "kind", r["kind"])); }},
         {"extras.bookmark", generic("object")},
         {"extras.taggeditem", [](Store& s, const Entry& e, const Json& r) {
              const std::string o = s.display(e, r, "content_object"); return (o.empty() ? "None" : o) + " tagged with " + s.display(e, r, "tag"); }},
@@ -192,6 +192,12 @@ std::string Store::display(const Entry& e, const Json& row) {
     }
     for (const char* c : {"name", "label", "username"})
         if (std::string s = text(row, c); !s.empty()) return s;
+    if (e.model->label == std::string_view("content type"))  // a type, as NetBox names it: "Site", not "content type #57"
+        if (const Entry* t = cat.by_content_type(row["id"]); t && !t->model->label.empty()) {
+            std::string s(t->model->label);
+            s[0] = char(std::toupper(static_cast<unsigned char>(s[0])));
+            return s;
+        }
     return std::format("{} #{}", e.model->label, id(e, row).dump());
 }
 
@@ -221,12 +227,86 @@ std::optional<Store::Related> Store::related(const Entry& e, const Json& row, st
     return Related{&t, q.rows(db, limit)};
 }
 
+static std::optional<Link> tree_parent(const Catalog& cat, const Entry& e);
+
 std::optional<std::int64_t> Store::count(const Entry& e, const Json& row, string_view relation) {
     const auto link = find_link(cat, e, relation);
     if (!link) return {};
-    Query q(cat, cat.at(link->target));
+    if (link->kind != Link::Forward && tree_parent(cat, e)) {
+        const auto all = counts(e, std::vector<Json>{row}, relation);
+        const auto n = all.find(id(e, row).dump());
+        return n == all.end() ? 0 : n->second;
+    }
+    Query q = visible(cat.at(link->target));
     q.related_to(e, id(e, row), *link);
     return q.count(db);
+}
+
+std::optional<std::string> Store::count_relation(const Entry& e, string_view column) {
+    // NetBox names some counts for the relation, not the type: "vm_count" counts virtual_machines.
+    static const std::map<std::string, std::string> named = {{"vm_count", "virtual_machines"}, {"account_count", "accounts"}, {"count_circuits", "circuits"},
+                                                             {"assignment_count", "assignments"}, {"users_count", "users"}};
+    const std::string name(column);
+    if (const auto a = named.find(name); a != named.end()) return find_link(cat, e, a->second) ? std::optional<std::string>(a->second) : std::nullopt;
+    if (!column.ends_with("_count")) return {};
+    const std::string base = name.substr(0, name.size() - 6);
+    if (e.serializer >= 0)
+        for (const Json& d : cat.serializer(e.serializer))
+            if (d["name"] == name && d.contains("relation") && find_link(cat, e, d["relation"].get<std::string>())) return d["relation"].get<std::string>();
+    if (e.spec->contains("reverse"))  // the counted type's reverse relation: "device_count" is dcim.device
+        for (const Json& r : (*e.spec)["reverse"])
+            if (r["from"].get<std::string>().ends_with("." + base) && find_link(cat, e, r["accessor"].get<std::string>())) return r["accessor"].get<std::string>();
+    return {};
+}
+
+// The parent link of a tree model (a node whose "parent" is its own kind), else nothing.
+static std::optional<Link> tree_parent(const Catalog& cat, const Entry& e) {
+    const auto up = find_link(cat, e, "parent");
+    if (up && up->kind == Link::Forward && up->target == e.key) return up;
+    return std::nullopt;
+}
+
+std::map<std::string, std::int64_t> Store::counts(const Entry& e, const std::vector<Json>& rows, string_view relation) {
+    const auto link = find_link(cat, e, relation);
+    if (!link || rows.empty()) return {};
+    const auto up = link->kind == Link::Forward ? std::nullopt : tree_parent(cat, e);
+    if (!up) return direct_counts(e, rows, relation);
+    // NetBox counts a tree cumulatively (add_related_count(cumulative=True)): a node counts the rows of its whole subtree.
+    std::string in;
+    for (const Json& row : rows) in += (in.empty() ? "" : ", ") + id(e, row).dump();
+    const std::string pk = "\"" + std::string(e.pk->column) + "\"", table = "\"" + std::string(e.model->table) + "\"", parent = "\"" + up->column + "\"";
+    const auto pairs = db.query("WITH RECURSIVE sub(root, node) AS (SELECT " + pk + ", " + pk + " FROM " + table + " WHERE " + pk + " IN (" + in + ") "
+                                "UNION ALL SELECT sub.root, c." + pk + " FROM " + table + " c JOIN sub ON c." + parent + " = sub.node) SELECT root, node FROM sub");
+    std::vector<Json> nodes;
+    for (const Json& p : pairs) nodes.push_back({{std::string(e.pk->column), p["node"]}});
+    const auto direct = direct_counts(e, nodes, relation);
+    std::map<std::string, std::int64_t> out;
+    for (const Json& p : pairs)
+        if (const auto n = direct.find(p["node"].dump()); n != direct.end()) out[p["root"].dump()] += n->second;
+    return out;
+}
+
+std::map<std::string, std::int64_t> Store::direct_counts(const Entry& e, const std::vector<Json>& rows, string_view relation) {
+    std::map<std::string, std::int64_t> out;
+    const auto link = find_link(cat, e, relation);
+    if (!link || rows.empty()) return out;
+    if (link->kind == Link::Forward) {
+        for (const Json& row : rows) out[id(e, row).dump()] = count(e, row, relation).value_or(0);
+        return out;
+    }
+    const Entry& target = cat.at(link->target);
+    Query q = visible(target);
+    std::string in;
+    for (const Json& row : rows) in += (in.empty() ? "" : ", ") + q.param(id(e, row));
+    const bool reverse = link->kind == Link::Reverse;
+    const std::string key = reverse ? "o.\"" + link->column + "\"" : "l.\"" + link->near + "\"";
+    const std::string extra = link->extra.empty() ? "" : " AND " + std::string(reverse ? "o." : "") + link->extra;
+    q.where(key + " IN (" + in + ")" + extra);
+    const std::string pk = "o.\"" + std::string(target.pk->column) + "\"";
+    const std::string joins = reverse ? "" : "JOIN \"" + link->table + "\" l ON l.\"" + link->far + "\" = " + pk;
+    const std::string columns = reverse ? key + " AS k, count(*) AS n" : key + " AS k, count(DISTINCT " + pk + ") AS n";
+    for (const Json& r : q.select(db, columns, joins, "GROUP BY 1")) out[r["k"].dump()] = r["n"].get<std::int64_t>();
+    return out;
 }
 
 Json Store::value(const Field& f, const Json& raw) {
@@ -236,10 +316,7 @@ Json Store::value(const Field& f, const Json& raw) {
         case Type::Decimal: return raw.is_number() ? Json(raw.get<double>()) : raw;
         case Type::Json: case Type::Array: return raw.is_string() ? Json::parse(raw.get_ref<const std::string&>()) : raw;
         case Type::IpAddress: case Type::IpNetwork: return ip_text(raw);
-        case Type::DateTime: {
-            std::string s = raw;
-            return s.ends_with(".000000Z") ? s.substr(0, s.size() - 8) + "Z" : s;
-        }
+        case Type::DateTime: return time_for_api(raw);
         default: return f.django_type == "TimeZoneField" && raw == "" ? Json() : raw;
     }
 }

@@ -1,0 +1,1625 @@
+{
+"context": {
+"name": "sw-1",
+"n": 7,
+"f": 2.5,
+"big": 12345678901234567890,
+"neg": -3,
+"yes": true,
+"no": false,
+"none": null,
+"empty": "",
+"html": "<b>\"x\" & 'y'</b>",
+"uni": "Zürich ß Ωmega",
+"items": [
+3,
+1,
+2
+],
+"words": [
+"beta",
+"Alpha",
+"gamma",
+"alpha"
+],
+"nested": [
+[
+1,
+2
+],
+[
+3,
+[
+4,
+5
+]
+]
+],
+"text": "The quick  brown fox\njumps over\n\nthe lazy dog",
+"mixed": [
+1,
+"a",
+null,
+true,
+2.0,
+{
+"k": [
+1
+]
+}
+],
+"d": {
+"b": 2,
+"a": 1,
+"c": {
+"x": [
+10,
+20
+]
+}
+},
+"vlans": [
+{
+"vid": 10,
+"name": "users",
+"site": "A"
+},
+{
+"vid": 20,
+"name": "voice",
+"site": "B"
+},
+{
+"vid": 30,
+"name": "mgmt",
+"site": "A"
+}
+],
+"interfaces": [
+{
+"name": "Gi0/1",
+"enabled": true,
+"mtu": 1500,
+"ips": [
+"10.0.0.1/24",
+"10.0.1.1/24"
+],
+"desc": "uplink"
+},
+{
+"name": "Gi0/2",
+"enabled": false,
+"mtu": null,
+"ips": [],
+"desc": ""
+}
+]
+},
+"cases": [
+{
+"source": "{{ n + 2 * 3 - 1 }}",
+"want": "12"
+},
+{
+"source": "{{ n / 2 }}",
+"want": "3.5"
+},
+{
+"source": "{{ n // 2 }}",
+"want": "3"
+},
+{
+"source": "{{ n % 4 }}",
+"want": "3"
+},
+{
+"source": "{{ -n // 2 }}",
+"want": "-4"
+},
+{
+"source": "{{ -n % 4 }}",
+"want": "1"
+},
+{
+"source": "{{ 2 ** 10 }}",
+"want": "1024"
+},
+{
+"source": "{{ 2 ** -1 }}",
+"want": "0.5"
+},
+{
+"source": "{{ big * 10 }}",
+"want": "123456789012345678900"
+},
+{
+"source": "{{ big * big }}",
+"want": "152415787532388367501905199875019052100"
+},
+{
+"source": "{{ f + n }}",
+"want": "9.5"
+},
+{
+"source": "{{ f * 2 }}",
+"want": "5.0"
+},
+{
+"source": "{{ 1.0 }}",
+"want": "1.0"
+},
+{
+"source": "{{ 1e3 }}",
+"want": "1000.0"
+},
+{
+"source": "{{ 1e20 }}",
+"want": "1e+20"
+},
+{
+"source": "{{ 0.1 + 0.2 }}",
+"want": "0.30000000000000004"
+},
+{
+"source": "{{ 3.0 * 2 }}",
+"want": "6.0"
+},
+{
+"source": "{{ 10 / 5 }}",
+"want": "2.0"
+},
+{
+"source": "{{ 1_000 }}",
+"want": "1000"
+},
+{
+"source": "{{ n == 7.0 }}",
+"want": "True"
+},
+{
+"source": "{{ 1 < n < 10 }}",
+"want": "True"
+},
+{
+"source": "{{ 1 < n > 10 }}",
+"want": "False"
+},
+{
+"source": "{{ not yes }}",
+"want": "False"
+},
+{
+"source": "{{ yes and none }}",
+"want": "None"
+},
+{
+"source": "{{ no or 'x' }}",
+"want": "x"
+},
+{
+"source": "{{ n is odd }}",
+"want": "True"
+},
+{
+"source": "{{ n is divisibleby 7 }}",
+"want": "True"
+},
+{
+"source": "{{ 'a' ~ n ~ none ~ yes }}",
+"want": "a7NoneTrue"
+},
+{
+"source": "{{ 'a' + 'b' }}",
+"want": "ab"
+},
+{
+"source": "{{ 'ab' * 3 }}",
+"want": "ababab"
+},
+{
+"source": "{{ [1] + [2] }}",
+"want": "[1, 2]"
+},
+{
+"source": "{{ (1, 2) }}",
+"want": "(1, 2)"
+},
+{
+"source": "{{ (1,) }}",
+"want": "(1,)"
+},
+{
+"source": "{{ () }}",
+"want": "()"
+},
+{
+"source": "{{ [] }}",
+"want": "[]"
+},
+{
+"source": "{{ {} }}",
+"want": "{}"
+},
+{
+"source": "{{ {'a': 1, 2: [3]} }}",
+"want": "{'a': 1, 2: [3]}"
+},
+{
+"source": "{{ 'x' if no }}",
+"want": ""
+},
+{
+"source": "{{ 'x' if no else 'y' }}",
+"want": "y"
+},
+{
+"source": "{{ 'q' in 'quiz' }}",
+"want": "True"
+},
+{
+"source": "{{ 3 in items }}",
+"want": "True"
+},
+{
+"source": "{{ 9 not in items }}",
+"want": "True"
+},
+{
+"source": "{{ 'a' in d }}",
+"want": "True"
+},
+{
+"source": "{{ items[0] }}",
+"want": "3"
+},
+{
+"source": "{{ items[-1] }}",
+"want": "2"
+},
+{
+"source": "{{ items[1:] }}",
+"want": "[1, 2]"
+},
+{
+"source": "{{ items[::-1] }}",
+"want": "[2, 1, 3]"
+},
+{
+"source": "{{ name[2:] }}",
+"want": "-1"
+},
+{
+"source": "{{ name[-1] }}",
+"want": "1"
+},
+{
+"source": "{{ name[::2] }}",
+"want": "s-"
+},
+{
+"source": "{{ items[9] }}",
+"want": ""
+},
+{
+"source": "{{ d.a }}",
+"want": "1"
+},
+{
+"source": "{{ d['c'].x[1] }}",
+"want": "20"
+},
+{
+"source": "{{ d.zzz }}",
+"want": ""
+},
+{
+"source": "{{ d.zzz is defined }}",
+"want": "False"
+},
+{
+"source": "{{ nothing is undefined }}",
+"want": "True"
+},
+{
+"source": "{{ none is none }}",
+"want": "True"
+},
+{
+"source": "{{ d.items() }}",
+"want": "dict_items([('b', 2), ('a', 1), ('c', {'x': [10, 20]})])"
+},
+{
+"source": "{{ d.keys() }}",
+"want": "dict_keys(['b', 'a', 'c'])"
+},
+{
+"source": "{{ d.values() }}",
+"want": "dict_values([2, 1, {'x': [10, 20]}])"
+},
+{
+"source": "{{ d.get('zz', 5) }}",
+"want": "5"
+},
+{
+"source": "{{ d.get('zz') }}",
+"want": "None"
+},
+{
+"source": "{{ name.upper() }}",
+"want": "SW-1"
+},
+{
+"source": "{{ name.replace('-', '_') }}",
+"want": "sw_1"
+},
+{
+"source": "{{ name.split('-') }}",
+"want": "['sw', '1']"
+},
+{
+"source": "{{ ' a b '.strip() }}",
+"want": "a b"
+},
+{
+"source": "{{ ' a b '.split() }}",
+"want": "['a', 'b']"
+},
+{
+"source": "{{ 'a,b,,c'.split(',') }}",
+"want": "['a', 'b', '', 'c']"
+},
+{
+"source": "{{ 'a,b,c'.split(',', 1) }}",
+"want": "['a', 'b,c']"
+},
+{
+"source": "{{ 'a,b,c'.rsplit(',', 1) }}",
+"want": "['a,b', 'c']"
+},
+{
+"source": "{{ name.startswith('sw') }}",
+"want": "True"
+},
+{
+"source": "{{ name.endswith(('1', '2')) }}",
+"want": "True"
+},
+{
+"source": "{{ name.find('-') }}",
+"want": "2"
+},
+{
+"source": "{{ name.index('w') }}",
+"want": "1"
+},
+{
+"source": "{{ name.title() }}",
+"want": "Sw-1"
+},
+{
+"source": "{{ 'x'.join(words) }}",
+"want": "betaxAlphaxgammaxalpha"
+},
+{
+"source": "{{ '{:>5}|{:<4}|{:^5}'.format(n, 'a', 'b') }}",
+"want": "    7|a   |  b  "
+},
+{
+"source": "{{ '{0} {1} {0}'.format(1, 2) }}",
+"want": "1 2 1"
+},
+{
+"source": "{{ '{a:05.1f}'.format(a=f) }}",
+"want": "002.5"
+},
+{
+"source": "{{ '%s-%03d-%.2f' % (name, n, f) }}",
+"want": "sw-1-007-2.50"
+},
+{
+"source": "{{ '%x %X %o %e' % (255, 255, 8, 1234.5) }}",
+"want": "ff FF 10 1.234500e+03"
+},
+{
+"source": "{{ '%5s|%-5s|' % ('a', 'b') }}",
+"want": "    a|b    |"
+},
+{
+"source": "{{ '%%' % () }}",
+"want": "%"
+},
+{
+"source": "{{ '{:,}'.format(1234567) }}",
+"want": "1,234,567"
+},
+{
+"source": "{{ '{:x} {:#x} {:b}'.format(255, 255, 5) }}",
+"want": "ff 0xff 101"
+},
+{
+"source": "{{ '{!r}'.format('a') }}",
+"want": "'a'"
+},
+{
+"source": "{{ name.count('s') }}",
+"want": "1"
+},
+{
+"source": "{{ name.isdigit() }}",
+"want": "False"
+},
+{
+"source": "{{ '12'.isdigit() }}",
+"want": "True"
+},
+{
+"source": "{{ '12'.zfill(5) }}",
+"want": "00012"
+},
+{
+"source": "{{ 'a'.center(5) }}",
+"want": "  a  "
+},
+{
+"source": "{{ 'a'.ljust(3) ~ '|' }}",
+"want": "a  |"
+},
+{
+"source": "{{ 'Hello'.swapcase() }}",
+"want": "hELLO"
+},
+{
+"source": "{{ 'a-b-c'.partition('-') }}",
+"want": "('a', '-', 'b-c')"
+},
+{
+"source": "{{ 'a-b-c'.rpartition('-') }}",
+"want": "('a-b', '-', 'c')"
+},
+{
+"source": "{{ text.splitlines() }}",
+"want": "['The quick  brown fox', 'jumps over', '', 'the lazy dog']"
+},
+{
+"source": "{{ (5).bit_length() }}",
+"want": "3"
+},
+{
+"source": "{{ items.index(2) }}",
+"want": "2"
+},
+{
+"source": "{{ items.count(1) }}",
+"want": "1"
+},
+{
+"source": "{{ 'aXbX'.casefold() }}",
+"want": "axbx"
+},
+{
+"source": "{{ uni.upper() }}",
+"want": "ZÜRICH SS ΩMEGA"
+},
+{
+"source": "{{ uni.lower() }}",
+"want": "zürich ß ωmega"
+},
+{
+"source": "{{ -5|abs }}",
+"want": "5"
+},
+{
+"source": "{{ d|attr('a') }}",
+"want": ""
+},
+{
+"source": "{{ vlans|batch(2)|list }}",
+"want": "[[{'vid': 10, 'name': 'users', 'site': 'A'}, {'vid': 20, 'name': 'voice', 'site': 'B'}], [{'vid': 30, 'name': 'mgmt', 'site': 'A'}]]"
+},
+{
+"source": "{{ items|batch(2, 'x')|list }}",
+"want": "[[3, 1], [2, 'x']]"
+},
+{
+"source": "{{ 'hello world'|capitalize }}",
+"want": "Hello world"
+},
+{
+"source": "{{ 'a'|center(9) }}",
+"want": "    a    "
+},
+{
+"source": "{{ nothing|default('x') }}",
+"want": "x"
+},
+{
+"source": "{{ ''|default('x') }}",
+"want": ""
+},
+{
+"source": "{{ ''|default('x', true) }}",
+"want": "x"
+},
+{
+"source": "{{ d|dictsort }}",
+"want": "[('a', 1), ('b', 2), ('c', {'x': [10, 20]})]"
+},
+{
+"source": "{{ d|dictsort(true, 'value', true) }}",
+"error": "TypeError",
+"message": "'<' not supported between instances of 'int' and 'dict'"
+},
+{
+"source": "{{ html|escape }}",
+"want": "&lt;b&gt;&#34;x&#34; &amp; &#39;y&#39;&lt;/b&gt;"
+},
+{
+"source": "{{ html|escape }}",
+"options": {
+"autoescape": true
+},
+"want": "&lt;b&gt;&#34;x&#34; &amp; &#39;y&#39;&lt;/b&gt;"
+},
+{
+"source": "{{ html|e|e }}",
+"want": "&lt;b&gt;&#34;x&#34; &amp; &#39;y&#39;&lt;/b&gt;"
+},
+{
+"source": "{{ html|e|e }}",
+"options": {
+"autoescape": true
+},
+"want": "&lt;b&gt;&#34;x&#34; &amp; &#39;y&#39;&lt;/b&gt;"
+},
+{
+"source": "{{ html|forceescape }}",
+"want": "&lt;b&gt;&#34;x&#34; &amp; &#39;y&#39;&lt;/b&gt;"
+},
+{
+"source": "{{ html|forceescape }}",
+"options": {
+"autoescape": true
+},
+"want": "&lt;b&gt;&#34;x&#34; &amp; &#39;y&#39;&lt;/b&gt;"
+},
+{
+"source": "{{ 1536|filesizeformat }}",
+"want": "1.5 kB"
+},
+{
+"source": "{{ 15360000|filesizeformat(true) }}",
+"want": "14.6 MiB"
+},
+{
+"source": "{{ 0|filesizeformat }}",
+"want": "0 Bytes"
+},
+{
+"source": "{{ 1|filesizeformat }}",
+"want": "1 Byte"
+},
+{
+"source": "{{ items|first }}",
+"want": "3"
+},
+{
+"source": "{{ ''|first }}",
+"want": ""
+},
+{
+"source": "{{ '3.7'|float }}",
+"want": "3.7"
+},
+{
+"source": "{{ 'x'|float(1.5) }}",
+"want": "1.5"
+},
+{
+"source": "{{ '%s %s'|format(1, 'b') }}",
+"want": "1 b"
+},
+{
+"source": "{{ vlans|groupby('site')|list }}",
+"want": "[('A', [{'vid': 10, 'name': 'users', 'site': 'A'}, {'vid': 30, 'name': 'mgmt', 'site': 'A'}]), ('B', [{'vid': 20, 'name': 'voice', 'site': 'B'}])]"
+},
+{
+"source": "{{ vlans|groupby('site')|map(attribute='grouper')|list }}",
+"want": "['A', 'B']"
+},
+{
+"source": "{{ 'a\\nb\\n\\nc'|indent }}",
+"want": "a\n    b\n\n    c"
+},
+{
+"source": "{{ 'a\\nb\\n\\nc'|indent(2, true, true) }}",
+"want": "  a\n  b\n  \n  c"
+},
+{
+"source": "{{ 'a\\nb'|indent('> ') }}",
+"want": "a\n> b"
+},
+{
+"source": "{{ '0x1f'|int(0, 16) }}",
+"want": "31"
+},
+{
+"source": "{{ '12.7'|int }}",
+"want": "12"
+},
+{
+"source": "{{ 'z'|int }}",
+"want": "0"
+},
+{
+"source": "{{ 'z'|int(5) }}",
+"want": "5"
+},
+{
+"source": "{{ 3.99|int }}",
+"want": "3"
+},
+{
+"source": "{{ d|items|list }}",
+"want": "[('b', 2), ('a', 1), ('c', {'x': [10, 20]})]"
+},
+{
+"source": "{{ words|join(', ') }}",
+"want": "beta, Alpha, gamma, alpha"
+},
+{
+"source": "{{ vlans|join('|', attribute='name') }}",
+"want": "users|voice|mgmt"
+},
+{
+"source": "{{ items|last }}",
+"want": "2"
+},
+{
+"source": "{{ words|length }}",
+"want": "4"
+},
+{
+"source": "{{ name|list }}",
+"want": "['s', 'w', '-', '1']"
+},
+{
+"source": "{{ 'ABC'|lower }}",
+"want": "abc"
+},
+{
+"source": "{{ vlans|map(attribute='vid')|join(',') }}",
+"want": "10,20,30"
+},
+{
+"source": "{{ vlans|map(attribute='zz', default='-')|join(',') }}",
+"want": "-,-,-"
+},
+{
+"source": "{{ words|map('upper')|list }}",
+"want": "['BETA', 'ALPHA', 'GAMMA', 'ALPHA']"
+},
+{
+"source": "{{ words|map('replace', 'a', 'o')|list }}",
+"want": "['beto', 'Alpho', 'gommo', 'olpho']"
+},
+{
+"source": "{{ items|max }}",
+"want": "3"
+},
+{
+"source": "{{ words|min }}",
+"want": "Alpha"
+},
+{
+"source": "{{ vlans|max(attribute='vid') }}",
+"want": "{'vid': 30, 'name': 'mgmt', 'site': 'A'}"
+},
+{
+"source": "{{ []|max }}",
+"want": ""
+},
+{
+"source": "{{ d|pprint }}",
+"want": "{'a': 1, 'b': 2, 'c': {'x': [10, 20]}}"
+},
+{
+"source": "{{ mixed|pprint }}",
+"want": "[1, 'a', None, True, 2.0, {'k': [1]}]"
+},
+{
+"source": "{{ words|reject('equalto', 'beta')|list }}",
+"want": "['Alpha', 'gamma', 'alpha']"
+},
+{
+"source": "{{ vlans|rejectattr('site', 'equalto', 'A')|list }}",
+"want": "[{'vid': 20, 'name': 'voice', 'site': 'B'}]"
+},
+{
+"source": "{{ 'aaa'|replace('a', 'b', 2) }}",
+"want": "bba"
+},
+{
+"source": "{{ items|reverse|list }}",
+"want": "[2, 1, 3]"
+},
+{
+"source": "{{ 'abc'|reverse }}",
+"want": "cba"
+},
+{
+"source": "{{ 2.567|round }}",
+"want": "3.0"
+},
+{
+"source": "{{ 2.567|round(2) }}",
+"want": "2.57"
+},
+{
+"source": "{{ 2.5|round }}",
+"want": "2.0"
+},
+{
+"source": "{{ 3.5|round }}",
+"want": "4.0"
+},
+{
+"source": "{{ 2.1|round(0, 'ceil') }}",
+"want": "3.0"
+},
+{
+"source": "{{ 2.9|round(0, 'floor') }}",
+"want": "2.0"
+},
+{
+"source": "{{ 42|round }}",
+"want": "42"
+},
+{
+"source": "{{ html|safe }}",
+"want": "<b>\"x\" & 'y'</b>"
+},
+{
+"source": "{{ html|safe }}",
+"options": {
+"autoescape": true
+},
+"want": "<b>\"x\" & 'y'</b>"
+},
+{
+"source": "{{ items|select('odd')|list }}",
+"want": "[3, 1]"
+},
+{
+"source": "{{ mixed|select|list }}",
+"want": "[1, 'a', True, 2.0, {'k': [1]}]"
+},
+{
+"source": "{{ interfaces|selectattr('enabled')|map(attribute='name')|list }}",
+"want": "['Gi0/1']"
+},
+{
+"source": "{{ vlans|selectattr('vid', 'gt', 10)|map(attribute='name')|join(' ') }}",
+"want": "voice mgmt"
+},
+{
+"source": "{{ vlans|selectattr('vid', 'in', [10, 30])|list|length }}",
+"want": "2"
+},
+{
+"source": "{{ range(10)|slice(3)|list }}",
+"want": "[[0, 1, 2, 3], [4, 5, 6], [7, 8, 9]]"
+},
+{
+"source": "{{ range(10)|slice(3, 'x')|list }}",
+"want": "[[0, 1, 2, 3], [4, 5, 6, 'x'], [7, 8, 9, 'x']]"
+},
+{
+"source": "{{ words|sort }}",
+"want": "['Alpha', 'alpha', 'beta', 'gamma']"
+},
+{
+"source": "{{ words|sort(true) }}",
+"want": "['gamma', 'beta', 'Alpha', 'alpha']"
+},
+{
+"source": "{{ words|sort(case_sensitive=true) }}",
+"want": "['Alpha', 'alpha', 'beta', 'gamma']"
+},
+{
+"source": "{{ vlans|sort(attribute='name')|map(attribute='vid')|list }}",
+"want": "[30, 10, 20]"
+},
+{
+"source": "{{ vlans|sort(attribute='site,vid', reverse=true)|map(attribute='vid')|list }}",
+"want": "[20, 30, 10]"
+},
+{
+"source": "{{ 5|string|length }}",
+"want": "1"
+},
+{
+"source": "{{ '<p>a  <b>b</b></p>'|striptags }}",
+"want": "a b"
+},
+{
+"source": "{{ items|sum }}",
+"want": "6"
+},
+{
+"source": "{{ vlans|sum(attribute='vid') }}",
+"want": "60"
+},
+{
+"source": "{{ vlans|sum(attribute='vid', start=5) }}",
+"want": "65"
+},
+{
+"source": "{{ 'the bIg don\\'t foo-bar'|title }}",
+"want": "The Big Don't Foo-Bar"
+},
+{
+"source": "{{ d|tojson }}",
+"want": "{\"a\": 1, \"b\": 2, \"c\": {\"x\": [10, 20]}}"
+},
+{
+"source": "{{ html|tojson }}",
+"want": "\"\\u003cb\\u003e\\\"x\\\" \\u0026 \\u0027y\\u0027\\u003c/b\\u003e\""
+},
+{
+"source": "{{ html|tojson }}",
+"options": {
+"autoescape": true
+},
+"want": "\"\\u003cb\\u003e\\\"x\\\" \\u0026 \\u0027y\\u0027\\u003c/b\\u003e\""
+},
+{
+"source": "{{ mixed|tojson }}",
+"want": "[1, \"a\", null, true, 2.0, {\"k\": [1]}]"
+},
+{
+"source": "{{ d|tojson(indent=2) }}",
+"want": "{\n  \"a\": 1,\n  \"b\": 2,\n  \"c\": {\n    \"x\": [\n      10,\n      20\n    ]\n  }\n}"
+},
+{
+"source": "{{ '  x '|trim }}",
+"want": "x"
+},
+{
+"source": "{{ 'xxaxx'|trim('x') }}",
+"want": "a"
+},
+{
+"source": "{{ text|truncate(20) }}",
+"want": "The quick  brown..."
+},
+{
+"source": "{{ text|truncate(20, true) }}",
+"want": "The quick  brown ..."
+},
+{
+"source": "{{ text|truncate(20, true, '..', 0) }}",
+"want": "The quick  brown f.."
+},
+{
+"source": "{{ 'foo bar baz qux'|truncate(11) }}",
+"want": "foo bar baz qux"
+},
+{
+"source": "{{ words|unique|list }}",
+"want": "['beta', 'Alpha', 'gamma']"
+},
+{
+"source": "{{ words|unique(true)|list }}",
+"want": "['beta', 'Alpha', 'gamma', 'alpha']"
+},
+{
+"source": "{{ name|upper }}",
+"want": "SW-1"
+},
+{
+"source": "{{ 'a b/ü?'|urlencode }}",
+"want": "a%20b/%C3%BC%3F"
+},
+{
+"source": "{{ {'a': 1, 'b': 'x y'}|urlencode }}",
+"want": "a=1&b=x+y"
+},
+{
+"source": "{{ 'see http://example.com/x and www.foo.org'|urlize }}",
+"want": "see <a href=\"http://example.com/x\" rel=\"noopener\">http://example.com/x</a> and <a href=\"https://www.foo.org\" rel=\"noopener\">www.foo.org</a>"
+},
+{
+"source": "{{ 'see http://example.com/x and www.foo.org'|urlize }}",
+"options": {
+"autoescape": true
+},
+"want": "see <a href=\"http://example.com/x\" rel=\"noopener\">http://example.com/x</a> and <a href=\"https://www.foo.org\" rel=\"noopener\">www.foo.org</a>"
+},
+{
+"source": "{{ 'see http://example.com/abcdefghijk'|urlize(12) }}",
+"want": "see <a href=\"http://example.com/abcdefghijk\" rel=\"noopener\">http://examp...</a>"
+},
+{
+"source": "{{ 'see http://example.com/abcdefghijk'|urlize(12) }}",
+"options": {
+"autoescape": true
+},
+"want": "see <a href=\"http://example.com/abcdefghijk\" rel=\"noopener\">http://examp...</a>"
+},
+{
+"source": "{{ text|wordcount }}",
+"want": "9"
+},
+{
+"source": "{{ 'aaa bbb ccc ddd'|wordwrap(7) }}",
+"want": "aaa bbb\nccc ddd"
+},
+{
+"source": "{{ 'aaaaaaaaaaaa b'|wordwrap(5) }}",
+"want": "aaaaa\naaaaa\naa b"
+},
+{
+"source": "{{ {'class': 'x', 'id': none, 'b': 'c d'}|xmlattr }}",
+"want": " class=\"x\" b=\"c d\""
+},
+{
+"source": "{{ {'class': 'x', 'id': none, 'b': 'c d'}|xmlattr }}",
+"options": {
+"autoescape": true
+},
+"want": " class=\"x\" b=\"c d\""
+},
+{
+"source": "{{ items|zz }}",
+"error": "TemplateAssertionError",
+"message": "No filter named 'zz'."
+},
+{
+"source": "{{ 1 is zz }}",
+"error": "TemplateAssertionError",
+"message": "No test named 'zz'."
+},
+{
+"source": "{{ 5 is number }}",
+"want": "True"
+},
+{
+"source": "{{ 'a' is string }}",
+"want": "True"
+},
+{
+"source": "{{ d is mapping }}",
+"want": "True"
+},
+{
+"source": "{{ items is sequence }}",
+"want": "True"
+},
+{
+"source": "{{ items is iterable }}",
+"want": "True"
+},
+{
+"source": "{{ 'ab' is lower }}",
+"want": "True"
+},
+{
+"source": "{{ 'AB' is upper }}",
+"want": "True"
+},
+{
+"source": "{{ 5 is eq(5) }}",
+"want": "True"
+},
+{
+"source": "{{ 5 is ge 4 }}",
+"want": "True"
+},
+{
+"source": "{{ 5 is sameas 5 }}",
+"want": "True"
+},
+{
+"source": "{{ 'x' is filter }}",
+"want": "False"
+},
+{
+"source": "{{ 'upper' is filter }}",
+"want": "True"
+},
+{
+"source": "{{ 'odd' is test }}",
+"want": "True"
+},
+{
+"source": "{{ name is callable }}",
+"want": "False"
+},
+{
+"source": "{{ 2.0 is float }}",
+"want": "True"
+},
+{
+"source": "{{ 2 is integer }}",
+"want": "True"
+},
+{
+"source": "{{ yes is boolean }}",
+"want": "True"
+},
+{
+"source": "{{ yes is true }}",
+"want": "True"
+},
+{
+"source": "{{ html is escaped }}",
+"want": "False"
+},
+{
+"source": "{{ html is escaped }}",
+"options": {
+"autoescape": true
+},
+"want": "False"
+},
+{
+"source": "{{ items is in [[3, 1, 2]] }}",
+"want": "True"
+},
+{
+"source": "{{ d|length }}",
+"want": "3"
+},
+{
+"source": "{{ d|list }}",
+"want": "['b', 'a', 'c']"
+},
+{
+"source": "{{ none|length }}",
+"error": "TypeError",
+"message": "object of type 'NoneType' has no len()"
+},
+{
+"source": "{{ n|length }}",
+"error": "TypeError",
+"message": "object of type 'int' has no len()"
+},
+{
+"source": "{{ nothing|length }}",
+"want": "0"
+},
+{
+"source": "{{ nothing|join(',') }}",
+"want": ""
+},
+{
+"source": "{{ nothing + 1 }}",
+"error": "UndefinedError",
+"message": "'nothing' is undefined"
+},
+{
+"source": "{{ nothing.x }}",
+"error": "UndefinedError",
+"message": "'nothing' is undefined"
+},
+{
+"source": "{{ d.zz.y }}",
+"error": "UndefinedError",
+"message": "'dict object' has no attribute 'zz'"
+},
+{
+"source": "{{ 1 / 0 }}",
+"error": "ZeroDivisionError",
+"message": "division by zero"
+},
+{
+"source": "{{ 'a' + 1 }}",
+"error": "TypeError",
+"message": "can only concatenate str (not \"int\") to str"
+},
+{
+"source": "{{ 1 + 'a' }}",
+"error": "TypeError",
+"message": "unsupported operand type(s) for +: 'int' and 'str'"
+},
+{
+"source": "{{ items[ 'a' ] }}",
+"want": ""
+},
+{
+"source": "{{ [3, 'a']|sort }}",
+"error": "TypeError",
+"message": "'<' not supported between instances of 'str' and 'int'"
+},
+{
+"source": "{{ {}|first }}",
+"want": ""
+},
+{
+"source": "{{ range(3) }}",
+"want": "range(0, 3)"
+},
+{
+"source": "{{ range(1, 10, 3)|list }}",
+"want": "[1, 4, 7]"
+},
+{
+"source": "{{ range(100001)|length }}",
+"error": "OverflowError",
+"message": "Range too big. The sandbox blocks ranges larger than MAX_RANGE (100000)."
+},
+{
+"source": "{{ dict(a=1, b=2) }}",
+"want": "{'a': 1, 'b': 2}"
+},
+{
+"source": "{{ cycler('a', 'b').next() }}",
+"want": "a"
+},
+{
+"source": "{{ lipsum is defined }}",
+"want": "True"
+},
+{
+"source": "{{ ''.__class__ }}",
+"want": ""
+},
+{
+"source": "{{ name.__class__.__mro__ }}",
+"error": "SecurityError",
+"message": "access to attribute '__class__' of 'str' object is unsafe."
+},
+{
+"source": "{{ d.__class__ }}",
+"want": ""
+},
+{
+"source": "{{ [].append(1) }}",
+"want": "None"
+},
+{
+"source": "{{ items.append(4) }}",
+"want": "None"
+},
+{
+"source": "{{ items.pop() }}",
+"want": "2"
+},
+{
+"source": "{{ '{0.__class__}'.format(name) }}",
+"want": ""
+},
+{
+"source": "{{ namespace(a=1).a }}",
+"want": "1"
+},
+{
+"source": "{% for i in items %}{{ loop.index }}/{{ loop.length }}:{{ i }}{% if not loop.last %}, {% endif %}{% endfor %}",
+"want": "1/3:3, 2/3:1, 3/3:2"
+},
+{
+"source": "{% for i in [] %}x{% else %}none{% endfor %}",
+"want": "none"
+},
+{
+"source": "{% for k, v in d.items() %}{{ k }}={{ v }};{% endfor %}",
+"want": "b=2;a=1;c={'x': [10, 20]};"
+},
+{
+"source": "{% for i in range(6) if i is even %}{{ loop.index0 }}-{{ i }} {% endfor %}",
+"want": "0-0 1-2 2-4 "
+},
+{
+"source": "{% for i in range(9) %}{% if i == 2 %}{% continue %}{% endif %}{{ i }}{% endfor %}",
+"error": "TemplateSyntaxError",
+"message": "Encountered unknown tag 'continue'. Jinja was looking for the following tags: 'elif' or 'else' or 'endif'. The innermost block that needs to be closed is 'if'."
+},
+{
+"source": "{% for i in items %}{{ loop.previtem }}|{{ loop.nextitem }}|{{ loop.first }}|{{ loop.revindex }}|{{ loop.cycle(\"a\",\"b\") }}|{{ loop.changed(i > 1) }}\n{% endfor %}",
+"want": "|1|True|3|a|True\n3|2|False|2|b|True\n1||False|1|a|True\n"
+},
+{
+"source": "{% for i in items %}{{ loop.previtem }}|{{ loop.nextitem }}|{{ loop.first }}|{{ loop.revindex }}|{{ loop.cycle(\"a\",\"b\") }}|{{ loop.changed(i > 1) }}\n{% endfor %}",
+"options": {
+"trim_blocks": true,
+"lstrip_blocks": true
+},
+"want": "|1|True|3|a|True\n3|2|False|2|b|True\n1||False|1|a|True\n"
+},
+{
+"source": "{% for i in items %}{{ loop.previtem }}|{{ loop.nextitem }}|{{ loop.first }}|{{ loop.revindex }}|{{ loop.cycle(\"a\",\"b\") }}|{{ loop.changed(i > 1) }}\n{% endfor %}",
+"options": {
+"trim_blocks": true,
+"keep_trailing_newline": true
+},
+"want": "|1|True|3|a|True\n3|2|False|2|b|True\n1||False|1|a|True\n"
+},
+{
+"source": "{% for row in nested recursive %}{% if row is iterable %}[{{ loop(row) }}]{{ loop.depth }}{% else %}{{ row }}{% endif %}{% endfor %}",
+"want": "[12]1[3[45]2]1"
+},
+{
+"source": "{% set x = 1 %}{% for i in items %}{% set x = i %}{% endfor %}{{ x }}",
+"want": "1"
+},
+{
+"source": "{% set x = 1 %}{% for i in items %}{% set x = i %}{% endfor %}{{ x }}",
+"options": {
+"autoescape": true
+},
+"want": "1"
+},
+{
+"source": "{% set ns = namespace(t=0) %}{% for i in items %}{% set ns.t = ns.t + i %}{% endfor %}{{ ns.t }}",
+"want": "6"
+},
+{
+"source": "{% set a, b = 1, 2 %}{{ a }}{{ b }}",
+"want": "12"
+},
+{
+"source": "{% set x %}a{{ n }}b{% endset %}{{ x|upper }}",
+"want": "A7B"
+},
+{
+"source": "{% set x %}a{{ n }}b{% endset %}{{ x|upper }}",
+"options": {
+"autoescape": true
+},
+"want": "A7B"
+},
+{
+"source": "{% set x | upper %}abc{% endset %}{{ x }}",
+"want": "ABC"
+},
+{
+"source": "{% set x | upper %}abc{% endset %}{{ x }}",
+"options": {
+"autoescape": true
+},
+"want": "ABC"
+},
+{
+"source": "{% macro m(a, b=2, *args, **kw) %}{{ a }}-{{ b }}-{{ args }}-{{ kw }}{% endmacro %}{{ m(1) }} {{ m(1, 3, 4, z=5) }} {{ m.name }} {{ m.arguments }}",
+"error": "TemplateSyntaxError",
+"message": "expected token 'name', got '*'"
+},
+{
+"source": "{% macro m(a, b=2, *args, **kw) %}{{ a }}-{{ b }}-{{ args }}-{{ kw }}{% endmacro %}{{ m(1) }} {{ m(1, 3, 4, z=5) }} {{ m.name }} {{ m.arguments }}",
+"options": {
+"autoescape": true
+},
+"error": "TemplateSyntaxError",
+"message": "expected token 'name', got '*'"
+},
+{
+"source": "{% macro m(a) %}{{ varargs }}{{ kwargs }}{% endmacro %}{{ m(1, 2, x=3) }}",
+"want": "(2,){'x': 3}"
+},
+{
+"source": "{% macro m(a) %}{{ varargs }}{{ kwargs }}{% endmacro %}{{ m(1, 2, x=3) }}",
+"options": {
+"autoescape": true
+},
+"want": "(2,){&#39;x&#39;: 3}"
+},
+{
+"source": "{% macro m(a) %}{{ a }}{% endmacro %}{{ m(1, 2) }}",
+"error": "TypeError",
+"message": "macro 'm' takes not more than 1 argument(s)"
+},
+{
+"source": "{% macro m(a) %}{{ a }}{% endmacro %}{{ m(1, 2) }}",
+"options": {
+"autoescape": true
+},
+"error": "TypeError",
+"message": "macro 'm' takes not more than 1 argument(s)"
+},
+{
+"source": "{% macro m(a) %}[{{ a }}]{% endmacro %}{{ m() }}",
+"want": "[]"
+},
+{
+"source": "{% macro m(a) %}[{{ a }}]{% endmacro %}{{ m() }}",
+"options": {
+"autoescape": true
+},
+"want": "[]"
+},
+{
+"source": "{% macro box(t) %}<{{ t }}>{{ caller(5) }}</{{ t }}>{% endmacro %}{% call(x) box(\"p\") %}in {{ x }}{% endcall %}",
+"want": "<p>in 5</p>"
+},
+{
+"source": "{% macro box(t) %}<{{ t }}>{{ caller(5) }}</{{ t }}>{% endmacro %}{% call(x) box(\"p\") %}in {{ x }}{% endcall %}",
+"options": {
+"autoescape": true
+},
+"want": "<p>in 5</p>"
+},
+{
+"source": "{% filter upper %}abc {{ name }}{% endfilter %}",
+"want": "ABC SW-1"
+},
+{
+"source": "{% raw %}{{ x }} {% if %}{% endraw %}",
+"want": "{{ x }} {% if %}"
+},
+{
+"source": "{# gone #}a{#- b -#} c",
+"want": "ac"
+},
+{
+"source": "{% with a = 1, b = 2 %}{{ a + b }}{% endwith %}{{ a }}",
+"want": "3"
+},
+{
+"source": "a\n{%- if yes %}\n b\n{%- endif %}\nc\n",
+"want": "a\n b\nc"
+},
+{
+"source": "a\n{%- if yes %}\n b\n{%- endif %}\nc\n",
+"options": {
+"trim_blocks": true,
+"lstrip_blocks": true
+},
+"want": "a bc"
+},
+{
+"source": "a\n{%- if yes %}\n b\n{%- endif %}\nc\n",
+"options": {
+"trim_blocks": true,
+"keep_trailing_newline": true
+},
+"want": "a bc\n"
+},
+{
+"source": "x  {{- 1 -}}  y",
+"want": "x1y"
+},
+{
+"source": "{% if n > 5 and name == \"sw-1\" %}A{% elif n %}B{% else %}C{% endif %}",
+"want": "A"
+},
+{
+"source": "{% if nothing %}a{% else %}b{% endif %}",
+"want": "b"
+},
+{
+"source": "{{ nothing }}|{{ nothing.x }}",
+"error": "UndefinedError",
+"message": "'nothing' is undefined"
+},
+{
+"source": "{% block a %}x{% endblock %}{{ self.a() }}",
+"want": "xx"
+},
+{
+"source": "hostname {{ name }}\n!\n{% for i in interfaces %}\ninterface {{ i.name }}\n{% if i.desc %}\n description {{ i.desc }}\n{% endif %}\n{% for ip in i.ips %}\n ip address {{ ip.split(\"/\")[0] }} {{ ip.split(\"/\")[1]|int }}{{ \" secondary\" if not loop.first }}\n{% endfor %}\n{{ \" no\" if i.enabled }} shutdown\n{% endfor %}\n",
+"want": "hostname sw-1\n!\n\ninterface Gi0/1\n\n description uplink\n\n\n ip address 10.0.0.1 24\n\n ip address 10.0.1.1 24 secondary\n\n no shutdown\n\ninterface Gi0/2\n\n\n shutdown\n"
+},
+{
+"source": "hostname {{ name }}\n!\n{% for i in interfaces %}\ninterface {{ i.name }}\n{% if i.desc %}\n description {{ i.desc }}\n{% endif %}\n{% for ip in i.ips %}\n ip address {{ ip.split(\"/\")[0] }} {{ ip.split(\"/\")[1]|int }}{{ \" secondary\" if not loop.first }}\n{% endfor %}\n{{ \" no\" if i.enabled }} shutdown\n{% endfor %}\n",
+"options": {
+"trim_blocks": true,
+"lstrip_blocks": true
+},
+"want": "hostname sw-1\n!\ninterface Gi0/1\n description uplink\n ip address 10.0.0.1 24\n ip address 10.0.1.1 24 secondary\n no shutdown\ninterface Gi0/2\n shutdown\n"
+},
+{
+"source": "hostname {{ name }}\n!\n{% for i in interfaces %}\ninterface {{ i.name }}\n{% if i.desc %}\n description {{ i.desc }}\n{% endif %}\n{% for ip in i.ips %}\n ip address {{ ip.split(\"/\")[0] }} {{ ip.split(\"/\")[1]|int }}{{ \" secondary\" if not loop.first }}\n{% endfor %}\n{{ \" no\" if i.enabled }} shutdown\n{% endfor %}\n",
+"options": {
+"trim_blocks": true,
+"keep_trailing_newline": true
+},
+"want": "hostname sw-1\n!\ninterface Gi0/1\n description uplink\n ip address 10.0.0.1 24\n ip address 10.0.1.1 24 secondary\n no shutdown\ninterface Gi0/2\n shutdown\n"
+},
+{
+"source": "{% for site, group in vlans|groupby(\"site\") %}{{ site }}: {% for v in group %}{{ v.vid }} {% endfor %}\n{% endfor %}",
+"want": "A: 10 30 \nB: 20 \n"
+},
+{
+"source": "{% for site, group in vlans|groupby(\"site\") %}{{ site }}: {% for v in group %}{{ v.vid }} {% endfor %}\n{% endfor %}",
+"options": {
+"trim_blocks": true,
+"lstrip_blocks": true
+},
+"want": "A: 10 30 B: 20 "
+},
+{
+"source": "{% for site, group in vlans|groupby(\"site\") %}{{ site }}: {% for v in group %}{{ v.vid }} {% endfor %}\n{% endfor %}",
+"options": {
+"trim_blocks": true,
+"keep_trailing_newline": true
+},
+"want": "A: 10 30 B: 20 "
+},
+{
+"source": "{% do items.append(1) %}",
+"error": "TemplateSyntaxError",
+"message": "Encountered unknown tag 'do'."
+},
+{
+"source": "{{",
+"error": "TemplateSyntaxError",
+"message": "unexpected 'end of template'"
+},
+{
+"source": "{% if %}",
+"error": "TemplateSyntaxError",
+"message": "Expected an expression, got 'end of statement block'"
+},
+{
+"source": "{% for %}",
+"error": "TemplateSyntaxError",
+"message": "Expected an expression, got 'end of statement block'"
+},
+{
+"source": "{% endfor %}",
+"error": "TemplateSyntaxError",
+"message": "Encountered unknown tag 'endfor'."
+},
+{
+"source": "{% if x %}",
+"error": "TemplateSyntaxError",
+"message": "Unexpected end of template. Jinja was looking for the following tags: 'elif' or 'else' or 'endif'. The innermost block that needs to be closed is 'if'."
+},
+{
+"source": "{{ a b }}",
+"error": "TemplateSyntaxError",
+"message": "expected token 'end of print statement', got 'b'"
+},
+{
+"source": "{% zz %}",
+"error": "TemplateSyntaxError",
+"message": "Encountered unknown tag 'zz'."
+},
+{
+"source": "{{ \"a }}",
+"error": "TemplateSyntaxError",
+"message": "unexpected char '\"' at 3"
+},
+{
+"source": "{{ 1 + }}",
+"error": "TemplateSyntaxError",
+"message": "unexpected 'end of print statement'"
+},
+{
+"source": "{% for i in 5 %}{% endfor %}",
+"error": "TypeError",
+"message": "'int' object is not iterable"
+},
+{
+"source": "{{ foo() }}",
+"error": "UndefinedError",
+"message": "'foo' is undefined"
+},
+{
+"source": "{{ name() }}",
+"error": "TypeError",
+"message": "'str' object is not callable"
+},
+{
+"source": "{{ name.zz() }}",
+"error": "UndefinedError",
+"message": "'str object' has no attribute 'zz'"
+},
+{
+"source": "{%+ if yes %}a{% endif +%}\n b",
+"want": "a\n b"
+},
+{
+"source": "{%+ if yes %}a{% endif +%}\n b",
+"options": {
+"trim_blocks": true,
+"lstrip_blocks": true
+},
+"want": "a\n b"
+},
+{
+"source": "{%+ if yes %}a{% endif +%}\n b",
+"options": {
+"trim_blocks": true,
+"keep_trailing_newline": true
+},
+"want": "a\n b"
+},
+{
+"source": "  {% if yes %}\n  a\n  {% endif %}\n  b",
+"want": "  \n  a\n  \n  b"
+},
+{
+"source": "  {% if yes %}\n  a\n  {% endif %}\n  b",
+"options": {
+"trim_blocks": true,
+"lstrip_blocks": true
+},
+"want": "  a\n  b"
+},
+{
+"source": "  {% if yes %}\n  a\n  {% endif %}\n  b",
+"options": {
+"trim_blocks": true,
+"keep_trailing_newline": true
+},
+"want": "    a\n    b"
+},
+{
+"source": "{{ {\"a\": {\"b\": 1}}.a.b }}",
+"want": "1"
+},
+{
+"source": "{{ \"a\" \"b\" }}",
+"want": "ab"
+},
+{
+"source": "{{ 'it''s' }}",
+"want": "its"
+},
+{
+"source": "{{ \"\\n\\t\\x41\\u00e9\" }}",
+"want": "\n\tAé"
+},
+{
+"source": "{{ [1, 2, 3,] }}",
+"want": "[1, 2, 3]"
+},
+{
+"source": "{{ (1 if yes else 2) + 3 }}",
+"want": "4"
+},
+{
+"source": "{{ yes is true and no is false }}",
+"want": "True"
+},
+{
+"source": "{{ not 1 == 2 }}",
+"want": "True"
+},
+{
+"source": "{{ -items[0]|abs }}",
+"want": "3"
+},
+{
+"source": "{{ 2 + 3|string|length }}",
+"want": "3"
+},
+{
+"source": "{{ n if n < 5 }}x",
+"want": "x"
+},
+{
+"source": "{{ items|map(\"string\")|join(\"-\")|replace(\"-\", \"+\") }}",
+"want": "3+1+2"
+},
+{
+"source": "{% set items = [1] %}{{ items }}",
+"want": "[1]"
+},
+{
+"source": "{% for a, b in [(1, 2), (3, 4)] %}{{ a * b }} {% endfor %}",
+"want": "2 12 "
+},
+{
+"source": "{% for i in items|sort %}{% for j in range(i) %}{{ loop.index }}{{ \",\" }}{% endfor %};{% endfor %}",
+"want": "1,;1,2,;1,2,3,;"
+},
+{
+"source": "{{ loop }}",
+"want": ""
+},
+{
+"source": "{{ d }}{{ items }}{{ mixed }}",
+"want": "{'b': 2, 'a': 1, 'c': {'x': [10, 20]}}[3, 1, 2][1, 'a', None, True, 2.0, {'k': [1]}]"
+},
+{
+"source": "{{ [1.0, 1e100, 1e-7, 123456789012345678.0, 0.0001] }}",
+"want": "[1.0, 1e+100, 1e-07, 1.2345678901234568e+17, 0.0001]"
+},
+{
+"source": "{{ [\"it's\", 'q\"', \"both'\\\"\", \"ü\\n\"] }}",
+"want": "[\"it's\", 'q\"', 'both\\'\"', 'ü\\n']"
+}
+]
+}

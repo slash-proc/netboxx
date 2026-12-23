@@ -31,7 +31,7 @@ constexpr Field a2[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | 
     {"commit_rate", "commit_rate", Type::Integer, "PositiveIntegerField", Null | Blank | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"termination_a", "termination_a_id", Type::ForeignKey, "ForeignKey", Null | Blank, 0, 0, "circuits.circuittermination", OnDelete::SetNull, "", {}},
     {"termination_z", "termination_z_id", Type::ForeignKey, "ForeignKey", Null | Blank, 0, 0, "circuits.circuittermination", OnDelete::SetNull, "", {}}};
-constexpr ManyToMany a3[] = {{"tags", "extras.tag", "extras.taggeditem"}};
+constexpr ManyToMany a3[] = {{"tags", "extras.tag", "extras.taggeditem", false}};
 constexpr string_view a4[] = {"provider", "provider_account", "cid"};
 constexpr string_view a5[] = {"Bookmarks",
     "ChangeLogging",
@@ -148,7 +148,8 @@ constexpr Field a21[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique |
     {"comments", "comments", Type::Text, "TextField", Blank | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"name", "name", Type::Text, "CharField", Unique | Editable | NaturalSort, 100, 0, "", OnDelete::None, "", {}},
     {"slug", "slug", Type::Slug, "SlugField", Unique | Editable, 100, 0, "", OnDelete::None, "", {}}};
-constexpr ManyToMany a22[] = {{"tags", "extras.tag", "extras.taggeditem"}, {"asns", "ipam.asn", "circuits.provider_asns"}};
+constexpr ManyToMany a22[] = {{"tags", "extras.tag", "extras.taggeditem", false},
+    {"asns", "ipam.asn", "circuits.provider_asns", true}};
 constexpr string_view a23[] = {"Bookmarks",
     "ChangeLogging",
     "Cloning",

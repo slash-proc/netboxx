@@ -1,0 +1,14 @@
+{% extends "layout.html" %}
+{% block content %}
+<nav class="crumbs trail" aria-label="Breadcrumb"><span><a href="/?edit=1">Overview</a></span></nav>
+<h1>{{ form.title }}</h1>
+<form class="edit" method="post" action="{{ form.action }}" novalidate>
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="widget_class" value="{{ form.type }}">
+<section class="card"><div class="fields">{% for f in form.fields %}{% include "_field.html" %}{% endfor %}</div></section>
+<div class="actions">
+  <a class="ghost" href="/?edit=1">Cancel</a>
+  <button class="main">Save</button>
+</div>
+</form>
+{% if form.remove != "" %}<form class="remove" method="post" action="{{ form.remove }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost risky">Remove this block</button></form>{% endif %}
+{% endblock %}

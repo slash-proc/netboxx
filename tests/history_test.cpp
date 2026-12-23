@@ -17,8 +17,9 @@ int main(int argc, char** argv) {
         Db& db = *b.db_;
         const auto render = [&](const char* file, const char* name, const Json& value) {
             inja::Environment env(root + "/web/templates/");
+            env.add_callback("asset", 1, [](inja::Arguments& in) { return "/static/" + in.at(0)->get<std::string>(); });
             env.set_html_autoescape(true), env.set_trim_blocks(true), env.set_lstrip_blocks(true);
-            Json data{{"path", "/"}, {"title", name}, {"version", "x"}, {"hue", "coral"}, {"csrf", "secret-token"}, {"user", {{"name", "admin"}}}, {name, value}};
+            Json data{{"path", "/"}, {"title", name}, {"version", "x"}, {"hue", "coral"}, {"csrf", "secret-token"}, {"user", {{"name", "admin"}, {"known", true}}}, {"account", {{"name", "admin"}, {"tabs", Json::array()}}}, {"unread", 0}, {name, value}};
             data["nav"] = View(*b.store).navigation("/");
             for (const char* text : {"banner_top", "banner_bottom", "notice"}) data[text] = "";
             const std::string html = env.render_file(file, nlohmann::json(data));
@@ -126,15 +127,17 @@ int main(int argc, char** argv) {
         yes(!sign_in(db, "bob", "Correct-Horse-2", false) && sign_in(db, "bob", "Correct-Horse-3", false), "only the new one works now");
         Json secret;
         b.attempt([&](Writer& w) -> Json { const auto id = w.create(b.cat_->at("users.token"), {{"user", bob}, {"description", "Backup"}}); secret = w.token_secrets.at(id); return id; });
-        const Json profile = profile_page(*b.store, {}, {{"new_password1", "Too weak"}}, "");
+        const Json profile = profile_page(*b.store, {{"new_password1", "Too weak"}}, "");
         same(Json{profile["username"], profile["tokens"].size(), profile["tokens"][0]["description"], profile["changes"].size()}, Json{"bob", 1, "Backup", 0}, "his account");
-        const std::string account = render("profile.html", "profile", profile);
-        shows(account, "Too weak"), shows(account, "Backup"), shows(account, "setting wrong");
-        yes(!account.contains(secret.get<std::string>()), "no secrets");
-        same(profile_page(*b.store, {}, {{"expires", {"Not a date."}}}, "")["errors"]["expires"], "Not a date.", "errors as the API words them");
+        const std::string account = render("account_password.html", "profile", profile), tokens = render("account_tokens.html", "profile", profile);
+        shows(account, "Too weak"), shows(account, "setting wrong"), shows(tokens, "Backup");
+        yes(!account.contains(secret.get<std::string>()) && !tokens.contains(secret.get<std::string>()), "no secrets");
+        const Json refused = b.attempt([&](Writer& w) -> Json { return w.create(b.cat_->at("users.token"), {{"user", bob}, {"expires", "Not a date."}}); });
+        same(refused["status"], 400, "a date that is not one is refused");
+        yes(refused["body"].contains("expires"), "the refusal names expires");
         b.act_as(b.admin);
-        yes(profile_page(*b.store, {}, nullptr, "")["changes"].size() > 5, "the administrator's last changes");
-        shows(render("profile.html", "profile", profile_page(*b.store, {}, nullptr, "nbt_abc.def")), "nbt_abc.def");
+        yes(profile_page(*b.store, nullptr, "")["changes"].size() > 5, "the administrator's last changes");
+        shows(render("account_tokens.html", "profile", profile_page(*b.store, nullptr, "nbt_abc.def")), "nbt_abc.def");
 
         // Settings
         yes(may_configure(b.admin, *b.cat_), "the administrator may");
@@ -174,7 +177,7 @@ int main(int argc, char** argv) {
         const Json revisions = revision_list(*b.store);
         same(Json{revisions["list"][0]["id"], revisions["list"][0]["active"], revisions["list"][1]["comment"]}, Json{second, true, "Smaller pages"}, "the list");
         shows(render("revisions.html", "revisions", revisions), "Smaller pages");
-        const auto [bad, posted] = submit({{"PAGINATE_COUNT", "many"}, {"MAX_PAGE_SIZE", ""}, {"CUSTOM_VALIDATORS", "{oops"}, {"JOB_RETENTION", "-1"}}, errors);
+        [[maybe_unused]] const auto [bad, posted] = submit({{"PAGINATE_COUNT", "many"}, {"MAX_PAGE_SIZE", ""}, {"CUSTOM_VALIDATORS", "{oops"}, {"JOB_RETENTION", "-1"}}, errors);
         same(errors.size(), 4u, "wrong settings are named: " + errors.dump());
         const Json again = settings_page(*b.store, &posted, errors);
         const std::string form = render("settings.html", "settings", again);

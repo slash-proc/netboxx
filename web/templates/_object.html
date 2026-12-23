@@ -6,7 +6,7 @@
   </div>
   <div class="acts">
     {% if actions.connect != "" %}<a class="button" href="{{ actions.connect }}">Connect</a>{% endif %}
-    {% for a in extra_actions %}{% if a.post %}<form method="post" action="{{ a.href }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button">{{ a.label }}</button></form>{% else %}<a class="button" href="{{ a.href }}">{{ a.label }}</a>{% endif %}{% endfor %}
+    {% include "_actions.html" %}
     {% if actions.edit != "" %}<a class="button" href="{{ actions.edit }}">Edit</a>{% endif %}
     {% if actions.delete != "" %}<a class="button risky" href="{{ actions.delete }}">Delete</a>{% endif %}
     {% if object.api != "" %}<a class="quiet" href="{{ object.api }}">JSON</a>{% endif %}

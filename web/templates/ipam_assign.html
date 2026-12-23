@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card">
+<h2>{{ target.name }}</h2>
+<form method="get" action="/ipam/ip-addresses/assign/" class="search">
+<input type="hidden" name="{{ param }}" value="{{ target_id }}">
+<label>Search <input name="q" value="{{ q }}"></label>
+<label>VRF ID <input name="vrf_id" value="{{ vrf_id }}" inputmode="numeric"></label>
+<button class="button">Search</button>
+<a href="{{ target.href }}">Back</a>
+</form>
+{% if searched %}
+{% if length(results) == 0 %}<p class="empty">No IP addresses match.</p>{% else %}
+<table>
+<thead><tr><th scope="col">Address</th><th scope="col">Status</th><th scope="col">Assigned to now</th><th scope="col"></th></tr></thead>
+<tbody>
+{% for r in results %}<tr><td>{{ r.address }}</td><td>{{ r.status }}</td><td>{{ r.now }}</td><td><form method="post" action="/ipam/ip-addresses/assign/"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="{{ param }}" value="{{ target_id }}"><input type="hidden" name="address" value="{{ r.id }}"><button class="button{% if r.move %} danger{% endif %}">{% if r.move %}Move here{% else %}Assign{% endif %}</button></form></td></tr>{% endfor %}
+</tbody>
+</table>
+{% endif %}
+{% endif %}
+</section>
+{% endblock %}

@@ -17,12 +17,13 @@
 #include <sstream>
 
 #include "core/ip.hpp"
+#include "core/outside.hpp"
+#include "core/settings.hpp"
 
 namespace nbx {
 namespace {
 
 constexpr int iterations = 1'500'000;  // as NetBox 4.7
-constexpr int session_days = 14;
 
 std::string bytes(size_t n) {
     std::string out(n, '\0');
@@ -44,8 +45,8 @@ std::string pbkdf2(const std::string& password, const std::string& salt, int rou
     return {reinterpret_cast<char*>(text), size_t(n)};
 }
 
-std::string in_days(int days) {
-    const auto t = std::chrono::system_clock::now() + std::chrono::days(days);
+std::string session_end() {
+    const auto t = std::chrono::system_clock::now() + std::chrono::seconds(settings().login_timeout);
     return time_text(std::chrono::duration_cast<std::chrono::microseconds>(t.time_since_epoch()).count());
 }
 
@@ -55,10 +56,10 @@ std::string grant_name(string_view action, string_view key) { return std::string
 
 // --- permissions ---
 
-bool User::can(string_view action, const Entry& e) const { return superuser || grants.contains(grant_name(action, e.key)); }
+bool User::can(string_view action, const Entry& e) const { return superuser || grants.contains(grant_name(action, e.key)) || (action == "view" && settings().exempt(e.key)); }
 
 void User::restrict(Query& q, string_view action, const Entry& e) const {
-    if (superuser) return;
+    if (superuser || (action == "view" && settings().exempt(e.key))) return;
     const auto it = grants.find(grant_name(action, e.key));
     if (it == grants.end()) return q.where("0");
     std::string any;
@@ -154,7 +155,20 @@ std::string weak_password(const std::string& p) {
 
 void prepare_database(Db& db) {
     db.exec("PRAGMA journal_mode = WAL;"
-            "CREATE TABLE IF NOT EXISTS nbx_session (key TEXT PRIMARY KEY, user_id INTEGER NOT NULL, csrf TEXT NOT NULL, password TEXT NOT NULL, expires TEXT NOT NULL) WITHOUT ROWID;");
+            "CREATE TABLE IF NOT EXISTS nbx_session (key TEXT PRIMARY KEY, user_id INTEGER NOT NULL, csrf TEXT NOT NULL, password TEXT NOT NULL, expires TEXT NOT NULL) WITHOUT ROWID;"
+            "CREATE TABLE IF NOT EXISTS nbx_identity (source TEXT NOT NULL, subject TEXT NOT NULL, user_id INTEGER NOT NULL REFERENCES users_user (id) ON DELETE CASCADE, "
+            "created TEXT NOT NULL, last_login TEXT, PRIMARY KEY (source, subject)) WITHOUT ROWID;"
+            "CREATE INDEX IF NOT EXISTS nbx_identity_user ON nbx_identity (user_id);"
+            "CREATE TABLE IF NOT EXISTS nbx_sso_request (key TEXT PRIMARY KEY, provider TEXT NOT NULL, state TEXT NOT NULL, nonce TEXT NOT NULL, verifier TEXT NOT NULL, next TEXT NOT NULL, expires TEXT NOT NULL) WITHOUT ROWID;");
+}
+
+// Databases made before scripts were stored lack this table; the same definition as generated/schema.sql. Not for new databases,
+// which get it from the schema.
+void prepare_scripts_table(Db& db) {
+    db.exec("CREATE TABLE IF NOT EXISTS extras_script (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, module_id INTEGER NOT NULL REFERENCES core_managedfile (id) DEFERRABLE INITIALLY DEFERRED, is_executable INTEGER NOT NULL);"
+            "CREATE INDEX IF NOT EXISTS extras_script_module_id ON extras_script (module_id);"
+            "CREATE UNIQUE INDEX IF NOT EXISTS extras_script_unique_name_module ON extras_script (name, module_id);"
+            "CREATE INDEX IF NOT EXISTS extras_scri_module__8bd99c_idx ON extras_script (module_id, name);");
 }
 
 std::optional<Session> sign_in(Db& db, const std::string& username, const std::string& password, bool read_only) {
@@ -163,25 +177,85 @@ std::optional<Session> sign_in(Db& db, const std::string& username, const std::s
     const auto rows = db.query("SELECT id, password, is_active FROM users_user WHERE username = ?1", {username});
     const std::string stored = rows.empty() ? nobody : rows[0]["password"].get<std::string>();
     if (!check_password(password, stored) || rows.empty() || rows[0]["is_active"] != 1) return {};
-    Session s{random_text(43), random_text(43), rows[0]["id"]};
+    return sign_in_user(db, rows[0]["id"], read_only);
+}
+
+std::optional<Session> sign_in_user(Db& db, std::int64_t user, bool read_only) {
     Transaction t(db);
-    db.query("DELETE FROM nbx_session WHERE expires < ?1", {now_text()});
-    db.insert("nbx_session", {{"key", sha256_hex(s.key)}, {"user_id", s.user}, {"csrf", s.csrf}, {"password", sha256_hex(stored)}, {"expires", in_days(session_days)}});
+    Session s = start_session(db, user);
     if (!read_only) db.query("UPDATE users_user SET last_login = ?1 WHERE id = ?2", {now_text(), s.user});
     t.commit();
     return s;
 }
 
+Session start_session(Db& db, std::int64_t user) {
+    Session s{random_text(43), random_text(43), user};
+    db.query("DELETE FROM nbx_session WHERE expires < ?1", {now_text()});
+    db.insert("nbx_session", {{"key", sha256_hex(s.key)}, {"user_id", user}, {"csrf", s.csrf}, {"password", sha256_hex(db.scalar("SELECT password FROM users_user WHERE id = ?1", {user}).get<std::string>())}, {"expires", session_end()}});
+    return s;
+}
+
 std::optional<Session> find_session(Db& db, const std::string& key) {
     if (key.size() != 43) return {};
-    const auto rows = db.query("SELECT s.user_id, s.csrf, s.password, u.password AS now FROM nbx_session s JOIN users_user u ON u.id = s.user_id AND u.is_active = 1 "
+    const auto rows = db.query("SELECT s.user_id, s.csrf, s.password, s.expires, u.password AS now FROM nbx_session s JOIN users_user u ON u.id = s.user_id AND u.is_active = 1 "
                                "WHERE s.key = ?1 AND s.expires > ?2", {sha256_hex(key), now_text()});
     // Changing the password ends every session opened with the old one.
     if (rows.empty() || rows[0]["password"] != sha256_hex(rows[0]["now"].get<std::string>())) return {};
+    if (settings().login_persistence) {
+        const std::string until = session_end();
+        if (until.substr(0, 16) != rows[0]["expires"].get<std::string>().substr(0, 16)) db.query("UPDATE nbx_session SET expires = ?1 WHERE key = ?2", {until, sha256_hex(key)});  // once a minute at most
+    }
     return Session{key, rows[0]["csrf"], rows[0]["user_id"]};
 }
 
 void end_session(Db& db, const std::string& key) { db.query("DELETE FROM nbx_session WHERE key = ?1", {sha256_hex(key)}); }
+
+// --- reverse proxy ---
+
+namespace {
+bool control_in(const std::string& text) { return std::ranges::any_of(text, [](unsigned char c) { return c < 32 || c == 127; }); }
+
+std::string stripped(const std::string& text) {
+    const auto a = text.find_first_not_of(' '), b = text.find_last_not_of(' ');
+    return a == std::string::npos ? "" : text.substr(a, b - a + 1);
+}
+}  // namespace
+
+std::optional<std::int64_t> remote_user(Db& db, const std::string& peer, const std::vector<std::string>& names, const std::vector<std::string>& groups) {
+    const Settings& s = settings();
+    if (!s.remote_auth || names.empty()) return {};
+    if (!in_networks(s.remote_auth_trusted_proxies, peer)) {
+        std::println(stderr, "ignored the user header from {}: not a trusted proxy", peer);
+        return {};
+    }
+    // Duplicates and odd values are refused: a proxy that sends them is misconfigured, or someone is probing.
+    const auto refuse = [&](const std::string& why) {
+        std::println(stderr, "refused the user header from {}: {}", peer, why);
+        throw NotAuthenticated("The user header from the proxy is not valid.");
+    };
+    if (names.size() != 1 || names[0].empty() || names[0].size() > 150 || control_in(names[0])) refuse("name empty, repeated, too long or with control characters");
+    if (groups.size() > 1 || (!groups.empty() && (groups[0].size() > 4096 || control_in(groups[0])))) refuse("groups repeated, too long or with control characters");
+
+    Outside who;
+    who.source = "proxy";
+    who.username = names[0];
+    who.create = s.remote_auth_auto_create;
+    who.make_groups = s.remote_auth_auto_create_groups;
+    if (s.remote_auth_group_sync) {
+        std::vector<std::string> wanted;  // the groups named by the proxy, as they are
+        for (size_t at = 0; !groups.empty() && at <= groups[0].size();) {
+            const size_t cut = std::min(groups[0].find(s.remote_auth_group_separator, at), groups[0].size());
+            const std::string g = stripped(groups[0].substr(at, cut - at));
+            if (!g.empty() && g.size() <= 150 && std::ranges::find(wanted, g) == wanted.end()) wanted.push_back(g);
+            at = cut + s.remote_auth_group_separator.size();
+        }
+        who.groups = wanted;
+    }
+    if (!s.remote_auth_auto_create && db.scalar("SELECT count(*) FROM users_user WHERE username = ?1", {who.username}) == 0) return 0;
+    const Admission a = admit(db, who);
+    if (!a.refused.empty()) refuse(a.refused);
+    return a.user;
+}
 
 // --- API tokens ---
 
@@ -235,14 +309,10 @@ TokenUse use_token(Db& db, const Peppers& peppers, const std::string& header, co
     const Json& t = rows[0];
     if (t["allowed_ips"].is_string())
         if (const Json allowed = Json::parse(t["allowed_ips"].get<std::string>()); !allowed.empty()) {
-            const auto from = ip_parse(address);
-            const bool ok = from && std::ranges::any_of(allowed, [&](const Json& net) {
-                const auto n = ip_parse(net.get<std::string>());
-                if (!n) return false;
-                const IpRange r = ip_range(*n);
-                return from->get_binary() >= r.first.get_binary() && from->get_binary() <= r.last.get_binary();
-            });
-            if (!ok) throw NotAuthenticated("Source IP " + address + " is not permitted to authenticate using this token.");
+            std::vector<Json> networks;
+            for (const Json& net : allowed)
+                if (const auto n = ip_parse(net.get<std::string>())) networks.push_back(*n);
+            if (!in_networks(networks, address)) throw NotAuthenticated("Source IP " + address + " is not permitted to authenticate using this token.");
         }
     if (t["enabled"] != 1) throw NotAuthenticated("Token disabled");
     const std::string now = now_text();

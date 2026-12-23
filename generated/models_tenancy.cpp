@@ -16,8 +16,8 @@ constexpr Field a0[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | 
     {"email", "email", Type::Text, "EmailField", Blank | Editable, 254, 0, "", OnDelete::None, "", {}},
     {"address", "address", Type::Text, "CharField", Blank | Editable, 200, 0, "", OnDelete::None, "", {}},
     {"link", "link", Type::Text, "URLField", Blank | Editable, 200, 0, "", OnDelete::None, "", {}}};
-constexpr ManyToMany a1[] = {{"tags", "extras.tag", "extras.taggeditem"},
-    {"groups", "tenancy.contactgroup", "tenancy.contact_groups"}};
+constexpr ManyToMany a1[] = {{"tags", "extras.tag", "extras.taggeditem", false},
+    {"groups", "tenancy.contactgroup", "tenancy.contact_groups", true}};
 constexpr string_view a2[] = {"name", "pk"};
 constexpr string_view a3[] = {"Bookmarks",
     "ChangeLogging",
@@ -48,7 +48,7 @@ constexpr Field a6[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | 
     {"contact", "contact_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "tenancy.contact", OnDelete::Protect, "", {}},
     {"role", "role_id", Type::ForeignKey, "ForeignKey", Editable, 0, 0, "tenancy.contactrole", OnDelete::Protect, "", {}},
     {"priority", "priority", Type::Text, "CharField", Null | Blank | Editable, 50, 0, "", OnDelete::None, "", a5}};
-constexpr ManyToMany a7[] = {{"tags", "extras.tag", "extras.taggeditem"}};
+constexpr ManyToMany a7[] = {{"tags", "extras.tag", "extras.taggeditem", false}};
 constexpr GenericFk a8[] = {{"object", "object_type", "object_id"}};
 constexpr string_view a9[] = {"contact", "priority", "role", "pk"};
 constexpr string_view a10[] = {"ChangeLogging",

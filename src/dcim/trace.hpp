@@ -28,6 +28,8 @@ bool is_path_endpoint(const Entry& e);
 std::optional<Node> link_of(Store& s, const Node& termination);  // cable or wireless link
 std::vector<Node> link_peers(Store& s, const Node& termination);
 std::optional<CablePath> trace(Store& s, std::vector<Node> origins);
+// The path of connection() as a picture: a column per hop, cables drawn between them, dashed while planned.
+std::string trace_drawing(const Json& path);
 // The stored path of an endpoint in threes (ends, link, ends), going on where it leads to a bridged interface. Empty if it has none.
 std::vector<std::vector<Node>> stored_hops(Store& s, const Json& endpoint);
 

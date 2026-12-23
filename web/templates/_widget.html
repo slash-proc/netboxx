@@ -1,0 +1,46 @@
+<section class="card tile{% if w.type == "cxx.NumbersWidget" %} bare{% endif %}{% if w.hue != "" %} hue-{{ w.hue }}{% endif %}{% if w.type == "extras.RSSFeedWidget" and w.c.src != "" %} waiting{% endif %}" id="w-{{ w.id }}" data-id="{{ w.id }}" style="--x:{{ w.x }};--y:{{ w.y }};--w:{{ w.w }};--h:{{ w.h }}"
+  {% if w.type == "extras.RSSFeedWidget" and w.c.src != "" %}hx-get="/extras/dashboard/widgets/{{ w.id }}/" hx-trigger="load delay:2s" hx-target="this" hx-swap="outerHTML"{% endif %}>
+  {% if w.name != "" and w.type != "cxx.NumbersWidget" %}<h2>{% if w.c.href != "" %}<a href="{{ w.c.href }}">{{ w.name }}</a>{% else %}{{ w.name }}{% endif %}{% if w.c.note != "" %}<small>{{ w.c.note }}</small>{% endif %}</h2>{% endif %}
+  {% if editing %}<div class="tile-acts"><button class="grip" type="button" aria-label="Move {{ w.name }}, arrow keys; with Shift, change the width">Move</button><select name="width" aria-label="Width of {{ w.name }}">{% for n in w.widths %}<option value="{{ n }}"{% if n == w.w %} selected{% endif %}>{{ n }}</option>{% endfor %}</select> <a class="quiet" href="/extras/dashboard/widgets/{{ w.id }}/configure/">Edit</a></div>{% endif %}
+
+  {% if w.type == "cxx.NumbersWidget" %}
+    <ul class="stats">{% for n in w.c.items %}<li class="hue-{{ n.hue }}"><a href="{{ n.path }}"><b>{{ n.count }}</b><span>{{ n.label }}</span></a></li>{% endfor %}</ul>
+  {% else if w.type == "cxx.RacksWidget" %}
+    {% if w.c.wall.sites != null %}
+    <div class="wall">
+      <header><ul class="legend">{% for r in w.c.wall.roles %}<li><a href="{{ r.href }}"><i style="--c:#{{ r.hex }}"></i>{{ r.name }} <span>{{ r.count }}</span></a></li>{% endfor %}</ul></header>
+      <div class="floor">
+      {% for site in w.c.wall.sites %}
+        <div class="row"><div>
+          {% for rack in site.racks %}
+          <figure><svg width="38" height="{{ rack.height }}" viewBox="0 0 38 {{ rack.height }}" role="img" aria-label="Rack {{ rack.name }}">
+            <a href="{{ rack.href }}"><title>{{ rack.name }}</title><rect class="frame" x=".5" y=".5" width="37" height="{{ rack.height - 1 }}" rx="3"/></a>
+            {% for d in rack.slots %}<a href="{{ d.href }}"><title>{{ d.title }}</title><rect x="4" y="{{ d.y }}" width="30" height="{{ d.h }}" rx=".8" fill="#{{ d.hex }}"/></a>{% endfor %}
+          </svg></figure>
+          {% endfor %}
+        </div><a href="{{ site.href }}">{{ site.name }}</a></div>
+      {% endfor %}
+      </div>
+      {% if w.c.wall.hidden > 0 %}<p><a href="/dcim/racks/">{{ w.c.wall.hidden }} more</a></p>{% endif %}
+    </div>
+    {% endif %}
+  {% else if w.type == "cxx.NetworksWidget" %}
+    <ul class="bars">{% for n in w.c.items %}<li><a href="{{ n.href }}"><span class="mono">{{ n.text }}</span><small>{{ n.used }} / {{ n.size }}</small><i class="track"><i style="width:{{ n.percent }}%"></i></i></a></li>{% endfor %}</ul>
+  {% else if w.type == "cxx.CablingWidget" %}
+    <ul class="bars">{% for c in w.c.items %}<li><a href="{{ c.href }}"><span>{{ c.text }}</span><small>{{ c.count }}</small><i class="track bare"><i style="width:{{ c.percent }}%"></i></i></a></li>{% endfor %}</ul>
+  {% else if w.type == "extras.NoteWidget" %}
+    <div class="written">{{ markdown(w.c.text) }}</div>
+  {% else if w.type == "extras.ObjectCountsWidget" %}
+    <ul class="counts">{% for c in w.c.items %}<li>{% if c.href != "" %}<a href="{{ c.href }}">{{ c.label }}<b>{{ c.count }}</b></a>{% else %}<span>{{ c.label }}</span><small>{{ c.why }}</small>{% endif %}</li>{% endfor %}</ul>
+  {% else if w.type == "extras.BookmarksWidget" %}
+    <ul class="counts">{% for b in w.c.items %}<li><a href="{{ b.href }}">{{ b.text }}<small>{{ b.type }}</small></a></li>{% endfor %}</ul>
+  {% else if w.type == "extras.ObjectListWidget" %}
+    {% if w.c.src != "" %}<div hx-get="{{ w.c.src }}" hx-trigger="load" hx-swap="innerHTML">{% endif %}
+    {% if length(w.c.groups) > 0 %}{% set groups = w.c.groups %}{% include "_change_groups.html" %}{% endif %}
+    {% if w.c.src != "" %}</div>{% endif %}
+  {% else if w.type == "extras.RSSFeedWidget" %}
+    <ol class="feed">{% for i in w.c.items %}<li>{% if i.href != "" %}<a href="{{ i.href }}">{{ i.title }}</a>{% else %}{{ i.title }}{% endif %}{% if i.when != "" %}<small>{{ i.when }}</small>{% endif %}</li>{% endfor %}</ol>
+  {% endif %}
+  {% if w.c.why != "" %}<p class="none">{{ w.c.why }}</p>{% endif %}
+  {% if w.c.empty == true and editing %}<p class="none">Nothing to show yet.</p>{% endif %}
+</section>

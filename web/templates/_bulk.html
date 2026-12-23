@@ -1,0 +1,7 @@
+<form id="bulk" class="bulk" method="post" data-filter="{{ bulk_filter }}" {% if bulk_page_only %}data-page-only{% endif %} hidden>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <span class="count" aria-live="polite"></span>
+  {% for a in bulk_actions %}<button class="button {% if a.danger %}danger{% else %}quiet{% endif %}" type="submit" formaction="{{ a.href }}">{{ a.label }}</button>{% endfor %}
+  <button type="button" class="button quiet" data-select-matching hidden></button>
+  <button type="button" class="button quiet" data-clear>Clear</button>
+</form>

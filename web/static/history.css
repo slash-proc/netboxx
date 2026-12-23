@@ -1,5 +1,5 @@
 /* Change log */
-.verb { display: inline-flex; align-items: center; gap: .45em; color: var(--hue); font-weight: 550; }
+.verb { display: inline-flex; align-items: center; gap: .45em; color: var(--hue-ink); font-weight: 550; }
 .verb::before { content: ""; width: .5em; height: .5em; border-radius: 50%; background: var(--hue); }
 .gone { color: var(--soft); text-decoration: line-through; text-decoration-color: var(--line); }
 .filters input[type=date], .new-token input[type=date] { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .36rem .6rem; }
@@ -11,7 +11,7 @@
 .log .what li, .along li { padding: .1rem 0; overflow-wrap: anywhere; }
 .log .what .verb, .along .verb { width: 5.6rem; }
 .log small, .along small { display: inline-block; min-width: 7.5rem; padding-right: .5rem; }
-.log summary { cursor: pointer; color: var(--soft); padding: .15rem 0; } .log summary:hover { color: var(--hue); }
+.log summary { cursor: pointer; color: var(--soft); padding: .15rem 0; } .log summary:hover { color: var(--hue-ink); }
 
 /* Before and after */
 .diff th[scope=row] { width: 12rem; font-size: 1em; font-weight: 400; color: var(--soft); border: 0; white-space: normal; }
@@ -29,13 +29,13 @@
 .revisions a { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) 4.5rem 9rem 4.5rem; gap: 1rem; padding: .7rem 1.25rem; align-items: baseline; }
 .revisions a:hover { background: var(--hover); color: var(--ink); }
 .revisions b { font-weight: 550; } .revisions time { color: var(--soft); font-variant-numeric: tabular-nums; }
-.revisions i { position: absolute; right: 1.25rem; top: .7rem; font-style: normal; color: var(--hue); font-weight: 550; pointer-events: none; }
+.revisions i { position: absolute; right: 1.25rem; top: .7rem; font-style: normal; color: var(--hue-ink); font-weight: 550; pointer-events: none; }
 .revisions .active { box-shadow: inset 3px 0 var(--hue); }
 /* Cards of very different heights: fill columns downwards. */
 .settings > .columns, .settings-view { display: block; columns: 2 26rem; column-gap: 1rem; }
 .settings > .columns > .card, .settings-view > .card { break-inside: avoid; }
 .settings-view dl div { grid-template-columns: 14rem minmax(0, 1fr); }
-.settings-view .custom dd { color: var(--hue); }
+.settings-view .custom dd { color: var(--hue-ink); }
 .setting { padding: .4rem 0; display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: .1rem 1rem; align-items: center; }
 .setting small, .setting .error { grid-column: 2; margin: 0; }
 .setting .error, .new-token .error { color: var(--red); font-size: .88rem; }

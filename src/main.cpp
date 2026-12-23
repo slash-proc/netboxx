@@ -1,3 +1,5 @@
+#include <sys/stat.h>
+
 #include <cstdlib>
 #include <exception>
 #include <filesystem>
@@ -5,8 +7,12 @@
 #include <string_view>
 
 #include "core/auth.hpp"
+#include "core/housekeeping.hpp"
 #include "core/meta.hpp"
+#include "core/settings.hpp"
 #include "core/setup.hpp"
+#include "extras/scripts.hpp"
+#include "extras/validators.hpp"
 #include "web/server.hpp"
 
 using namespace nbx;
@@ -34,6 +40,7 @@ static int show_model(string_view key) {
 
 int main(int argc, char** argv) {
     const string_view cmd = argc > 1 ? argv[1] : "";
+    ::umask(0077);  // the database and what lies beside it are nobody else's business
     if (cmd == "menu") {
         for (const Menu& menu : menus()) {
             std::println("{}", menu.label);
@@ -77,16 +84,71 @@ int main(int argc, char** argv) {
             return 1;
         }
     }
-    if (cmd == "serve" && argc > 2) {
-        ServerOptions o{.database = argv[2], .root = root()};
-        if (argc > 3) o.port = std::atoi(argv[3]);
+    if (cmd == "backup" && argc == 4) {
         try {
-            return serve(o);
+            back_up(argv[2], argv[3]);
+            std::println("saved {}", argv[3]);
+            return 0;
         } catch (const std::exception& e) {
             std::println(stderr, "{}", e.what());
             return 1;
         }
     }
-    std::println(stderr, "netbox-cxx (tracks NetBox {})\nusage: netbox-cxx init <database> [admin name] | password <database> <user> | serve <database> [port] | menu | models | model <app.name>", netbox_version);
+    if (cmd == "script" && argc > 4) {  // script <database> <file> <class> [--user NAME] [--data JSON] [--commit] [--time-limit SECONDS]
+        try {
+            const Settings conf = read_settings(argv[2]);
+            if (!conf.scripts) throw std::runtime_error("Custom scripts are off: set scripts to on in the settings to run them.");
+            std::string user = "admin", data = "{}";
+            bool commit = false;
+            int limit = conf.script_time_limit;
+            for (int i = 5; i < argc; ++i) {
+                const string_view a = argv[i];
+                if (a == "--commit") commit = true;
+                else if (a == "--user" && i + 1 < argc) user = argv[++i];
+                else if (a == "--data" && i + 1 < argc) data = argv[++i];
+                else if (a == "--time-limit" && i + 1 < argc) limit = std::stoi(argv[++i]);
+                else throw std::runtime_error("unknown option " + std::string(a));
+            }
+            Db db(argv[2], Db::Mode::ReadWrite);
+            const Catalog cat(root() + "/spec/connections.json", db);
+            const Json id = db.scalar("SELECT id FROM users_user WHERE username = ?1", {user});
+            if (id.is_null()) throw std::runtime_error("no such user: " + user);
+            const User who = User::load(db, cat, id.get<std::int64_t>());
+            const ScriptRun run{.cat = cat, .db = db, .user = who, .root = root(), .python = conf.python, .path = argv[3], .cls = argv[4], .data = parse_json(data), .commit = commit, .time_limit = limit, .memory = conf.script_memory};
+            std::println("{}", run_script(run).dump(2, ' ', false, Json::error_handler_t::replace));
+            return 0;
+        } catch (const std::exception& e) {
+            std::println(stderr, "{}", e.what());
+            return 1;
+        }
+    }
+    if (cmd == "serve" && argc > 2) {
+        try {
+            const std::string third = argc > 3 ? argv[3] : "";
+            const bool port = !third.empty() && third.find_first_not_of("0123456789") == std::string::npos;
+            if (port) ::setenv("NBX_PORT", third.c_str(), 1);
+            use_settings(read_settings(argv[2], port ? argc > 4 ? argv[4] : "" : third));
+            use_python_validators(root(), argv[2]);
+            return serve({.database = argv[2], .root = root()});
+        } catch (const std::exception& e) {
+            std::println(stderr, "{}", e.what());
+            return 1;
+        }
+    }
+    std::println(stderr, R"(netbox-cxx, tracks NetBox {}
+
+  init <database> [name]                  make a new database with an administrator (admin)
+  serve <database> [port] [settings]      start the server
+  backup <database> <file>                copy the database, its keys, settings, uploads and scripts; works while the server runs
+  password <database> <user>              set a new password, when nobody can sign in any more
+  script <database> <file> <class> [--user NAME] [--data JSON] [--commit] [--time-limit SECONDS]
+                                          run a custom script; without --commit every change is undone
+  menu, models, model <app.name>          show what is known
+
+NBX_ADMIN_PASSWORD gives init and password the password to use; otherwise one is made up and shown.
+
+Settings are lines of "name = value" in <database>.conf or the file named, or variables such as NBX_LISTEN:
+)", netbox_version);
+    for (const SettingInfo& s : server_settings()) std::println(stderr, "  {:<24} {:<10} {}", s.name, s.usual, s.help);
     return 2;
 }

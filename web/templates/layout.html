@@ -1,17 +1,30 @@
 <!doctype html>
-<html lang="en">
+<html lang="en"{% if exists("theme") and theme != "" %} data-theme="{{ theme }}"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false}'>
 <title>{{ title }} · netbox-cxx</title>
-<link rel="stylesheet" href="/static/app.css">
-<link rel="stylesheet" href="/static/forms.css">
-<link rel="stylesheet" href="/static/history.css">
-<script src="/static/theme.js"></script>
-<script src="/static/htmx.min.js" defer></script>
-<script src="/static/app.js" defer></script>
-<script src="/static/forms.js" defer></script>
+<link rel="icon" href="{{ asset("icon.svg") }}">
+<link rel="stylesheet" href="{{ asset("app.css") }}">
+<link rel="stylesheet" href="{{ asset("forms.css") }}">
+<link rel="stylesheet" href="{{ asset("history.css") }}">
+<link rel="stylesheet" href="{{ asset("bulk.css") }}">
+<link rel="stylesheet" href="{{ asset("system.css") }}">
+<link rel="stylesheet" href="{{ asset("drawings.css") }}">
+<link rel="stylesheet" href="{{ asset("physical.css") }}">
+<link rel="stylesheet" href="{{ asset("ipam.css") }}">
+<link rel="stylesheet" href="{{ asset("personal.css") }}">
+<link rel="stylesheet" href="{{ asset("quick.css") }}">
+<link rel="stylesheet" href="{{ asset("filters.css") }}">
+<script src="{{ asset("theme.js") }}"></script>
+<script src="{{ asset("htmx.min.js") }}" defer></script>
+<script src="{{ asset("app.js") }}" defer></script>
+<script src="{{ asset("bulk.js") }}" defer></script>
+<script src="{{ asset("forms.js") }}" defer></script>
+<script src="{{ asset("physical.js") }}" defer></script>
+<script src="{{ asset("dashboard.js") }}" defer></script>
+<script src="{{ asset("quick.js") }}" defer></script>
 </head>
 <body class="hue-{{ hue }}">
 <a class="skip" href="#main">Skip to content</a>
@@ -24,9 +37,13 @@
     <kbd>/</kbd>
     <div id="found"></div>
   </form>
-  <button class="icon" type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg></button>
-  <a class="me" href="/user/">{{ user.name }}</a>
-  <form method="post" action="/logout/"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="icon out" type="submit">Sign out</button></form>
+  <details class="bell" hx-get="/extras/notifications/" hx-trigger="toggle" hx-target="#bell" hx-swap="innerHTML">
+    <summary class="icon" aria-label="Notifications, {{ unread }} unread"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 14V9a5 5 0 0 1 10 0v5l1.5 1.5h-13z M8.5 17.5a1.6 1.6 0 0 0 3 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>{% if unread > 0 %}<b>{{ unread }}</b>{% endif %}</summary>
+    <div class="drop" id="bell"></div>
+  </details>
+  <form class="theme" method="post" action="/user/theme/"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="back" value="{{ path }}"><button class="icon" name="theme" value="{% if exists("theme") and theme == "light" %}dark{% else %}light{% endif %}" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg></button></form>
+  {% if user.known %}<a class="me" href="/user/">{{ user.name }}</a>
+  <form method="post" action="/logout/"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="icon out" type="submit">Sign out</button></form>{% else %}<a class="me" href="/login/">Sign in</a>{% endif %}
 </header>
 <nav class="side" id="nav" aria-label="Sections">
 {% for menu in nav %}
@@ -38,7 +55,7 @@
     {% endfor %}
   </details>
 {% endfor %}
-  <footer>Tracks NetBox {{ version }}</footer>
+  <footer>Tracks NetBox {{ version }} · <a href="/core/api/">API</a></footer>
 </nav>
 <main id="main">
 {% if banner_top != "" %}<p class="banner">{{ banner_top }}</p>{% endif %}

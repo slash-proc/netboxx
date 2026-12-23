@@ -1,3 +1,4 @@
+{% if panel.kind == "slot" %}<!--slot {{ panel.name }}-->{% else %}
 <section class="card">
   <h2>{{ panel.title }}{% if panel.kind == "table" %} <span class="count">{{ panel.count }}</span>{% endif %}</h2>
   {% if panel.kind == "attrs" %}
@@ -7,10 +8,11 @@
   {% else if panel.kind == "counts" %}
   <ul class="counts">{% for item in panel.items %}<li><a href="{{ item.href }}"><span>{{ item.label }}</span><b>{{ item.count }}</b></a></li>{% endfor %}</ul>
   {% else if panel.kind == "prose" %}
-  <div class="prose">{{ panel.text }}</div>
+  <div class="written">{{ markdown(panel.text) }}</div>
   {% else if panel.kind == "pre" %}
   <pre>{{ panel.text }}</pre>
   {% else %}
   <div hx-get="{{ panel.src }}" hx-trigger="load"><p class="empty">Loading…</p></div>
   {% endif %}
 </section>
+{% endif %}

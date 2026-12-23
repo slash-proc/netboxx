@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+{% block content %}
+<header class="head"><h1>{{ title }}</h1></header>
+{% if error != "" %}<p class="notice">{{ error }}</p>{% endif %}
+<form class="edit" method="post" action="{{ action }}">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+{% for f in fields %}
+{% if f.kind == "select" %}<label><span>{{ f.label }}</span><select name="{{ f.name }}">{% for o in f.options %}<option value="{{ o.value }}">{{ o.label }}</option>{% endfor %}</select></label>{% endif %}
+{% if f.kind == "number" %}<label><span>{{ f.label }}</span><input name="{{ f.name }}" type="number" min="0" value="{{ f.value }}"></label>{% endif %}
+{% endfor %}
+<div class="actions">
+  <a class="ghost" href="{{ back }}">Cancel</a>
+  <button class="main{% if danger %} danger{% endif %}">{{ button }}</button>
+</div>
+</form>
+{% endblock %}

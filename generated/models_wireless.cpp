@@ -33,7 +33,7 @@ constexpr Field a3[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | 
     {"status", "status", Type::Text, "CharField", Editable, 50, 0, "", OnDelete::None, "\042active\042", a2},
     {"vlan", "vlan_id", Type::ForeignKey, "ForeignKey", Null | Blank | Editable, 0, 0, "ipam.vlan", OnDelete::Protect, "", {}},
     {"tenant", "tenant_id", Type::ForeignKey, "ForeignKey", Null | Blank | Editable, 0, 0, "tenancy.tenant", OnDelete::Protect, "", {}}};
-constexpr ManyToMany a4[] = {{"tags", "extras.tag", "extras.taggeditem"}};
+constexpr ManyToMany a4[] = {{"tags", "extras.tag", "extras.taggeditem", false}};
 constexpr GenericFk a5[] = {{"scope", "scope_type", "scope_id"}};
 constexpr string_view a6[] = {"ssid", "pk"};
 constexpr string_view a7[] = {"Bookmarks",

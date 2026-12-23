@@ -71,7 +71,7 @@ def model_info(m):
         'bases': [c.__name__ for c in m.__mro__[1:] if c not in (object,)],
         # A model extending another table has only its own columns; a proxy has none, so show its parent's.
         'fields': [field(f) for f in (meta.fields if meta.proxy else meta.local_fields)],
-        'many_to_many': [{'name': f.name, 'to': label(f.related_model), 'type': type(f).__name__,
+        'many_to_many': [{'name': f.name, 'blank': f.blank, 'to': label(f.related_model), 'type': type(f).__name__,
                           'through': label(f.remote_field.through) if getattr(f.remote_field, 'through', None) else None}
                          for f in meta.many_to_many],
         'indexes': [{'name': i.name, 'kind': type(i).__name__, 'fields': list(i.fields),

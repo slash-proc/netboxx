@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% block content %}
+<header class="head"><h1>Rename {{ count }} {{ plural }}</h1></header>
+{% if error != "" %}<p class="notice">{{ error }}</p>{% endif %}
+{% if denied > 0 %}<p class="notice">{{ denied }} cannot be changed by you and are left out.</p>{% endif %}
+<form class="edit" method="post" action="{{ action }}">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+{% for h in hidden %}<input type="hidden" name="{{ h.name }}" value="{{ h.value }}">{% endfor %}
+<label><span>Find</span><input type="text" name="find" value="{{ find }}" maxlength="200" required></label>
+<label><span>Replace with</span><input type="text" name="replace" value="{{ replace }}" maxlength="200"></label>
+<label><input type="checkbox" name="use_regex" {% if regex %}checked{% endif %}> Use regular expressions</label>
+{% if logged %}<label><span>Reason for this change</span><input type="text" name="changelog_message" maxlength="200"></label>{% endif %}
+<div class="actions">
+  <a class="ghost" href="{{ list }}">Cancel</a>
+  <button class="button" name="preview" value="1">Preview</button>
+  {% if preview and changed > 0 %}<button class="main" name="apply" value="1">Rename {{ changed }}</button>{% endif %}
+</div>
+</form>
+{% if preview %}
+<section class="card">
+  <table>
+    <thead><tr><th scope="col">Name</th><th scope="col">New name</th></tr></thead>
+    <tbody>
+    {% for r in rows %}<tr><td>{{ r.old }}</td><td {% if r.changed %}class="changed"{% else %}class="quiet"{% endif %}>{{ r.new }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

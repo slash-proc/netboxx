@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+{% block content %}
+{% include "_account.html" %}
+<form method="post" action="/user/preferences/" class="card prefs">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="settings">
+  {% for c in preferences.choices %}
+    <div class="setting"><label for="p-{{ c.name }}">{{ c.label }}</label>
+      <select id="p-{{ c.name }}" name="{{ c.name }}">{% for o in c.options %}<option value="{{ o.value }}" {% if o.on %}selected{% endif %}>{{ o.label }}</option>{% endfor %}</select></div>
+  {% endfor %}
+  </div>
+  <div class="actions"><button class="button">Save</button></div>
+</form>
+<section class="card">
+  <h2>Saved table layouts</h2>
+  {% if length(preferences.tables) == 0 %}<p class="none">None. A table keeps its columns here once you change them.</p>{% endif %}
+  <ul class="tables">
+  {% for t in preferences.tables %}
+    <li><span>{{ t.label }}</span>
+      <form method="post" action="/user/preferences/"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost" name="clear" value="{{ t.name }}">Clear</button></form></li>
+  {% endfor %}
+  </ul>
+</section>
+{% endblock %}

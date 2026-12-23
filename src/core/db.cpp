@@ -2,15 +2,42 @@
 
 #include <sqlite3.h>
 
+// A write that waits out the busy timeout is a busy answer for the person (503), not a server error.
+[[noreturn]] static void fail_sql(sqlite3* db, const std::string& text) {
+    const int code = sqlite3_errcode(db);
+    if (code == SQLITE_BUSY || code == SQLITE_LOCKED) throw nbx::DbBusy("The database is busy with another change. Try again in a moment.");
+    throw std::runtime_error(text);
+}
+
 #include <algorithm>
 #include <chrono>
+#include <condition_variable>
 #include <ctime>
+#include <deque>
+#include <map>
+#include <mutex>
 #include <regex>
 #include <stdexcept>
 
 #include "core/ip.hpp"
 
 namespace nbx {
+
+Json parse_json(string_view text) {
+    int depth = 0;
+    bool quoted = false;
+    for (size_t i = 0; i < text.size(); ++i) {
+        const char c = text[i];
+        if (quoted) {
+            if (c == '\\') ++i;
+            else if (c == '"') quoted = false;
+        } else if (c == '"') quoted = true;
+        else if (c == '[' || c == '{') {
+            if (++depth > 200) return Json(Json::value_t::discarded);
+        } else if (c == ']' || c == '}') --depth;
+    }
+    return Json::parse(text, nullptr, false);
+}
 namespace {
 
 int rank(unsigned char c) {
@@ -24,14 +51,19 @@ int collate(void*, int na, const void* a, int nb, const void* b) {
                            {static_cast<const char*>(b), static_cast<size_t>(nb)});
 }
 
-template <auto Flags>
+constexpr string_view too_slow = "regular expression too slow";
+thread_local std::chrono::steady_clock::time_point regex_until;  // for all rows of a statement together
+
+template <bool AnyCase>
 void regex(sqlite3_context* c, int, sqlite3_value** v) {
     const auto text = [&](int i) { return std::string(reinterpret_cast<const char*>(sqlite3_value_text(v[i])), size_t(sqlite3_value_bytes(v[i]))); };
     if (sqlite3_value_type(v[0]) == SQLITE_NULL || sqlite3_value_type(v[1]) == SQLITE_NULL) return sqlite3_result_int(c, 0);
     try {
         thread_local std::pair<std::string, std::regex> last;
-        if (const std::string pattern = text(0); last.first != pattern) last = {pattern, std::regex(pattern, Flags)};
-        sqlite3_result_int(c, std::regex_search(text(1).substr(0, 1000), last.second));  // bounded: std::regex recurses
+        if (const std::string pattern = text(0); last.first != pattern) last = {pattern, compile_regex(pattern, AnyCase)};
+        const auto start = std::chrono::steady_clock::now();
+        if (start > regex_until) return sqlite3_result_error(c, too_slow.data(), -1);
+        sqlite3_result_int(c, std::regex_search(text(1).substr(0, 10000), last.second));
     } catch (const std::regex_error&) {
         sqlite3_result_error(c, "invalid regular expression", -1);
     }
@@ -98,6 +130,13 @@ Json column(sqlite3_stmt* s, int i) {
 
 }  // namespace
 
+// People may give any expression, so not the engine that tries every way to match, which can take forever: this one's time
+// grows with the length of the text only. It knows no references back to a group.
+std::regex compile_regex(const std::string& pattern, bool any_case) {
+    if (pattern.size() > 1000) throw std::regex_error(std::regex_constants::error_complexity);
+    return std::regex(pattern, (any_case ? std::regex::ECMAScript | std::regex::icase : std::regex::ECMAScript) | std::regex_constants::__polynomial);
+}
+
 int natural_compare(std::string_view a, std::string_view b) {
     size_t i = 0, j = 0;
     int tie = 0;
@@ -126,7 +165,44 @@ int natural_compare(std::string_view a, std::string_view b) {
     return tie ? tie : a.compare(b);
 }
 
-Db::Db(const std::string& path, Mode mode) {
+// SQLite lets one connection write at a time and makes the others try again now and then: someone who writes often keeps them out.
+// Within this process the writers of a file therefore stand in a line, and the next one goes on at once.
+struct WriteTurns {
+    std::mutex lock;
+    std::condition_variable moved;
+    std::deque<const WriteTurn*> line;
+
+    static std::shared_ptr<WriteTurns> of(const std::string& path) {
+        static std::mutex all_lock;
+        static std::map<std::string, std::weak_ptr<WriteTurns>> all;
+        const std::lock_guard hold(all_lock);
+        std::shared_ptr<WriteTurns> found = all[path].lock();
+        if (!found) all[path] = found = std::make_shared<WriteTurns>();
+        return found;
+    }
+};
+
+WriteTurn::WriteTurn(std::shared_ptr<WriteTurns> turns) : turns_(std::move(turns)) {
+    if (!turns_) return;
+    std::unique_lock hold(turns_->lock);
+    turns_->line.push_back(this);
+    if (turns_->moved.wait_for(hold, std::chrono::seconds(5), [&] { return turns_->line.front() == this; })) return;
+    std::erase(turns_->line, this);
+    turns_->moved.notify_all();
+    throw DbBusy("The database is busy with another change. Try again in a moment.");
+}
+
+void WriteTurn::release() {
+    if (!turns_) return;
+    {
+        const std::lock_guard hold(turns_->lock);
+        std::erase(turns_->line, this);
+    }
+    turns_->moved.notify_all();
+    turns_.reset();
+}
+
+Db::Db(const std::string& path, Mode mode) : turns_(WriteTurns::of(path)) {
     const int flags = mode == Mode::ReadOnly ? SQLITE_OPEN_READONLY : SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE;
     if (sqlite3_open_v2(path.c_str(), &db_, flags | SQLITE_OPEN_NOMUTEX, nullptr) != SQLITE_OK) {
         const std::string why = db_ ? sqlite3_errmsg(db_) : "out of memory";
@@ -136,8 +212,8 @@ Db::Db(const std::string& path, Mode mode) {
     sqlite3_busy_timeout(db_, 5000);
     sqlite3_create_collation(db_, "natural_sort", SQLITE_UTF8, nullptr, collate);
     constexpr int pure = SQLITE_UTF8 | SQLITE_DETERMINISTIC;
-    sqlite3_create_function(db_, "regex", 2, pure, nullptr, regex<std::regex::ECMAScript>, nullptr, nullptr);
-    sqlite3_create_function(db_, "iregex", 2, pure, nullptr, regex<std::regex::ECMAScript | std::regex::icase>, nullptr, nullptr);
+    sqlite3_create_function(db_, "regex", 2, pure, nullptr, regex<false>, nullptr, nullptr);
+    sqlite3_create_function(db_, "iregex", 2, pure, nullptr, regex<true>, nullptr, nullptr);
     sqlite3_create_function(db_, "ip_text", 1, pure, nullptr, address_text, nullptr, nullptr);
     sqlite3_create_function(db_, "ip_compare", 2, pure, nullptr, address_compare, nullptr, nullptr);
     sqlite3_exec(db_, "PRAGMA foreign_keys = ON; PRAGMA synchronous = NORMAL; PRAGMA cache_size = -1000", nullptr, nullptr, nullptr);
@@ -156,13 +232,15 @@ sqlite3_stmt* Db::prepare(const std::string& sql) {
     }
     sqlite3_stmt* stmt = nullptr;
     if (sqlite3_prepare_v2(db_, sql.c_str(), -1, &stmt, nullptr) != SQLITE_OK)
-        throw std::runtime_error(std::string("SQL: ") + sqlite3_errmsg(db_) + " in " + sql);
+        fail_sql(db_, std::string("SQL: ") + sqlite3_errmsg(db_) + " in " + sql);
     return cache_[sql] = stmt;
 }
 
 std::vector<Json> Db::query(const std::string& sql, const Params& params) {
     sqlite3_stmt* s = prepare(sql);
+    const WriteTurn turn(depth_ == 0 && !sqlite3_stmt_readonly(s) ? turns_ : nullptr);  // a change outside of a transaction
     Reset reset{s};
+    regex_until = std::chrono::steady_clock::now() + std::chrono::seconds(5);
     for (size_t i = 0; i < params.size(); ++i) bind(s, int(i) + 1, params[i]);
     std::vector<Json> rows;
     int rc;
@@ -172,7 +250,8 @@ std::vector<Json> Db::query(const std::string& sql, const Params& params) {
             row.push_back({sqlite3_column_name(s, i), column(s, i)});
         rows.push_back(std::move(row));
     }
-    if (rc != SQLITE_DONE) throw std::runtime_error(std::string("SQL: ") + sqlite3_errmsg(db_));
+    if (rc == SQLITE_ERROR && too_slow == sqlite3_errmsg(db_)) throw BadRequest("This regular expression takes too long.");
+    if (rc != SQLITE_DONE) fail_sql(db_, std::string("SQL: ") + sqlite3_errmsg(db_));
     return rows;
 }
 
@@ -186,7 +265,7 @@ void Db::exec(const std::string& script) {
     if (sqlite3_exec(db_, script.c_str(), nullptr, nullptr, &why) != SQLITE_OK) {
         const std::string text = why ? why : "error";
         sqlite3_free(why);
-        throw std::runtime_error("SQL: " + text);
+        fail_sql(db_, "SQL: " + text);
     }
 }
 
@@ -202,6 +281,17 @@ std::int64_t Db::insert(string_view table, const Json& row) {
     return sqlite3_last_insert_rowid(db_);
 }
 
+void Db::copy_to(const std::string& path) {
+    Db to(path, Mode::ReadWrite);
+    sqlite3_backup* b = sqlite3_backup_init(to.db_, "main", db_, "main");
+    if (!b) throw std::runtime_error(std::string("cannot copy: ") + sqlite3_errmsg(to.db_));
+    int rc;
+    while ((rc = sqlite3_backup_step(b, -1)) == SQLITE_BUSY || rc == SQLITE_LOCKED) sqlite3_sleep(50);  // all at once, so writers cannot make it start over
+    sqlite3_backup_finish(b);
+    if (rc != SQLITE_DONE) throw std::runtime_error(std::string("cannot copy: ") + sqlite3_errstr(rc));
+    to.exec("PRAGMA journal_mode = DELETE");  // one file, without a log beside it
+}
+
 void Db::update(string_view table, string_view pk, const Json& id, const Json& columns) {
     if (columns.empty()) return;
     std::string sets;
@@ -214,8 +304,8 @@ void Db::update(string_view table, string_view pk, const Json& id, const Json& c
     query("UPDATE \"" + std::string(table) + "\" SET " + sets + " WHERE \"" + std::string(pk) + "\" = ?" + std::to_string(values.size()), values);
 }
 
-Transaction::Transaction(Db& db) : db_(db), name_("s" + std::to_string(db.depth_)) {
-    // Immediate: two writers queue up instead of one failing halfway.
+Transaction::Transaction(Db& db) : db_(db), name_("s" + std::to_string(db.depth_)), turn_(db.depth_ == 0 ? db.turns_ : nullptr) {
+    // Immediate: another process that writes is waited for here, instead of failing halfway.
     db_.exec(db_.depth_ == 0 ? "BEGIN IMMEDIATE" : "SAVEPOINT " + name_);
     ++db_.depth_;
 }
@@ -224,6 +314,7 @@ void Transaction::commit() {
     db_.exec(db_.depth_ == 1 ? "COMMIT" : "RELEASE " + name_);  // a failed COMMIT leaves the rollback to the destructor
     --db_.depth_;
     open_ = false;
+    turn_.release();
 }
 
 Transaction::~Transaction() {

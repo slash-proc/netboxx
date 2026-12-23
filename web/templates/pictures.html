@@ -1,0 +1,6 @@
+{% extends "layout.html" %}
+{% block content %}
+{% include "_object.html" %}
+{% if add != "" %}<p class="bar"><a class="button" href="{{ add }}">Add image</a></p>{% endif %}
+{% if length(pictures) > 0 %}{% set title = "" %}{% set large = false %}{% include "_pictures.html" %}{% else %}<p class="empty">No images yet.</p>{% endif %}
+{% endblock %}

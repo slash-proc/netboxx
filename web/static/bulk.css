@@ -1,0 +1,11 @@
+.pick { width: 1%; min-width: 2.2rem; padding-inline: .4rem; text-align: center; }
+.pick input { margin: 0; }
+td.changed { font-weight: 600; }
+.bulk { position: sticky; bottom: 1rem; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1rem; padding: .6rem .8rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 32px #0003; }
+.bulk[hidden] { display: none; }
+.bulk .count { margin-right: auto; }
+.columns-list { list-style: none; margin: 0; padding: 0; columns: 18rem 2; }
+.columns-list li { display: flex; align-items: center; gap: .25rem; break-inside: avoid; }
+.columns-list .tick { flex: 1; }
+.columns-list button { padding: .1rem .5rem; opacity: .45; }
+.columns-list li:hover button, .columns-list button:focus-visible { opacity: 1; }

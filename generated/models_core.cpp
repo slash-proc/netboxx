@@ -50,7 +50,7 @@ constexpr Field a8[] = {{"id", "id", Type::Id, "BigAutoField", Blank | Unique | 
     {"ignore_rules", "ignore_rules", Type::Text, "TextField", Blank | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"parameters", "parameters", Type::Json, "JSONField", Null | Blank | Editable, 0, 0, "", OnDelete::None, "", {}},
     {"last_synced", "last_synced", Type::DateTime, "DateTimeField", Null | Blank, 0, 0, "", OnDelete::None, "", {}}};
-constexpr ManyToMany a9[] = {{"tags", "extras.tag", "extras.taggeditem"}};
+constexpr ManyToMany a9[] = {{"tags", "extras.tag", "extras.taggeditem", false}};
 constexpr string_view a10[] = {"name"};
 constexpr string_view a11[] = {"Bookmarks",
     "ChangeLogging",

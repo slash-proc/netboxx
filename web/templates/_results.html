@@ -1,3 +1,4 @@
+<div class="filter-row">
 <form class="filters" action="{{ list }}" hx-get="{{ list }}" hx-target="#results" hx-push-url="true" hx-trigger="input changed delay:250ms from:find input[name=q], change from:find select, submit">
   <input type="search" name="q" id="filter-q" value="{{ filters.q }}" placeholder="Filter this list" aria-label="Filter this list" autocomplete="off">
   {% for s in filters.selects %}
@@ -8,4 +9,9 @@
   {% for h in filters.hidden %}<input type="hidden" name="{{ h.name }}" value="{{ h.value }}">{% endfor %}
   {% for c in filters.chips %}<a class="chip" href="{{ c.href }}" title="Remove this filter">{{ c.label }}: {{ c.value }} <b aria-hidden="true">×</b></a>{% endfor %}
 </form>
+<details class="fp" {% if panel.open %}open{% endif %} hx-get="{{ panel.href }}" hx-trigger="toggle[this.open] once" hx-target="find .fp-body" hx-swap="innerHTML">
+  <summary class="button">Filter{% if panel.count > 0 %} <b>{{ panel.count }}</b>{% endif %}</summary>
+  <div class="fp-body">{% if panel.open %}{% include "_filter_panel.html" %}{% endif %}</div>
+</details>
+</div>
 {% include "_table.html" %}

@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+{% block content %}
+<header class="head"><h1>Scripts</h1></header>
+{% if not on %}
+<p class="notice">Custom scripts are off. Set scripts to on in the settings.</p>
+{% else %}
+{% if add != "" %}<p class="bar"><a class="button" href="{{ add }}">Upload script</a></p>{% endif %}
+{% if length(modules) == 0 %}<p class="empty">No scripts yet.</p>{% endif %}
+{% for m in modules %}
+<section class="card">
+  <h2>{{ m.module }}</h2>
+  {% if m.error != "" %}<p class="notice error">{{ m.error }}</p>{% endif %}
+  <table>
+    <tbody>
+    {% for c in m.classes %}<tr><td><a href="/extras/scripts/{{ m.module }}.{{ c.name }}/"><code>{{ c.name }}</code></a></td><td>{{ c.meta.description }}</td><td>{% if c.last.href != "" %}<a href="{{ c.last.href }}">{{ c.last.state }}</a> {{ c.last.time }}{% endif %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if m.delete != "" %}<a class="ghost" href="{{ m.delete }}">Delete</a>{% endif %}
+</section>
+{% endfor %}
+{% endif %}
+{% endblock %}

@@ -2301,6 +2301,16 @@ CREATE TABLE "extras_savedfilter_object_types" (
 CREATE INDEX "extras_savedfilter_object_types_savedfilter_id" ON "extras_savedfilter_object_types" ("savedfilter_id");
 CREATE INDEX "extras_savedfilter_object_types_contenttype_id" ON "extras_savedfilter_object_types" ("contenttype_id");
 
+CREATE TABLE "extras_script" (
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT NOT NULL,
+    "module_id" INTEGER NOT NULL REFERENCES "core_managedfile" ("id") DEFERRABLE INITIALLY DEFERRED,
+    "is_executable" INTEGER NOT NULL
+);
+CREATE INDEX "extras_script_module_id" ON "extras_script" ("module_id");
+CREATE UNIQUE INDEX "extras_script_unique_name_module" ON "extras_script" ("name", "module_id");
+CREATE INDEX "extras_scri_module__8bd99c_idx" ON "extras_script" ("module_id", "name");
+
 CREATE TABLE "extras_subscription" (
     "id" INTEGER PRIMARY KEY AUTOINCREMENT,
     "created" TEXT NOT NULL,

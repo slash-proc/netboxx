@@ -13,11 +13,6 @@ namespace {
 
 std::string q(string_view name) { return "\"" + std::string(name) + "\""; }
 
-bool has_feature(const Entry& e, const char* name) {
-    const auto f = e.spec->find("features");
-    return f != e.spec->end() && f->is_array() && std::ranges::find(*f, Json(name)) != f->end();
-}
-
 bool empty_value(const Json& v) { return v.is_null() || v == "" || (v.is_structured() && v.empty()); }
 
 std::string node_path(const Json& id) {
@@ -85,6 +80,8 @@ void normalize_units(Object& o) {
 
 void invalid(const std::string& field, const std::string& message) { throw Rejected(400, {{field, {message}}}); }
 void refuse(const std::string& message) { throw Rejected(400, {{"detail", message}}); }
+
+ClassValidator class_validator;
 void denied(const std::string& message) { throw Rejected(403, {{"detail", message}}); }
 
 bool Object::truthy(const char* column) const {
@@ -124,6 +121,9 @@ Object Writer::blank(const Entry& e) const {
         if (!f.default_json.empty()) v = to_stored(f, Json::parse(f.default_json));
         else if (f.name == "environment_params") v = "{}";
         else if (e.key == "ipam.vlangroup" && f.name == "vid_ranges") v = "[[1,4094]]";
+        else if (e.key == "dcim.powerfeed" && f.name == "voltage") v = s.config.at("POWERFEED_DEFAULT_VOLTAGE");
+        else if (e.key == "dcim.powerfeed" && f.name == "amperage") v = s.config.at("POWERFEED_DEFAULT_AMPERAGE");
+        else if (e.key == "dcim.powerfeed" && f.name == "max_utilization") v = s.config.at("POWERFEED_DEFAULT_MAX_UTILIZATION");
         else if (f.has(Null) || &f == e.pk) v = nullptr;
         else if (f.type == Type::Text || f.type == Type::Slug) v = "";
         else if (f.type == Type::Json) v = "{}";
@@ -195,12 +195,37 @@ Json Writer::change_data(const Entry& e, const Json& row) {
     return out;
 }
 
+// Passwords and secret keys of data sources do not belong into the change log.
+static void censor(const Entry& e, Json& before, Json& after) {
+    if (e.key != "core.datasource") return;
+    for (const char* name : {"password", "aws_secret_access_key"}) {
+        const auto secret = [name](Json& of) -> Json* {
+            if (!of.is_object() || !of.contains("parameters")) return nullptr;
+            Json& p = of["parameters"];
+            return p.is_object() && p.contains(name) && p[name].is_string() && p[name] != "" ? &p[name] : nullptr;
+        };
+        Json *was = secret(before), *is = secret(after);
+        if (is) *is = was && *was == *is ? "********" : "***CHANGED***";
+        if (was) *was = "********";
+    }
+}
+
+// An object that takes its content from a file needs none of its own.
+static Json with_file_content(const Entry& e, Json input) {
+    if (!has_feature(e, "synced_data") || !input.is_object() || input.value("data_file", Json()).is_null() || input["data_file"] == "") return input;
+    const auto lacking = [&](const char* name) { return !input.contains(name) || input[name].is_null() || input[name] == ""; };
+    if (find_field(*e.model, "template_code")) { if (lacking("template_code")) input["template_code"] = "-"; }
+    else if (e.key == "extras.configcontext" && (lacking("data") || input["data"].empty())) input["data"] = {{"-", nullptr}};
+    return input;
+}
+
 void Writer::log(Object& o, const char* action) {
     const Entry& e = *o.e;
     if (!has_feature(e, "change_logging")) return;
     const bool deleting = std::string_view(action) == "delete";
-    const Json after = deleting ? Json() : change_data(e, o.row);
-    if (!deleting && o.snapshot == after) return;
+    Json after = deleting ? Json() : change_data(e, o.row), before = o.snapshot;
+    if (!deleting && before == after) return;
+    censor(e, before, after);
     Json type, id;
     const char* relation = nullptr;
     if (const auto it = related_field().find(e.key); it != related_field().end()) relation = it->second;
@@ -218,7 +243,7 @@ void Writer::log(Object& o, const char* action) {
     logged_[{e.key, o.id().get<std::int64_t>()}] = db.insert("core_objectchange", {
         {"time", now_text()}, {"user_id", actor.user.id ? Json(actor.user.id) : Json()}, {"user_name", actor.user.name}, {"request_id", actor.request}, {"action", action},
         {"changed_object_type_id", e.content_type}, {"changed_object_id", o.id()}, {"related_object_type_id", type}, {"related_object_id", id}, {"object_repr", repr},
-        {"message", actor.message}, {"prechange_data", text(o.snapshot)}, {"postchange_data", text(after)}});
+        {"message", actor.message}, {"prechange_data", text(before)}, {"postchange_data", text(after)}});
 }
 
 void Writer::notify(const Object& o, const char* event) {
@@ -310,16 +335,13 @@ Json custom_field_error(Store& s, const Json& f, const Json& v) {
     if (type == "boolean") return v.is_boolean() || v == 0 || v == 1 ? Json() : Json("Value must be true or false.");
     if (type == "date" || type == "datetime") {
         static const std::regex day(R"(\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01]))"), moment(R"(\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])([T ]([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)?)?)");
-        const bool ok = v.is_string() && std::regex_match(v.get_ref<const std::string&>(), type == "date" ? day : moment);
+        const bool ok = v.is_string() && regex_fits(v.get_ref<const std::string&>(), type == "date" ? day : moment);
         return ok ? Json() : Json(type == "date" ? "Date values must be in ISO 8601 format (YYYY-MM-DD)." : "Date and time values must be in ISO 8601 format (YYYY-MM-DD HH:MM:SS).");
     }
     if (type == "select" || type == "multiselect") {
         const Entry& sets = s.cat.at("extras.customfieldchoiceset");
         const Json& set = s.get(sets, f["choice_set_id"]);
-        // Built-in lists (countries, airports) are not checked: we do not carry them yet.
-        if (set["base_choices"].is_string() && set["base_choices"] != "") return nullptr;
-        const Json choices = set["extra_choices"].is_string() ? Json::parse(set["extra_choices"].get<std::string>()) : Json::array();
-        const auto known = [&](const Json& x) { return std::ranges::any_of(choices, [&](const Json& c) { return c[0] == x; }); };
+        const auto known = [&](const Json& x) { return s.cat.choice_label(set, x).has_value(); };  // built-in lists included
         if (type == "select") return known(v) ? Json() : Json("Invalid choice (" + shown + ") for choice set " + s.display(sets, set) + ".");
         return v.is_array() && std::ranges::all_of(v, known) ? Json() : Json("Invalid choice(s) (" + shown + ") for choice set " + s.display(sets, set) + ".");
     }
@@ -370,6 +392,13 @@ void Writer::custom_validators(Object& o, const char* setting) {
         invalid(all_fields, why);
     };
     for (const Json& rule : rules) {
+        if (rule.is_string()) {
+            const std::optional<ClassRefusal> refused = class_validator ? class_validator(*this, o, rule.get<std::string>(), deleting) : std::nullopt;
+            if (refused && deleting) fail(refused->message);
+            if (refused) invalid(refused->field.empty() ? all_fields : refused->field, refused->message);
+            if (!class_validator) fail("Custom validator classes are not supported: " + rule.get<std::string>());
+            continue;
+        }
         if (!rule.is_object()) fail("Custom validator classes are not supported: " + python_text(rule));
         for (const auto& [path, tests] : rule.items()) {
             // Follow "site.region.name" to a value.
@@ -633,7 +662,7 @@ std::int64_t Writer::create(const Entry& e, const Json& input) {
     if (!s.viewer.can("add", e)) denied();
     if (const Rules& r = rules_for(e.key); !r.refusal.empty()) refuse(r.refusal);
     Object o = blank(e);
-    parse(o, input, false);
+    parse(o, with_file_content(e, input), false);
     if (const Rules& r = rules_for(e.key); r.validate) r.validate(*this, o);
     full_clean(o);
     save(o);
@@ -642,12 +671,18 @@ std::int64_t Writer::create(const Entry& e, const Json& input) {
     return o.id();
 }
 
+Json Writer::input_errors(const Entry& e, const Json& input) {
+    Object o = blank(e);
+    try { parse(o, input, true); } catch (const Rejected& why) { return why.body; }
+    return nullptr;
+}
+
 void Writer::update(const Entry& e, const Json& id, const Json& input, bool partial) {
     if (!s.viewer.can("change", e)) denied();
     if (s.allowed(e, id, "change").is_null()) throw Rejected(404, {{"detail", "No " + std::string(e.model->class_name) + " matches the given query."}});
     if (const Rules& r = rules_for(e.key); !r.refusal.empty()) refuse(r.refusal);
     Object o = load(e, id);
-    parse(o, input, partial);
+    parse(o, with_file_content(e, input), partial);
     if (const Rules& r = rules_for(e.key); r.validate) r.validate(*this, o);
     full_clean(o);
     save(o);

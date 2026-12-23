@@ -1,0 +1,6 @@
+<article class="standing">
+  <header><a href="{{ c.href }}">{{ c.name }}</a><small>{{ c.place }}</small></header>
+  <div class="sides">{% for f in c.faces %}<figure><!--slot {{ f.slot }}-->{% if length(c.faces) > 1 %}<figcaption>{{ f.name }}</figcaption>{% endif %}</figure>{% endfor %}</div>
+  <footer title="Space used"><span class="meter"><i style="width:{{ c.used }}%"></i></span><small>{{ c.used }}%</small></footer>
+  {% if length(c.loose) > 0 %}<p class="loose">{% for d in c.loose %}<a href="{{ d.href }}" style="--c:#{{ d.hex }}">{{ d.name }}</a>{% endfor %}</p>{% endif %}
+</article>

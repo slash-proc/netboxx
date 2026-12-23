@@ -9,8 +9,10 @@ void circuit_rules(RuleMap& m);
 void ip_rules(RuleMap& m);
 void other_rules(RuleMap& m);   // users, extras, tenancy, VPN
 void device_rules(RuleMap& m);  // sites, racks, devices and their parts, virtual machines
+void image_rules(RuleMap& m);   // after device_rules
 void cable_rules(RuleMap& m);   // after circuit_rules
 
+std::string type_label(Writer& w, const Json& type);  // "DCIM | site", as Django names a content type
 std::string schema_error(const Json& schema, const Json& value);
 std::string schema_problem(const Json& schema);  // what is wrong with the schema itself, or ""
 void check_scope(Writer& w, Object& o);

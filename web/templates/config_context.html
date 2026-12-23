@@ -1,0 +1,14 @@
+{% extends "layout.html" %}
+{% block content %}
+{% include "_object.html" %}
+<div class="columns">
+<div>
+<section class="card"><h2>Result</h2>{% if context.all == "" %}<p class="empty">No context applies.</p>{% else %}<pre class="code">{{ context.all }}</pre>{% endif %}</section>
+</div>
+<div>
+{% if context.local != "" %}<section class="card"><h2>Own data</h2><pre class="code">{{ context.local }}</pre></section>{% endif %}
+{% for c in context.sources %}<section class="card"><h2><a href="{{ c.href }}">{{ c.name }}</a> <span class="count">{{ c.weight }}</span></h2><pre class="code">{{ c.data }}</pre></section>{% endfor %}
+{% if context.hidden > 0 %}<p class="quiet">{{ context.hidden }} more that you may not see</p>{% endif %}
+</div>
+</div>
+{% endblock %}

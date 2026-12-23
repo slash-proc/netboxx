@@ -1,0 +1,7 @@
+<section class="card elevation">
+  <h2>{% if rack.own %}Elevation{% else %}<a href="{{ rack.href }}">{{ rack.name }}</a>{% endif %}
+    <small>{% if rack.previous %}<a href="{{ rack.previous.href }}" rel="prev">← {{ rack.previous.name }}</a>{% endif %}{% if rack.next %}<a href="{{ rack.next.href }}" rel="next">{{ rack.next.name }} →</a>{% endif %}</small></h2>
+  {% if rack.pictures %}<div class="wallbar">{% include "_show.html" %}</div>{% endif %}
+  <div class="sides">{% for f in rack.faces %}<figure><figcaption>{{ f.name }}</figcaption><!--slot {{ f.slot }}--></figure>{% endfor %}</div>
+  {% if rack.own and length(rack.loose) > 0 %}<h3>Not in a unit <span class="count">{{ length(rack.loose) }}</span></h3><p class="loose">{% for d in rack.loose %}<a href="{{ d.href }}" style="--c:#{{ d.hex }}">{{ d.name }}</a>{% endfor %}</p>{% endif %}
+</section>

@@ -1,0 +1,11 @@
+{% extends "layout.html" %}
+{% block content %}
+<header class="head"><div><h1>{{ profile.name }}</h1><p>{% if profile.name != profile.username %}{{ profile.username }}{% endif %}{% if profile.email != "" %}&#32;· {{ profile.email }}{% endif %}</p></div></header>
+{% include "_account.html" %}
+<ul class="facts">
+  <li><small>Role</small>{% if profile.superuser %}Administrator{% else %}User{% endif %}</li>
+  {% if length(profile.groups) > 0 %}<li><small>Groups</small>{% for g in profile.groups %}{{ g }}{% if not loop.is_last %},&#32;{% endif %}{% endfor %}</li>{% endif %}
+  <li><small>Since</small>{{ profile.since }}</li>
+</ul>
+{% if length(profile.changes) > 0 %}<section class="card"><h2><a href="{{ profile.all }}">Your last changes</a></h2>{% set groups = profile.changes %}{% include "_change_groups.html" %}</section>{% endif %}
+{% endblock %}

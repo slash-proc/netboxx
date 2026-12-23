@@ -1,0 +1,7 @@
+/* Space bars and maps of prefixes, ranges, aggregates and VLAN groups. */
+.space { margin: .4rem 0 1rem; }
+.space p { margin: 0 0 .35rem; font-variant-numeric: tabular-nums; color: var(--soft); }
+.space .map { display: flex; height: .7rem; border-radius: 4px; overflow: hidden; margin-top: .45rem; background: color-mix(in srgb, var(--hue) 8%, var(--card)); }
+.space .map i { display: block; height: 100%; min-width: 1px; }
+.space .used { background: var(--hue); }
+.space .free { background: transparent; }

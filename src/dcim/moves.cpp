@@ -43,7 +43,7 @@ std::string fill_in(std::string text, const std::vector<std::string>& positions,
         }
     }
     static const std::regex chassis(R"(\{vc_position(:([^}]*))?\})");
-    for (std::smatch m; std::regex_search(text, m, chassis);) {
+    for (std::smatch m; text.size() <= 10000 && std::regex_search(text, m, chassis);) {
         const std::string value = !device["virtual_chassis_id"].is_null() && !device["vc_position"].is_null() ? device["vc_position"].dump() : m[1].matched ? m[2].str() : "0";
         text = m.prefix().str() + value + m.suffix().str();
     }

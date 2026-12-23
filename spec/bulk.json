@@ -1,0 +1,7523 @@
+{
+ "circuits.circuit": {
+  "form": "CircuitBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "type": {
+    "class": "DynamicModelChoiceField",
+    "label": "Type",
+    "required": false
+   },
+   "provider": {
+    "class": "DynamicModelChoiceField",
+    "label": "Provider",
+    "required": false
+   },
+   "provider_account": {
+    "class": "DynamicModelChoiceField",
+    "label": "Provider account",
+    "required": false
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "add_blank_choice(CircuitStatusChoices)",
+    "required": false
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   },
+   "install_date": {
+    "class": "DateField",
+    "label": "Install date",
+    "required": false
+   },
+   "termination_date": {
+    "class": "DateField",
+    "label": "Termination date",
+    "required": false
+   },
+   "commit_rate": {
+    "class": "IntegerField",
+    "required": false,
+    "label": "Commit rate (Kbps)"
+   },
+   "distance": {
+    "class": "DecimalField",
+    "label": "Distance",
+    "required": false
+   },
+   "distance_unit": {
+    "class": "ChoiceField",
+    "label": "Distance unit",
+    "choices": "add_blank_choice(DistanceUnitChoices)",
+    "required": false
+   }
+  },
+  "nullable": [
+   "tenant",
+   "commit_rate",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "circuits.circuitgroup": {
+  "form": "CircuitGroupBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description",
+   "tenant",
+   "comments",
+   "owner"
+  ]
+ },
+ "circuits.circuitgroupassignment": {
+  "form": "CircuitGroupAssignmentBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "member": {
+    "class": "DynamicModelChoiceField",
+    "label": "Circuit",
+    "required": false
+   },
+   "priority": {
+    "class": "ChoiceField",
+    "label": "Priority",
+    "choices": "add_blank_choice(CircuitPriorityChoices)",
+    "required": false
+   }
+  },
+  "nullable": [
+   "priority"
+  ]
+ },
+ "circuits.circuittermination": {
+  "form": "CircuitTerminationBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "termination": {
+    "class": "GenericObjectChoiceField",
+    "label": "Termination",
+    "required": false
+   },
+   "port_speed": {
+    "class": "IntegerField",
+    "required": false,
+    "label": "Port speed (Kbps)"
+   },
+   "upstream_speed": {
+    "class": "IntegerField",
+    "required": false,
+    "label": "Upstream speed (Kbps)"
+   },
+   "mark_connected": {
+    "class": "NullBooleanField",
+    "label": "Mark connected",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description",
+   "termination"
+  ]
+ },
+ "circuits.circuittype": {
+  "form": "CircuitTypeBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "color": {
+    "class": "ColorField",
+    "label": "Color",
+    "required": false
+   }
+  },
+  "nullable": [
+   "color",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "circuits.provider": {
+  "form": "ProviderBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "asns": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "ASNs",
+    "required": false
+   }
+  },
+  "nullable": [
+   "asns",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "circuits.provideraccount": {
+  "form": "ProviderAccountBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "provider": {
+    "class": "DynamicModelChoiceField",
+    "label": "Provider",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "circuits.providernetwork": {
+  "form": "ProviderNetworkBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "provider": {
+    "class": "DynamicModelChoiceField",
+    "label": "Provider",
+    "required": false
+   },
+   "service_id": {
+    "class": "CharField",
+    "required": false,
+    "label": "Service ID"
+   }
+  },
+  "nullable": [
+   "service_id",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "circuits.virtualcircuit": {
+  "form": "VirtualCircuitBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "provider_network": {
+    "class": "DynamicModelChoiceField",
+    "label": "Provider network",
+    "required": false
+   },
+   "provider_account": {
+    "class": "DynamicModelChoiceField",
+    "label": "Provider account",
+    "required": false
+   },
+   "type": {
+    "class": "DynamicModelChoiceField",
+    "label": "Type",
+    "required": false
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "add_blank_choice(CircuitStatusChoices)",
+    "required": false
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   }
+  },
+  "nullable": [
+   "provider_account",
+   "tenant",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "circuits.virtualcircuittermination": {
+  "form": "VirtualCircuitTerminationBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "role": {
+    "class": "ChoiceField",
+    "label": "Role",
+    "choices": "add_blank_choice(VirtualCircuitTerminationRoleChoices)",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description"
+  ]
+ },
+ "circuits.virtualcircuittype": {
+  "form": "VirtualCircuitTypeBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "color": {
+    "class": "ColorField",
+    "label": "Color",
+    "required": false
+   }
+  },
+  "nullable": [
+   "color",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "core.datasource": {
+  "form": "DataSourceBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "type": {
+    "class": "ChoiceField",
+    "label": "Type",
+    "choices": "get_data_backend_choices",
+    "required": false
+   },
+   "enabled": {
+    "class": "NullBooleanField",
+    "required": false,
+    "label": "Enabled"
+   },
+   "sync_interval": {
+    "class": "ChoiceField",
+    "choices": "JobIntervalChoices",
+    "required": false,
+    "label": "Sync interval"
+   },
+   "parameters": {
+    "class": "JSONField",
+    "label": "Parameters",
+    "required": false
+   },
+   "ignore_rules": {
+    "class": "CharField",
+    "label": "Ignore rules",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description",
+   "sync_interval",
+   "parameters",
+   "ignore_rules",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.cable": {
+  "form": "CableBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "type": {
+    "class": "ChoiceField",
+    "label": "Type",
+    "choices": "add_blank_choice(CableTypeChoices)",
+    "required": false
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "add_blank_choice(LinkStatusChoices)",
+    "required": false
+   },
+   "profile": {
+    "class": "ChoiceField",
+    "label": "Profile",
+    "choices": "add_blank_choice(CableProfileChoices)",
+    "required": false
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   },
+   "bundle": {
+    "class": "DynamicModelChoiceField",
+    "label": "Bundle",
+    "required": false
+   },
+   "label": {
+    "class": "CharField",
+    "label": "Label",
+    "required": false
+   },
+   "color": {
+    "class": "ColorField",
+    "label": "Color",
+    "required": false
+   },
+   "length": {
+    "class": "DecimalField",
+    "label": "Length",
+    "required": false
+   },
+   "length_unit": {
+    "class": "ChoiceField",
+    "label": "Length unit",
+    "choices": "add_blank_choice(CableLengthUnitChoices)",
+    "required": false
+   }
+  },
+  "nullable": [
+   "type",
+   "status",
+   "profile",
+   "tenant",
+   "bundle",
+   "label",
+   "color",
+   "length",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.cablebundle": {
+  "form": "CableBundleBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   }
+  },
+  "nullable": [
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.consoleport": {
+  "form": "ConsolePortBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "module": {
+    "class": "ModelChoiceField",
+    "label": "Module",
+    "required": false
+   },
+   "mark_connected": {
+    "class": "ModelField"
+   },
+   "label": {
+    "class": "ModelField"
+   },
+   "type": {
+    "class": "ModelField"
+   },
+   "speed": {
+    "class": "ModelField"
+   },
+   "description": {
+    "class": "ModelField"
+   }
+  },
+  "nullable": [
+   "module",
+   "label",
+   "description",
+   "owner"
+  ]
+ },
+ "dcim.consoleporttemplate": {
+  "form": "ConsolePortTemplateBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "label": {
+    "class": "CharField",
+    "label": "Label",
+    "required": false
+   },
+   "type": {
+    "class": "ChoiceField",
+    "label": "Type",
+    "choices": "add_blank_choice(ConsolePortTypeChoices)",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   }
+  },
+  "nullable": [
+   "label",
+   "type",
+   "description"
+  ]
+ },
+ "dcim.consoleserverport": {
+  "form": "ConsoleServerPortBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "module": {
+    "class": "ModelChoiceField",
+    "label": "Module",
+    "required": false
+   },
+   "mark_connected": {
+    "class": "ModelField"
+   },
+   "label": {
+    "class": "ModelField"
+   },
+   "type": {
+    "class": "ModelField"
+   },
+   "speed": {
+    "class": "ModelField"
+   },
+   "description": {
+    "class": "ModelField"
+   }
+  },
+  "nullable": [
+   "module",
+   "label",
+   "description",
+   "owner"
+  ]
+ },
+ "dcim.consoleserverporttemplate": {
+  "form": "ConsoleServerPortTemplateBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "label": {
+    "class": "CharField",
+    "label": "Label",
+    "required": false
+   },
+   "type": {
+    "class": "ChoiceField",
+    "label": "Type",
+    "choices": "add_blank_choice(ConsolePortTypeChoices)",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   }
+  },
+  "nullable": [
+   "label",
+   "type",
+   "description"
+  ]
+ },
+ "dcim.coolingfeed": {
+  "form": "CoolingFeedBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "cooling_source": {
+    "class": "DynamicModelChoiceField",
+    "label": "Cooling source",
+    "required": false
+   },
+   "rack": {
+    "class": "DynamicModelChoiceField",
+    "label": "Rack",
+    "required": false
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "add_blank_choice(CoolingFeedStatusChoices)",
+    "required": false
+   },
+   "cooling_capacity": {
+    "class": "DecimalField",
+    "label": "Cooling capacity",
+    "required": false
+   },
+   "max_flow": {
+    "class": "DecimalField",
+    "label": "Max flow",
+    "required": false
+   },
+   "max_flow_unit": {
+    "class": "ChoiceField",
+    "label": "Max flow unit",
+    "choices": "add_blank_choice(FlowRateUnitChoices)",
+    "required": false
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "required": false
+   }
+  },
+  "nullable": [
+   "rack",
+   "cooling_capacity",
+   "max_flow",
+   "max_flow_unit",
+   "tenant",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.coolingintake": {
+  "form": "CoolingIntakeBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "module": {
+    "class": "ModelChoiceField",
+    "label": "Module",
+    "required": false
+   },
+   "cooling_outflow": {
+    "class": "DynamicModelChoiceField",
+    "label": "Cooling outflow",
+    "required": false
+   },
+   "label": {
+    "class": "ModelField"
+   },
+   "type": {
+    "class": "ModelField"
+   },
+   "diameter": {
+    "class": "ModelField"
+   },
+   "diameter_unit": {
+    "class": "ModelField"
+   },
+   "max_flow": {
+    "class": "ModelField"
+   },
+   "max_flow_unit": {
+    "class": "ModelField"
+   },
+   "description": {
+    "class": "ModelField"
+   }
+  },
+  "nullable": [
+   "module",
+   "label",
+   "type",
+   "diameter",
+   "diameter_unit",
+   "max_flow",
+   "max_flow_unit",
+   "cooling_outflow",
+   "description",
+   "owner"
+  ]
+ },
+ "dcim.coolingintaketemplate": {
+  "form": "CoolingIntakeTemplateBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "label": {
+    "class": "CharField",
+    "label": "Label",
+    "required": false
+   },
+   "type": {
+    "class": "ChoiceField",
+    "label": "Type",
+    "choices": "add_blank_choice(CoolingConnectorTypeChoices)",
+    "required": false
+   },
+   "diameter": {
+    "class": "DecimalField",
+    "label": "Diameter",
+    "required": false
+   },
+   "diameter_unit": {
+    "class": "ChoiceField",
+    "label": "Diameter unit",
+    "choices": "add_blank_choice(DiameterUnitChoices)",
+    "required": false
+   },
+   "max_flow": {
+    "class": "DecimalField",
+    "label": "Max flow",
+    "required": false
+   },
+   "max_flow_unit": {
+    "class": "ChoiceField",
+    "label": "Max flow unit",
+    "choices": "add_blank_choice(FlowRateUnitChoices)",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   }
+  },
+  "nullable": [
+   "label",
+   "type",
+   "diameter",
+   "diameter_unit",
+   "max_flow",
+   "max_flow_unit",
+   "description"
+  ]
+ },
+ "dcim.coolingoutflow": {
+  "form": "CoolingOutflowBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "module": {
+    "class": "ModelChoiceField",
+    "label": "Module",
+    "required": false
+   },
+   "label": {
+    "class": "ModelField"
+   },
+   "type": {
+    "class": "ModelField"
+   },
+   "diameter": {
+    "class": "ModelField"
+   },
+   "diameter_unit": {
+    "class": "ModelField"
+   },
+   "cooling_intake": {
+    "class": "ModelField"
+   },
+   "description": {
+    "class": "ModelField"
+   }
+  },
+  "nullable": [
+   "module",
+   "label",
+   "type",
+   "diameter",
+   "diameter_unit",
+   "cooling_intake",
+   "description",
+   "owner"
+  ]
+ },
+ "dcim.coolingoutflowtemplate": {
+  "form": "CoolingOutflowTemplateBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "label": {
+    "class": "CharField",
+    "label": "Label",
+    "required": false
+   },
+   "type": {
+    "class": "ChoiceField",
+    "label": "Type",
+    "choices": "add_blank_choice(CoolingConnectorTypeChoices)",
+    "required": false
+   },
+   "diameter": {
+    "class": "DecimalField",
+    "label": "Diameter",
+    "required": false
+   },
+   "diameter_unit": {
+    "class": "ChoiceField",
+    "label": "Diameter unit",
+    "choices": "add_blank_choice(DiameterUnitChoices)",
+    "required": false
+   },
+   "cooling_intake": {
+    "class": "ModelChoiceField",
+    "label": "Cooling intake",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   }
+  },
+  "nullable": [
+   "label",
+   "type",
+   "diameter",
+   "diameter_unit",
+   "cooling_intake",
+   "description"
+  ]
+ },
+ "dcim.coolingsource": {
+  "form": "CoolingSourceBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "region": {
+    "class": "DynamicModelChoiceField",
+    "label": "Region",
+    "required": false
+   },
+   "site_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Site group",
+    "required": false
+   },
+   "site": {
+    "class": "DynamicModelChoiceField",
+    "label": "Site",
+    "required": false
+   },
+   "location": {
+    "class": "DynamicModelChoiceField",
+    "label": "Location",
+    "required": false
+   },
+   "type": {
+    "class": "ChoiceField",
+    "label": "Type",
+    "choices": "add_blank_choice(CoolingSourceTypeChoices)",
+    "required": false
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "add_blank_choice(CoolingSourceStatusChoices)",
+    "required": false
+   },
+   "fluid_type": {
+    "class": "ChoiceField",
+    "label": "Fluid type",
+    "choices": "add_blank_choice(FluidTypeChoices)",
+    "required": false
+   },
+   "cooling_capacity": {
+    "class": "DecimalField",
+    "label": "Cooling capacity",
+    "required": false
+   }
+  },
+  "nullable": [
+   "location",
+   "fluid_type",
+   "cooling_capacity",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.device": {
+  "form": "DeviceBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "manufacturer": {
+    "class": "DynamicModelChoiceField",
+    "label": "Manufacturer",
+    "required": false
+   },
+   "device_type": {
+    "class": "DynamicModelChoiceField",
+    "label": "Device type",
+    "required": false
+   },
+   "role": {
+    "class": "DynamicModelChoiceField",
+    "label": "Device role",
+    "required": false
+   },
+   "site": {
+    "class": "DynamicModelChoiceField",
+    "label": "Site",
+    "required": false
+   },
+   "location": {
+    "class": "DynamicModelChoiceField",
+    "label": "Location",
+    "required": false
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   },
+   "platform": {
+    "class": "DynamicModelChoiceField",
+    "label": "Platform",
+    "required": false
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "add_blank_choice(DeviceStatusChoices)",
+    "required": false
+   },
+   "airflow": {
+    "class": "ChoiceField",
+    "label": "Airflow",
+    "choices": "add_blank_choice(DeviceAirflowChoices)",
+    "required": false
+   },
+   "cooling_method": {
+    "class": "ChoiceField",
+    "label": "Cooling method",
+    "choices": "add_blank_choice(CoolingMethodChoices)",
+    "required": false
+   },
+   "serial": {
+    "class": "CharField",
+    "required": false,
+    "label": "Serial Number"
+   },
+   "config_template": {
+    "class": "DynamicModelChoiceField",
+    "label": "Config template",
+    "required": false
+   },
+   "cluster": {
+    "class": "DynamicModelChoiceField",
+    "label": "Cluster",
+    "required": false
+   }
+  },
+  "nullable": [
+   "location",
+   "tenant",
+   "platform",
+   "serial",
+   "airflow",
+   "cooling_method",
+   "description",
+   "cluster",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.devicebay": {
+  "form": "DeviceBayBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "enabled": {
+    "class": "NullBooleanField",
+    "label": "Enabled",
+    "required": false
+   },
+   "label": {
+    "class": "ModelField"
+   },
+   "description": {
+    "class": "ModelField"
+   }
+  },
+  "nullable": [
+   "label",
+   "description"
+  ]
+ },
+ "dcim.devicebaytemplate": {
+  "form": "DeviceBayTemplateBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "label": {
+    "class": "CharField",
+    "label": "Label",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "enabled": {
+    "class": "NullBooleanField",
+    "label": "Enabled",
+    "required": false
+   }
+  },
+  "nullable": [
+   "label",
+   "description"
+  ]
+ },
+ "dcim.devicerole": {
+  "form": "DeviceRoleBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "parent": {
+    "class": "DynamicModelChoiceField",
+    "label": "Parent",
+    "required": false
+   },
+   "color": {
+    "class": "ColorField",
+    "label": "Color",
+    "required": false
+   },
+   "vm_role": {
+    "class": "NullBooleanField",
+    "required": false,
+    "label": "VM role"
+   },
+   "config_template": {
+    "class": "DynamicModelChoiceField",
+    "label": "Config template",
+    "required": false
+   }
+  },
+  "nullable": [
+   "parent",
+   "color",
+   "config_template",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.devicetype": {
+  "form": "DeviceTypeBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "manufacturer": {
+    "class": "DynamicModelChoiceField",
+    "label": "Manufacturer",
+    "required": false
+   },
+   "default_platform": {
+    "class": "DynamicModelChoiceField",
+    "label": "Default platform",
+    "required": false
+   },
+   "part_number": {
+    "class": "CharField",
+    "label": "Part number",
+    "required": false
+   },
+   "u_height": {
+    "class": "IntegerField",
+    "label": "U height",
+    "required": false
+   },
+   "is_full_depth": {
+    "class": "NullBooleanField",
+    "required": false,
+    "label": "Is full depth"
+   },
+   "exclude_from_utilization": {
+    "class": "NullBooleanField",
+    "required": false,
+    "label": "Exclude from utilization"
+   },
+   "airflow": {
+    "class": "ChoiceField",
+    "label": "Airflow",
+    "choices": "add_blank_choice(DeviceAirflowChoices)",
+    "required": false
+   },
+   "cooling_method": {
+    "class": "ChoiceField",
+    "label": "Cooling method",
+    "choices": "add_blank_choice(CoolingMethodChoices)",
+    "required": false
+   },
+   "weight": {
+    "class": "DecimalField",
+    "label": "Weight",
+    "required": false
+   },
+   "weight_unit": {
+    "class": "ChoiceField",
+    "label": "Weight unit",
+    "choices": "add_blank_choice(WeightUnitChoices)",
+    "required": false
+   },
+   "end_of_life": {
+    "class": "DateField",
+    "label": "End of life",
+    "required": false
+   }
+  },
+  "nullable": [
+   "part_number",
+   "airflow",
+   "cooling_method",
+   "weight",
+   "weight_unit",
+   "end_of_life",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.frontport": {
+  "form": "FrontPortBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "module": {
+    "class": "ModelChoiceField",
+    "label": "Module",
+    "required": false
+   },
+   "mark_connected": {
+    "class": "ModelField"
+   },
+   "label": {
+    "class": "ModelField"
+   },
+   "type": {
+    "class": "ModelField"
+   },
+   "color": {
+    "class": "ModelField"
+   },
+   "description": {
+    "class": "ModelField"
+   }
+  },
+  "nullable": [
+   "module",
+   "label",
+   "description",
+   "color",
+   "owner"
+  ]
+ },
+ "dcim.frontporttemplate": {
+  "form": "FrontPortTemplateBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "label": {
+    "class": "CharField",
+    "label": "Label",
+    "required": false
+   },
+   "type": {
+    "class": "ChoiceField",
+    "label": "Type",
+    "choices": "add_blank_choice(PortTypeChoices)",
+    "required": false
+   },
+   "color": {
+    "class": "ColorField",
+    "label": "Color",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description"
+  ]
+ },
+ "dcim.interface": {
+  "form": "InterfaceBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "module": {
+    "class": "ModelChoiceField",
+    "label": "Module",
+    "required": false
+   },
+   "enabled": {
+    "class": "NullBooleanField",
+    "label": "Enabled",
+    "required": false
+   },
+   "parent": {
+    "class": "ModelField"
+   },
+   "bridge": {
+    "class": "ModelField"
+   },
+   "lag": {
+    "class": "ModelField"
+   },
+   "vdcs": {
+    "class": "DynamicModelMultipleChoiceField",
+    "required": false,
+    "label": "Virtual device contexts"
+   },
+   "speed": {
+    "class": "ModelField"
+   },
+   "mgmt_only": {
+    "class": "ModelField"
+   },
+   "poe_mode": {
+    "class": "ChoiceField",
+    "choices": "add_blank_choice(InterfacePoEModeChoices)",
+    "required": false,
+    "label": "PoE mode"
+   },
+   "poe_type": {
+    "class": "ChoiceField",
+    "choices": "add_blank_choice(InterfacePoETypeChoices)",
+    "required": false,
+    "label": "PoE type"
+   },
+   "mark_connected": {
+    "class": "ModelField"
+   },
+   "mode": {
+    "class": "ModelField"
+   },
+   "vlan_group": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "VLAN group"
+   },
+   "untagged_vlan": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Untagged VLAN"
+   },
+   "tagged_vlans": {
+    "class": "DynamicModelMultipleChoiceField",
+    "required": false,
+    "label": "Tagged VLANs"
+   },
+   "add_tagged_vlans": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tagged VLANs",
+    "required": false
+   },
+   "remove_tagged_vlans": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tagged VLANs",
+    "required": false
+   },
+   "qinq_svlan": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Q-in-Q Service VLAN"
+   },
+   "vrf": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "VRF"
+   },
+   "wireless_lan_group": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Wireless LAN group"
+   },
+   "wireless_lans": {
+    "class": "ModelField"
+   },
+   "label": {
+    "class": "ModelField"
+   },
+   "type": {
+    "class": "ModelField"
+   },
+   "channels": {
+    "class": "ModelField"
+   },
+   "channel_id": {
+    "class": "ModelField"
+   },
+   "duplex": {
+    "class": "ModelField"
+   },
+   "wwn": {
+    "class": "ModelField"
+   },
+   "mtu": {
+    "class": "ModelField"
+   },
+   "description": {
+    "class": "ModelField"
+   },
+   "rf_role": {
+    "class": "ModelField"
+   },
+   "rf_channel": {
+    "class": "ModelField"
+   },
+   "rf_channel_frequency": {
+    "class": "ModelField"
+   },
+   "rf_channel_width": {
+    "class": "ModelField"
+   },
+   "tx_power": {
+    "class": "ModelField"
+   },
+   "vlan_translation_policy": {
+    "class": "ModelField"
+   }
+  },
+  "nullable": [
+   "module",
+   "label",
+   "channels",
+   "channel_id",
+   "parent",
+   "bridge",
+   "lag",
+   "speed",
+   "duplex",
+   "wwn",
+   "vdcs",
+   "mtu",
+   "description",
+   "poe_mode",
+   "poe_type",
+   "mode",
+   "rf_channel",
+   "rf_channel_frequency",
+   "rf_channel_width",
+   "tx_power",
+   "untagged_vlan",
+   "tagged_vlans",
+   "qinq_svlan",
+   "vrf",
+   "wireless_lans",
+   "vlan_translation_policy",
+   "owner"
+  ]
+ },
+ "dcim.interfacetemplate": {
+  "form": "InterfaceTemplateBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "label": {
+    "class": "CharField",
+    "label": "Label",
+    "required": false
+   },
+   "type": {
+    "class": "ChoiceField",
+    "label": "Type",
+    "choices": "add_blank_choice(InterfaceTypeChoices)",
+    "required": false
+   },
+   "channels": {
+    "class": "IntegerField",
+    "label": "Channels",
+    "required": false
+   },
+   "channel_id": {
+    "class": "IntegerField",
+    "label": "Channel ID",
+    "required": false
+   },
+   "enabled": {
+    "class": "NullBooleanField",
+    "label": "Enabled",
+    "required": false
+   },
+   "mgmt_only": {
+    "class": "NullBooleanField",
+    "required": false,
+    "label": "Management only"
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "poe_mode": {
+    "class": "ChoiceField",
+    "choices": "add_blank_choice(InterfacePoEModeChoices)",
+    "required": false,
+    "label": "PoE mode"
+   },
+   "poe_type": {
+    "class": "ChoiceField",
+    "choices": "add_blank_choice(InterfacePoETypeChoices)",
+    "required": false,
+    "label": "PoE type"
+   },
+   "rf_role": {
+    "class": "ChoiceField",
+    "choices": "add_blank_choice(WirelessRoleChoices)",
+    "required": false,
+    "label": "Wireless role"
+   }
+  },
+  "nullable": [
+   "label",
+   "channels",
+   "channel_id",
+   "description",
+   "poe_mode",
+   "poe_type",
+   "rf_role"
+  ]
+ },
+ "dcim.inventoryitem": {
+  "form": "InventoryItemBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "device": {
+    "class": "DynamicModelChoiceField",
+    "label": "Device",
+    "required": false
+   },
+   "role": {
+    "class": "ModelField"
+   },
+   "manufacturer": {
+    "class": "ModelField"
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "add_blank_choice(InventoryItemStatusChoices)",
+    "required": false
+   },
+   "label": {
+    "class": "ModelField"
+   },
+   "part_id": {
+    "class": "ModelField"
+   },
+   "description": {
+    "class": "ModelField"
+   }
+  },
+  "nullable": [
+   "label",
+   "role",
+   "manufacturer",
+   "part_id",
+   "description"
+  ]
+ },
+ "dcim.inventoryitemrole": {
+  "form": "InventoryItemRoleBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "color": {
+    "class": "ColorField",
+    "label": "Color",
+    "required": false
+   }
+  },
+  "nullable": [
+   "color",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.inventoryitemtemplate": {
+  "form": "InventoryItemTemplateBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "label": {
+    "class": "CharField",
+    "label": "Label",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "role": {
+    "class": "DynamicModelChoiceField",
+    "label": "Role",
+    "required": false
+   },
+   "manufacturer": {
+    "class": "DynamicModelChoiceField",
+    "label": "Manufacturer",
+    "required": false
+   },
+   "part_id": {
+    "class": "CharField",
+    "label": "Part ID",
+    "required": false
+   }
+  },
+  "nullable": [
+   "label",
+   "role",
+   "manufacturer",
+   "part_id",
+   "description"
+  ]
+ },
+ "dcim.location": {
+  "form": "LocationBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "site": {
+    "class": "DynamicModelChoiceField",
+    "label": "Site",
+    "required": false
+   },
+   "parent": {
+    "class": "DynamicModelChoiceField",
+    "label": "Parent",
+    "required": false
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "add_blank_choice(LocationStatusChoices)",
+    "required": false
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   },
+   "facility": {
+    "class": "CharField",
+    "label": "Facility",
+    "required": false
+   }
+  },
+  "nullable": [
+   "parent",
+   "tenant",
+   "facility",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.macaddress": {
+  "form": "MACAddressBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   }
+  },
+  "nullable": [
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.manufacturer": {
+  "form": "ManufacturerBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   }
+  },
+  "nullable": [
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.module": {
+  "form": "ModuleBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "manufacturer": {
+    "class": "DynamicModelChoiceField",
+    "label": "Manufacturer",
+    "required": false
+   },
+   "module_type": {
+    "class": "DynamicModelChoiceField",
+    "label": "Module type",
+    "required": false
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "add_blank_choice(ModuleStatusChoices)",
+    "required": false
+   },
+   "serial": {
+    "class": "CharField",
+    "required": false,
+    "label": "Serial Number"
+   }
+  },
+  "nullable": [
+   "serial",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.modulebay": {
+  "form": "ModuleBayBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "enabled": {
+    "class": "NullBooleanField",
+    "label": "Enabled",
+    "required": false
+   },
+   "add_module_bay_types": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add bay types",
+    "required": false
+   },
+   "remove_module_bay_types": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove bay types",
+    "required": false
+   },
+   "label": {
+    "class": "ModelField"
+   },
+   "position": {
+    "class": "ModelField"
+   },
+   "description": {
+    "class": "ModelField"
+   }
+  },
+  "nullable": [
+   "label",
+   "position",
+   "description"
+  ]
+ },
+ "dcim.modulebaytemplate": {
+  "form": "ModuleBayTemplateBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "label": {
+    "class": "CharField",
+    "label": "Label",
+    "required": false
+   },
+   "position": {
+    "class": "CharField",
+    "label": "Position",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "enabled": {
+    "class": "NullBooleanField",
+    "label": "Enabled",
+    "required": false
+   },
+   "add_module_bay_types": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add bay types",
+    "required": false
+   },
+   "remove_module_bay_types": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove bay types",
+    "required": false
+   }
+  },
+  "nullable": [
+   "label",
+   "position",
+   "description"
+  ]
+ },
+ "dcim.modulebaytype": {
+  "form": "ModuleBayTypeBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "manufacturer": {
+    "class": "DynamicModelChoiceField",
+    "label": "Manufacturer",
+    "required": false
+   },
+   "color": {
+    "class": "ColorField",
+    "label": "Color",
+    "required": false
+   }
+  },
+  "nullable": [
+   "manufacturer",
+   "color",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.moduletype": {
+  "form": "ModuleTypeBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "profile": {
+    "class": "DynamicModelChoiceField",
+    "label": "Profile",
+    "required": false
+   },
+   "manufacturer": {
+    "class": "DynamicModelChoiceField",
+    "label": "Manufacturer",
+    "required": false
+   },
+   "part_number": {
+    "class": "CharField",
+    "label": "Part number",
+    "required": false
+   },
+   "airflow": {
+    "class": "ChoiceField",
+    "label": "Airflow",
+    "choices": "add_blank_choice(ModuleAirflowChoices)",
+    "required": false
+   },
+   "cooling_method": {
+    "class": "ChoiceField",
+    "label": "Cooling method",
+    "choices": "add_blank_choice(CoolingMethodChoices)",
+    "required": false
+   },
+   "weight": {
+    "class": "DecimalField",
+    "label": "Weight",
+    "required": false
+   },
+   "weight_unit": {
+    "class": "ChoiceField",
+    "label": "Weight unit",
+    "choices": "add_blank_choice(WeightUnitChoices)",
+    "required": false
+   },
+   "end_of_life": {
+    "class": "DateField",
+    "label": "End of life",
+    "required": false
+   },
+   "add_module_bay_types": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add bay types",
+    "required": false
+   },
+   "remove_module_bay_types": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove bay types",
+    "required": false
+   }
+  },
+  "nullable": [
+   "part_number",
+   "weight",
+   "weight_unit",
+   "profile",
+   "end_of_life",
+   "description",
+   "comments",
+   "cooling_method",
+   "owner"
+  ]
+ },
+ "dcim.moduletypeprofile": {
+  "form": "ModuleTypeProfileBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "schema": {
+    "class": "JSONField",
+    "label": "Schema",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.platform": {
+  "form": "PlatformBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "parent": {
+    "class": "DynamicModelChoiceField",
+    "label": "Parent",
+    "required": false
+   },
+   "manufacturer": {
+    "class": "DynamicModelChoiceField",
+    "label": "Manufacturer",
+    "required": false
+   },
+   "config_template": {
+    "class": "DynamicModelChoiceField",
+    "label": "Config template",
+    "required": false
+   }
+  },
+  "nullable": [
+   "parent",
+   "manufacturer",
+   "config_template",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.powerfeed": {
+  "form": "PowerFeedBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "power_panel": {
+    "class": "DynamicModelChoiceField",
+    "label": "Power panel",
+    "required": false
+   },
+   "rack": {
+    "class": "DynamicModelChoiceField",
+    "label": "Rack",
+    "required": false
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "add_blank_choice(PowerFeedStatusChoices)",
+    "required": false
+   },
+   "type": {
+    "class": "ChoiceField",
+    "label": "Type",
+    "choices": "add_blank_choice(PowerFeedTypeChoices)",
+    "required": false
+   },
+   "supply": {
+    "class": "ChoiceField",
+    "label": "Supply",
+    "choices": "add_blank_choice(PowerFeedSupplyChoices)",
+    "required": false
+   },
+   "phase": {
+    "class": "ChoiceField",
+    "label": "Phase",
+    "choices": "add_blank_choice(PowerFeedPhaseChoices)",
+    "required": false
+   },
+   "voltage": {
+    "class": "IntegerField",
+    "label": "Voltage",
+    "required": false
+   },
+   "amperage": {
+    "class": "IntegerField",
+    "label": "Amperage",
+    "required": false
+   },
+   "max_utilization": {
+    "class": "IntegerField",
+    "label": "Max utilization",
+    "required": false
+   },
+   "mark_connected": {
+    "class": "NullBooleanField",
+    "label": "Mark connected",
+    "required": false
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "required": false
+   }
+  },
+  "nullable": [
+   "rack",
+   "tenant",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.poweroutlet": {
+  "form": "PowerOutletBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "module": {
+    "class": "ModelChoiceField",
+    "label": "Module",
+    "required": false
+   },
+   "mark_connected": {
+    "class": "ModelField"
+   },
+   "label": {
+    "class": "ModelField"
+   },
+   "type": {
+    "class": "ModelField"
+   },
+   "status": {
+    "class": "ModelField"
+   },
+   "color": {
+    "class": "ModelField"
+   },
+   "feed_leg": {
+    "class": "ModelField"
+   },
+   "power_port": {
+    "class": "ModelField"
+   },
+   "description": {
+    "class": "ModelField"
+   }
+  },
+  "nullable": [
+   "module",
+   "label",
+   "type",
+   "feed_leg",
+   "power_port",
+   "description",
+   "owner"
+  ]
+ },
+ "dcim.poweroutlettemplate": {
+  "form": "PowerOutletTemplateBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "label": {
+    "class": "CharField",
+    "label": "Label",
+    "required": false
+   },
+   "type": {
+    "class": "ChoiceField",
+    "label": "Type",
+    "choices": "add_blank_choice(PowerOutletTypeChoices)",
+    "required": false
+   },
+   "color": {
+    "class": "ColorField",
+    "label": "Color",
+    "required": false
+   },
+   "power_port": {
+    "class": "ModelChoiceField",
+    "label": "Power port",
+    "required": false
+   },
+   "feed_leg": {
+    "class": "ChoiceField",
+    "label": "Feed leg",
+    "choices": "add_blank_choice(PowerOutletFeedLegChoices)",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   }
+  },
+  "nullable": [
+   "label",
+   "type",
+   "power_port",
+   "feed_leg",
+   "description"
+  ]
+ },
+ "dcim.powerpanel": {
+  "form": "PowerPanelBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "region": {
+    "class": "DynamicModelChoiceField",
+    "label": "Region",
+    "required": false
+   },
+   "site_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Site group",
+    "required": false
+   },
+   "site": {
+    "class": "DynamicModelChoiceField",
+    "label": "Site",
+    "required": false
+   },
+   "location": {
+    "class": "DynamicModelChoiceField",
+    "label": "Location",
+    "required": false
+   }
+  },
+  "nullable": [
+   "location",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.powerport": {
+  "form": "PowerPortBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "module": {
+    "class": "ModelChoiceField",
+    "label": "Module",
+    "required": false
+   },
+   "mark_connected": {
+    "class": "ModelField"
+   },
+   "label": {
+    "class": "ModelField"
+   },
+   "type": {
+    "class": "ModelField"
+   },
+   "maximum_draw": {
+    "class": "ModelField"
+   },
+   "allocated_draw": {
+    "class": "ModelField"
+   },
+   "description": {
+    "class": "ModelField"
+   }
+  },
+  "nullable": [
+   "module",
+   "label",
+   "description",
+   "maximum_draw",
+   "allocated_draw",
+   "owner"
+  ]
+ },
+ "dcim.powerporttemplate": {
+  "form": "PowerPortTemplateBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "label": {
+    "class": "CharField",
+    "label": "Label",
+    "required": false
+   },
+   "type": {
+    "class": "ChoiceField",
+    "label": "Type",
+    "choices": "add_blank_choice(PowerPortTypeChoices)",
+    "required": false
+   },
+   "maximum_draw": {
+    "class": "IntegerField",
+    "label": "Maximum draw",
+    "required": false
+   },
+   "allocated_draw": {
+    "class": "IntegerField",
+    "label": "Allocated draw",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   }
+  },
+  "nullable": [
+   "label",
+   "type",
+   "maximum_draw",
+   "allocated_draw",
+   "description"
+  ]
+ },
+ "dcim.rack": {
+  "form": "RackBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "region": {
+    "class": "DynamicModelChoiceField",
+    "label": "Region",
+    "required": false
+   },
+   "site_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Site group",
+    "required": false
+   },
+   "site": {
+    "class": "DynamicModelChoiceField",
+    "label": "Site",
+    "required": false
+   },
+   "location": {
+    "class": "DynamicModelChoiceField",
+    "label": "Location",
+    "required": false
+   },
+   "group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Group",
+    "required": false
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "add_blank_choice(RackStatusChoices)",
+    "required": false
+   },
+   "role": {
+    "class": "DynamicModelChoiceField",
+    "label": "Role",
+    "required": false
+   },
+   "rack_type": {
+    "class": "DynamicModelChoiceField",
+    "label": "Rack type",
+    "required": false
+   },
+   "serial": {
+    "class": "CharField",
+    "required": false,
+    "label": "Serial Number"
+   },
+   "asset_tag": {
+    "class": "CharField",
+    "label": "Asset tag",
+    "required": false
+   },
+   "form_factor": {
+    "class": "ChoiceField",
+    "label": "Form factor",
+    "choices": "add_blank_choice(RackFormFactorChoices)",
+    "required": false
+   },
+   "width": {
+    "class": "ChoiceField",
+    "label": "Width",
+    "choices": "add_blank_choice(RackWidthChoices)",
+    "required": false
+   },
+   "u_height": {
+    "class": "IntegerField",
+    "required": false,
+    "label": "Height (U)"
+   },
+   "desc_units": {
+    "class": "NullBooleanField",
+    "required": false,
+    "label": "Descending units"
+   },
+   "outer_width": {
+    "class": "IntegerField",
+    "label": "Outer width",
+    "required": false
+   },
+   "outer_height": {
+    "class": "IntegerField",
+    "label": "Outer height",
+    "required": false
+   },
+   "outer_depth": {
+    "class": "IntegerField",
+    "label": "Outer depth",
+    "required": false
+   },
+   "outer_unit": {
+    "class": "ChoiceField",
+    "label": "Outer unit",
+    "choices": "add_blank_choice(RackDimensionUnitChoices)",
+    "required": false
+   },
+   "mounting_depth": {
+    "class": "IntegerField",
+    "label": "Mounting depth",
+    "required": false
+   },
+   "airflow": {
+    "class": "ChoiceField",
+    "label": "Airflow",
+    "choices": "add_blank_choice(RackAirflowChoices)",
+    "required": false
+   },
+   "cooling_capability": {
+    "class": "ChoiceField",
+    "label": "Cooling capability",
+    "choices": "add_blank_choice(RackCoolingCapabilityChoices)",
+    "required": false
+   },
+   "cooling_capacity": {
+    "class": "DecimalField",
+    "label": "Cooling capacity",
+    "required": false
+   },
+   "weight": {
+    "class": "DecimalField",
+    "label": "Weight",
+    "required": false
+   },
+   "max_weight": {
+    "class": "IntegerField",
+    "label": "Max weight",
+    "required": false
+   },
+   "weight_unit": {
+    "class": "ChoiceField",
+    "label": "Weight unit",
+    "choices": "add_blank_choice(WeightUnitChoices)",
+    "required": false
+   }
+  },
+  "nullable": [
+   "location",
+   "group",
+   "tenant",
+   "role",
+   "serial",
+   "asset_tag",
+   "outer_width",
+   "outer_height",
+   "outer_depth",
+   "outer_unit",
+   "cooling_capability",
+   "cooling_capacity",
+   "weight",
+   "max_weight",
+   "weight_unit",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.rackgroup": {
+  "form": "RackGroupBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   }
+  },
+  "nullable": [
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.rackreservation": {
+  "form": "RackReservationBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "add_blank_choice(RackReservationStatusChoices)",
+    "required": false
+   },
+   "user": {
+    "class": "ModelChoiceField",
+    "label": "User",
+    "required": false
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   }
+  },
+  "nullable": [
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.rackrole": {
+  "form": "RackRoleBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "color": {
+    "class": "ColorField",
+    "label": "Color",
+    "required": false
+   }
+  },
+  "nullable": [
+   "color",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.racktype": {
+  "form": "RackTypeBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "manufacturer": {
+    "class": "DynamicModelChoiceField",
+    "label": "Manufacturer",
+    "required": false
+   },
+   "form_factor": {
+    "class": "ChoiceField",
+    "label": "Form factor",
+    "choices": "add_blank_choice(RackFormFactorChoices)",
+    "required": false
+   },
+   "width": {
+    "class": "ChoiceField",
+    "label": "Width",
+    "choices": "add_blank_choice(RackWidthChoices)",
+    "required": false
+   },
+   "u_height": {
+    "class": "IntegerField",
+    "required": false,
+    "label": "Height (U)"
+   },
+   "starting_unit": {
+    "class": "IntegerField",
+    "required": false
+   },
+   "desc_units": {
+    "class": "NullBooleanField",
+    "required": false,
+    "label": "Descending units"
+   },
+   "outer_width": {
+    "class": "IntegerField",
+    "label": "Outer width",
+    "required": false
+   },
+   "outer_height": {
+    "class": "IntegerField",
+    "label": "Outer height",
+    "required": false
+   },
+   "outer_depth": {
+    "class": "IntegerField",
+    "label": "Outer depth",
+    "required": false
+   },
+   "outer_unit": {
+    "class": "ChoiceField",
+    "label": "Outer unit",
+    "choices": "add_blank_choice(RackDimensionUnitChoices)",
+    "required": false
+   },
+   "mounting_depth": {
+    "class": "IntegerField",
+    "label": "Mounting depth",
+    "required": false
+   },
+   "weight": {
+    "class": "DecimalField",
+    "label": "Weight",
+    "required": false
+   },
+   "max_weight": {
+    "class": "IntegerField",
+    "label": "Max weight",
+    "required": false
+   },
+   "weight_unit": {
+    "class": "ChoiceField",
+    "label": "Weight unit",
+    "choices": "add_blank_choice(WeightUnitChoices)",
+    "required": false
+   },
+   "cooling_capability": {
+    "class": "ChoiceField",
+    "label": "Cooling capability",
+    "choices": "add_blank_choice(RackCoolingCapabilityChoices)",
+    "required": false
+   },
+   "cooling_capacity": {
+    "class": "DecimalField",
+    "label": "Cooling capacity",
+    "required": false
+   }
+  },
+  "nullable": [
+   "outer_width",
+   "outer_height",
+   "outer_depth",
+   "outer_unit",
+   "weight",
+   "max_weight",
+   "weight_unit",
+   "cooling_capability",
+   "cooling_capacity",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.rearport": {
+  "form": "RearPortBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "module": {
+    "class": "ModelChoiceField",
+    "label": "Module",
+    "required": false
+   },
+   "mark_connected": {
+    "class": "ModelField"
+   },
+   "label": {
+    "class": "ModelField"
+   },
+   "type": {
+    "class": "ModelField"
+   },
+   "color": {
+    "class": "ModelField"
+   },
+   "description": {
+    "class": "ModelField"
+   }
+  },
+  "nullable": [
+   "module",
+   "label",
+   "description",
+   "color",
+   "owner"
+  ]
+ },
+ "dcim.rearporttemplate": {
+  "form": "RearPortTemplateBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "label": {
+    "class": "CharField",
+    "label": "Label",
+    "required": false
+   },
+   "type": {
+    "class": "ChoiceField",
+    "label": "Type",
+    "choices": "add_blank_choice(PortTypeChoices)",
+    "required": false
+   },
+   "color": {
+    "class": "ColorField",
+    "label": "Color",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description"
+  ]
+ },
+ "dcim.region": {
+  "form": "RegionBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "parent": {
+    "class": "DynamicModelChoiceField",
+    "label": "Parent",
+    "required": false
+   }
+  },
+  "nullable": [
+   "parent",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.site": {
+  "form": "SiteBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "add_blank_choice(SiteStatusChoices)",
+    "required": false
+   },
+   "region": {
+    "class": "DynamicModelChoiceField",
+    "label": "Region",
+    "required": false
+   },
+   "group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Group",
+    "required": false
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   },
+   "facility": {
+    "class": "CharField",
+    "label": "Facility",
+    "required": false
+   },
+   "asns": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "ASNs",
+    "required": false
+   },
+   "contact_name": {
+    "class": "CharField",
+    "label": "Contact name",
+    "required": false
+   },
+   "contact_phone": {
+    "class": "CharField",
+    "label": "Contact phone",
+    "required": false
+   },
+   "contact_email": {
+    "class": "EmailField",
+    "required": false,
+    "label": "Contact E-mail"
+   },
+   "time_zone": {
+    "class": "TimeZoneFormField",
+    "label": "Time zone",
+    "choices": "add_blank_choice(TimeZoneFormField().choices)",
+    "required": false
+   }
+  },
+  "nullable": [
+   "region",
+   "group",
+   "tenant",
+   "facility",
+   "asns",
+   "time_zone",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.sitegroup": {
+  "form": "SiteGroupBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "parent": {
+    "class": "DynamicModelChoiceField",
+    "label": "Parent",
+    "required": false
+   }
+  },
+  "nullable": [
+   "parent",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.virtualchassis": {
+  "form": "VirtualChassisBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "domain": {
+    "class": "CharField",
+    "label": "Domain",
+    "required": false
+   }
+  },
+  "nullable": [
+   "domain",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "dcim.virtualdevicecontext": {
+  "form": "VirtualDeviceContextBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "device": {
+    "class": "DynamicModelChoiceField",
+    "label": "Device",
+    "required": false
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "required": false,
+    "choices": "add_blank_choice(VirtualDeviceContextStatusChoices)"
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   }
+  },
+  "nullable": [
+   "device",
+   "tenant",
+   "owner",
+   "comments"
+  ]
+ },
+ "extras.configcontext": {
+  "form": "ConfigContextBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "weight": {
+    "class": "IntegerField",
+    "label": "Weight",
+    "required": false
+   },
+   "profile": {
+    "class": "DynamicModelChoiceField",
+    "required": false
+   },
+   "is_active": {
+    "class": "NullBooleanField",
+    "label": "Is active",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   }
+  },
+  "nullable": [
+   "profile",
+   "description",
+   "owner"
+  ]
+ },
+ "extras.configcontextprofile": {
+  "form": "ConfigContextProfileBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   }
+  },
+  "nullable": [
+   "description",
+   "owner",
+   "comments"
+  ]
+ },
+ "extras.configtemplate": {
+  "form": "ConfigTemplateBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "mime_type": {
+    "class": "CharField",
+    "label": "MIME type",
+    "required": false
+   },
+   "file_name": {
+    "class": "CharField",
+    "label": "File name",
+    "required": false
+   },
+   "file_extension": {
+    "class": "CharField",
+    "label": "File extension",
+    "required": false
+   },
+   "as_attachment": {
+    "class": "NullBooleanField",
+    "label": "As attachment",
+    "required": false
+   },
+   "debug": {
+    "class": "NullBooleanField",
+    "label": "Debug",
+    "required": false
+   },
+   "auto_sync_enabled": {
+    "class": "NullBooleanField",
+    "label": "Auto sync enabled",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description",
+   "mime_type",
+   "file_name",
+   "file_extension",
+   "auto_sync_enabled",
+   "owner"
+  ]
+ },
+ "extras.customfield": {
+  "form": "CustomFieldBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "group_name": {
+    "class": "CharField",
+    "label": "Group name",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "required": {
+    "class": "NullBooleanField",
+    "label": "Required",
+    "required": false
+   },
+   "unique": {
+    "class": "NullBooleanField",
+    "label": "Must be unique",
+    "required": false
+   },
+   "weight": {
+    "class": "IntegerField",
+    "label": "Weight",
+    "required": false
+   },
+   "choice_set": {
+    "class": "DynamicModelChoiceField",
+    "required": false
+   },
+   "ui_visible": {
+    "class": "ChoiceField",
+    "label": "UI visible",
+    "choices": "add_blank_choice(CustomFieldUIVisibleChoices)",
+    "required": false
+   },
+   "ui_editable": {
+    "class": "ChoiceField",
+    "label": "UI editable",
+    "choices": "add_blank_choice(CustomFieldUIEditableChoices)",
+    "required": false
+   },
+   "is_cloneable": {
+    "class": "NullBooleanField",
+    "label": "Is cloneable",
+    "required": false
+   },
+   "nulls_first": {
+    "class": "NullBooleanField",
+    "label": "Nulls first",
+    "required": false
+   },
+   "validation_minimum": {
+    "class": "DecimalField",
+    "label": "Minimum value",
+    "required": false
+   },
+   "validation_maximum": {
+    "class": "DecimalField",
+    "label": "Maximum value",
+    "required": false
+   },
+   "validation_regex": {
+    "class": "CharField",
+    "label": "Validation regex",
+    "required": false
+   },
+   "validation_schema": {
+    "class": "JSONField",
+    "label": "Validation schema",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   }
+  },
+  "nullable": [
+   "group_name",
+   "description",
+   "choice_set",
+   "validation_schema",
+   "owner",
+   "comments"
+  ]
+ },
+ "extras.customfieldchoiceset": {
+  "form": "CustomFieldChoiceSetBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "base_choices": {
+    "class": "ChoiceField",
+    "choices": "add_blank_choice(CustomFieldChoiceSetBaseChoices)",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "required": false
+   },
+   "order_alphabetically": {
+    "class": "NullBooleanField",
+    "required": false
+   }
+  },
+  "nullable": [
+   "base_choices",
+   "description",
+   "owner"
+  ]
+ },
+ "extras.customlink": {
+  "form": "CustomLinkBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "enabled": {
+    "class": "NullBooleanField",
+    "label": "Enabled",
+    "required": false
+   },
+   "new_window": {
+    "class": "NullBooleanField",
+    "label": "New window",
+    "required": false
+   },
+   "weight": {
+    "class": "IntegerField",
+    "label": "Weight",
+    "required": false
+   },
+   "button_class": {
+    "class": "ChoiceField",
+    "label": "Button class",
+    "choices": "add_blank_choice(CustomLinkButtonClassChoices)",
+    "required": false
+   }
+  },
+  "nullable": [
+   "owner"
+  ]
+ },
+ "extras.eventrule": {
+  "form": "EventRuleBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "enabled": {
+    "class": "NullBooleanField",
+    "label": "Enabled",
+    "required": false
+   },
+   "event_types": {
+    "class": "MultipleChoiceField",
+    "choices": "get_event_type_choices",
+    "required": false,
+    "label": "Event types"
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "conditions": {
+    "class": "JSONField",
+    "label": "Conditions",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description",
+   "conditions",
+   "owner"
+  ]
+ },
+ "extras.exporttemplate": {
+  "form": "ExportTemplateBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "mime_type": {
+    "class": "CharField",
+    "label": "MIME type",
+    "required": false
+   },
+   "file_name": {
+    "class": "CharField",
+    "label": "File name",
+    "required": false
+   },
+   "file_extension": {
+    "class": "CharField",
+    "label": "File extension",
+    "required": false
+   },
+   "as_attachment": {
+    "class": "NullBooleanField",
+    "label": "As attachment",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description",
+   "mime_type",
+   "file_name",
+   "file_extension",
+   "owner"
+  ]
+ },
+ "extras.imageattachment": {
+  "form": "ImageAttachmentBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   }
+  },
+  "nullable": []
+ },
+ "extras.journalentry": {
+  "form": "JournalEntryBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "kind": {
+    "class": "ChoiceField",
+    "label": "Kind",
+    "choices": "add_blank_choice(JournalEntryKindChoices)",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   }
+  },
+  "nullable": [
+   "comments"
+  ]
+ },
+ "extras.notificationgroup": {
+  "form": "NotificationGroupBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description"
+  ]
+ },
+ "extras.savedfilter": {
+  "form": "SavedFilterBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "weight": {
+    "class": "IntegerField",
+    "label": "Weight",
+    "required": false
+   },
+   "enabled": {
+    "class": "NullBooleanField",
+    "label": "Enabled",
+    "required": false
+   },
+   "shared": {
+    "class": "NullBooleanField",
+    "label": "Shared",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description",
+   "owner"
+  ]
+ },
+ "extras.tableconfig": {
+  "form": "TableConfigBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "weight": {
+    "class": "IntegerField",
+    "label": "Weight",
+    "required": false
+   },
+   "enabled": {
+    "class": "NullBooleanField",
+    "label": "Enabled",
+    "required": false
+   },
+   "shared": {
+    "class": "NullBooleanField",
+    "label": "Shared",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description"
+  ]
+ },
+ "extras.tag": {
+  "form": "TagBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "color": {
+    "class": "ColorField",
+    "label": "Color",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "weight": {
+    "class": "IntegerField",
+    "label": "Weight",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description",
+   "owner"
+  ]
+ },
+ "extras.webhook": {
+  "form": "WebhookBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "http_method": {
+    "class": "ChoiceField",
+    "choices": "add_blank_choice(WebhookHttpMethodChoices)",
+    "required": false,
+    "label": "HTTP method"
+   },
+   "payload_url": {
+    "class": "CharField",
+    "required": false,
+    "label": "Payload URL"
+   },
+   "ssl_verification": {
+    "class": "NullBooleanField",
+    "required": false,
+    "label": "SSL verification"
+   },
+   "secret": {
+    "class": "CharField",
+    "label": "Secret",
+    "required": false
+   },
+   "ca_file_path": {
+    "class": "CharField",
+    "required": false,
+    "label": "CA file path"
+   },
+   "timeout": {
+    "class": "IntegerField",
+    "required": false,
+    "label": "Timeout"
+   }
+  },
+  "nullable": [
+   "secret",
+   "ca_file_path",
+   "timeout",
+   "owner"
+  ]
+ },
+ "ipam.aggregate": {
+  "form": "AggregateBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "rir": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "RIR"
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   },
+   "date_added": {
+    "class": "DateField",
+    "label": "Date added",
+    "required": false
+   }
+  },
+  "nullable": [
+   "date_added",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "ipam.asn": {
+  "form": "ASNBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "sites": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Sites",
+    "required": false
+   },
+   "rir": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "RIR"
+   },
+   "role": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Role"
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   }
+  },
+  "nullable": [
+   "role",
+   "tenant",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "ipam.asnrange": {
+  "form": "ASNRangeBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "rir": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "RIR"
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "ipam.fhrpgroup": {
+  "form": "FHRPGroupBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "protocol": {
+    "class": "ChoiceField",
+    "label": "Protocol",
+    "choices": "add_blank_choice(FHRPGroupProtocolChoices)",
+    "required": false
+   },
+   "group_id": {
+    "class": "IntegerField",
+    "required": false,
+    "label": "Group ID"
+   },
+   "auth_type": {
+    "class": "ChoiceField",
+    "choices": "add_blank_choice(FHRPGroupAuthTypeChoices)",
+    "required": false,
+    "label": "Authentication type"
+   },
+   "auth_key": {
+    "class": "CharField",
+    "required": false,
+    "label": "Authentication key"
+   },
+   "name": {
+    "class": "CharField",
+    "label": "Name",
+    "required": false
+   }
+  },
+  "nullable": [
+   "auth_type",
+   "auth_key",
+   "name",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "ipam.ipaddress": {
+  "form": "IPAddressBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "vrf": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "VRF"
+   },
+   "mask_length": {
+    "class": "IntegerField",
+    "label": "Mask length",
+    "required": false
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "add_blank_choice(IPAddressStatusChoices)",
+    "required": false
+   },
+   "role": {
+    "class": "ChoiceField",
+    "label": "Role",
+    "choices": "add_blank_choice(IPAddressRoleChoices)",
+    "required": false
+   },
+   "dns_name": {
+    "class": "CharField",
+    "required": false,
+    "label": "DNS name"
+   }
+  },
+  "nullable": [
+   "vrf",
+   "role",
+   "tenant",
+   "dns_name",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "ipam.iprange": {
+  "form": "IPRangeBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "vrf": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "VRF"
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "add_blank_choice(IPRangeStatusChoices)",
+    "required": false
+   },
+   "role": {
+    "class": "DynamicModelChoiceField",
+    "label": "Role",
+    "required": false
+   },
+   "mark_populated": {
+    "class": "NullBooleanField",
+    "required": false,
+    "label": "Treat as populated"
+   },
+   "mark_utilized": {
+    "class": "NullBooleanField",
+    "required": false,
+    "label": "Treat as fully utilized"
+   }
+  },
+  "nullable": [
+   "vrf",
+   "tenant",
+   "role",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "ipam.prefix": {
+  "form": "PrefixBulkEditForm",
+  "fields": {
+   "scope": {
+    "class": "GenericObjectChoiceField",
+    "label": "Scope",
+    "required": false
+   },
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "vlan_group": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "VLAN Group"
+   },
+   "vlan": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "VLAN"
+   },
+   "vrf": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "VRF"
+   },
+   "prefix_length": {
+    "class": "IntegerField",
+    "label": "Prefix length",
+    "required": false
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "add_blank_choice(PrefixStatusChoices)",
+    "required": false
+   },
+   "role": {
+    "class": "DynamicModelChoiceField",
+    "label": "Role",
+    "required": false
+   },
+   "is_pool": {
+    "class": "NullBooleanField",
+    "required": false,
+    "label": "Is a pool"
+   },
+   "mark_utilized": {
+    "class": "NullBooleanField",
+    "required": false,
+    "label": "Treat as fully utilized"
+   }
+  },
+  "nullable": [
+   "vlan",
+   "vrf",
+   "tenant",
+   "role",
+   "scope",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "ipam.rir": {
+  "form": "RIRBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "is_private": {
+    "class": "NullBooleanField",
+    "label": "Is private",
+    "required": false
+   }
+  },
+  "nullable": [
+   "is_private",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "ipam.role": {
+  "form": "RoleBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "weight": {
+    "class": "IntegerField",
+    "label": "Weight",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "ipam.routetarget": {
+  "form": "RouteTargetBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   }
+  },
+  "nullable": [
+   "tenant",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "ipam.service": {
+  "form": "ServiceBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "add_port_mappings": {
+    "class": "PortMappingField",
+    "label": "Add port mappings",
+    "required": false
+   },
+   "remove_port_mappings": {
+    "class": "PortMappingField",
+    "label": "Remove port mappings",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "ipam.servicetemplate": {
+  "form": "ServiceTemplateBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "add_port_mappings": {
+    "class": "PortMappingField",
+    "label": "Add port mappings",
+    "required": false
+   },
+   "remove_port_mappings": {
+    "class": "PortMappingField",
+    "label": "Remove port mappings",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "ipam.vlan": {
+  "form": "VLANBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "region": {
+    "class": "DynamicModelChoiceField",
+    "label": "Region",
+    "required": false
+   },
+   "site_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Site group",
+    "required": false
+   },
+   "site": {
+    "class": "DynamicModelChoiceField",
+    "label": "Site",
+    "required": false
+   },
+   "group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Group",
+    "required": false
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "add_blank_choice(VLANStatusChoices)",
+    "required": false
+   },
+   "role": {
+    "class": "DynamicModelChoiceField",
+    "label": "Role",
+    "required": false
+   },
+   "qinq_role": {
+    "class": "ChoiceField",
+    "label": "Q-in-Q role",
+    "choices": "add_blank_choice(VLANQinQRoleChoices)",
+    "required": false
+   },
+   "qinq_svlan": {
+    "class": "DynamicModelChoiceField",
+    "label": "Q-in-Q SVLAN",
+    "required": false
+   }
+  },
+  "nullable": [
+   "site",
+   "group",
+   "tenant",
+   "role",
+   "description",
+   "qinq_role",
+   "qinq_svlan",
+   "comments",
+   "owner"
+  ]
+ },
+ "ipam.vlangroup": {
+  "form": "VLANGroupBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "scope": {
+    "class": "GenericObjectChoiceField",
+    "label": "Scope",
+    "required": false
+   },
+   "vid_ranges": {
+    "class": "NumericRangeArrayField",
+    "label": "VLAN ID ranges",
+    "required": false
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description",
+   "scope",
+   "comments",
+   "owner"
+  ]
+ },
+ "ipam.vlantranslationpolicy": {
+  "form": "VLANTranslationPolicyBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   }
+  },
+  "nullable": [
+   "description",
+   "owner",
+   "comments"
+  ]
+ },
+ "ipam.vlantranslationrule": {
+  "form": "VLANTranslationRuleBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "policy": {
+    "class": "DynamicModelChoiceField",
+    "label": "Policy"
+   },
+   "local_vid": {
+    "class": "IntegerField",
+    "required": false
+   },
+   "remote_vid": {
+    "class": "IntegerField",
+    "required": false
+   }
+  },
+  "nullable": []
+ },
+ "ipam.vrf": {
+  "form": "VRFBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   },
+   "enforce_unique": {
+    "class": "NullBooleanField",
+    "required": false,
+    "label": "Enforce unique space"
+   }
+  },
+  "nullable": [
+   "tenant",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "tenancy.contact": {
+  "form": "ContactBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "add_groups": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add groups",
+    "required": false
+   },
+   "remove_groups": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove groups",
+    "required": false
+   },
+   "title": {
+    "class": "CharField",
+    "label": "Title",
+    "required": false
+   },
+   "phone": {
+    "class": "CharField",
+    "label": "Phone",
+    "required": false
+   },
+   "email": {
+    "class": "EmailField",
+    "label": "Email",
+    "required": false
+   },
+   "address": {
+    "class": "CharField",
+    "label": "Address",
+    "required": false
+   },
+   "link": {
+    "class": "URLField",
+    "label": "Link",
+    "required": false
+   }
+  },
+  "nullable": [
+   "title",
+   "phone",
+   "email",
+   "address",
+   "link",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "tenancy.contactassignment": {
+  "form": "ContactAssignmentBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "contact": {
+    "class": "DynamicModelChoiceField",
+    "label": "Contact",
+    "required": false
+   },
+   "role": {
+    "class": "DynamicModelChoiceField",
+    "label": "Role",
+    "required": false
+   },
+   "priority": {
+    "class": "ChoiceField",
+    "label": "Priority",
+    "choices": "add_blank_choice(ContactPriorityChoices)",
+    "required": false
+   }
+  },
+  "nullable": [
+   "priority"
+  ]
+ },
+ "tenancy.contactgroup": {
+  "form": "ContactGroupBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "parent": {
+    "class": "DynamicModelChoiceField",
+    "label": "Parent",
+    "required": false
+   }
+  },
+  "nullable": [
+   "parent",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "tenancy.contactrole": {
+  "form": "ContactRoleBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   }
+  },
+  "nullable": [
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "tenancy.tenant": {
+  "form": "TenantBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Group",
+    "required": false
+   }
+  },
+  "nullable": [
+   "group",
+   "description",
+   "owner",
+   "comments"
+  ]
+ },
+ "tenancy.tenantgroup": {
+  "form": "TenantGroupBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "parent": {
+    "class": "DynamicModelChoiceField",
+    "label": "Parent",
+    "required": false
+   }
+  },
+  "nullable": [
+   "parent",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "users.group": {
+  "form": "GroupBulkEditForm",
+  "fields": {
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description"
+  ]
+ },
+ "users.objectpermission": {
+  "form": "ObjectPermissionBulkEditForm",
+  "fields": {
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "enabled": {
+    "class": "NullBooleanField",
+    "required": false,
+    "label": "Enabled"
+   }
+  },
+  "nullable": [
+   "description"
+  ]
+ },
+ "users.owner": {
+  "form": "OwnerBulkEditForm",
+  "fields": {
+   "group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Group",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   }
+  },
+  "nullable": [
+   "group",
+   "description"
+  ]
+ },
+ "users.ownergroup": {
+  "form": "OwnerGroupBulkEditForm",
+  "fields": {
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description"
+  ]
+ },
+ "users.token": {
+  "form": "TokenBulkEditForm",
+  "fields": {
+   "enabled": {
+    "class": "NullBooleanField",
+    "required": false,
+    "label": "Enabled"
+   },
+   "write_enabled": {
+    "class": "NullBooleanField",
+    "required": false,
+    "label": "Write enabled"
+   },
+   "description": {
+    "class": "CharField",
+    "required": false,
+    "label": "Description"
+   },
+   "expires": {
+    "class": "DateTimeField",
+    "required": false,
+    "label": "Expires"
+   },
+   "allowed_ips": {
+    "class": "SimpleArrayField",
+    "required": false,
+    "label": "Allowed IPs"
+   }
+  },
+  "nullable": [
+   "expires",
+   "description",
+   "allowed_ips"
+  ]
+ },
+ "users.user": {
+  "form": "UserBulkEditForm",
+  "fields": {
+   "first_name": {
+    "class": "CharField",
+    "label": "First name",
+    "required": false
+   },
+   "last_name": {
+    "class": "CharField",
+    "label": "Last name",
+    "required": false
+   },
+   "is_active": {
+    "class": "NullBooleanField",
+    "required": false,
+    "label": "Active"
+   },
+   "is_superuser": {
+    "class": "NullBooleanField",
+    "required": false,
+    "label": "Superuser status"
+   }
+  },
+  "nullable": [
+   "first_name",
+   "last_name"
+  ]
+ },
+ "virtualization.cluster": {
+  "form": "ClusterBulkEditForm",
+  "fields": {
+   "scope": {
+    "class": "GenericObjectChoiceField",
+    "label": "Scope",
+    "required": false
+   },
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "type": {
+    "class": "DynamicModelChoiceField",
+    "label": "Type",
+    "required": false
+   },
+   "group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Group",
+    "required": false
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "add_blank_choice(ClusterStatusChoices)",
+    "required": false
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   }
+  },
+  "nullable": [
+   "group",
+   "scope",
+   "tenant",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "virtualization.clustergroup": {
+  "form": "ClusterGroupBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   }
+  },
+  "nullable": [
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "virtualization.clustertype": {
+  "form": "ClusterTypeBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   }
+  },
+  "nullable": [
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "virtualization.virtualdisk": {
+  "form": "VirtualDiskBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "size": {
+    "class": "IntegerField",
+    "required": false,
+    "label": "Size"
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description",
+   "owner"
+  ]
+ },
+ "virtualization.virtualmachine": {
+  "form": "VirtualMachineBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "virtual_machine_type": {
+    "class": "DynamicModelChoiceField",
+    "label": "Virtual machine type",
+    "required": false
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "add_blank_choice(VirtualMachineStatusChoices)",
+    "required": false
+   },
+   "start_on_boot": {
+    "class": "ChoiceField",
+    "label": "Start on boot",
+    "choices": "add_blank_choice(VirtualMachineStartOnBootChoices)",
+    "required": false
+   },
+   "site": {
+    "class": "DynamicModelChoiceField",
+    "label": "Site",
+    "required": false
+   },
+   "cluster": {
+    "class": "DynamicModelChoiceField",
+    "label": "Cluster",
+    "required": false
+   },
+   "device": {
+    "class": "DynamicModelChoiceField",
+    "label": "Device",
+    "required": false
+   },
+   "role": {
+    "class": "DynamicModelChoiceField",
+    "label": "Role",
+    "required": false
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   },
+   "platform": {
+    "class": "DynamicModelChoiceField",
+    "label": "Platform",
+    "required": false
+   },
+   "vcpus": {
+    "class": "IntegerField",
+    "required": false,
+    "label": "vCPUs"
+   },
+   "memory": {
+    "class": "IntegerField",
+    "required": false,
+    "label": "Memory"
+   },
+   "disk": {
+    "class": "IntegerField",
+    "required": false,
+    "label": "Disk"
+   },
+   "config_template": {
+    "class": "DynamicModelChoiceField",
+    "required": false
+   }
+  },
+  "nullable": [
+   "virtual_machine_type",
+   "role",
+   "site",
+   "cluster",
+   "device",
+   "platform",
+   "vcpus",
+   "memory",
+   "disk",
+   "tenant",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "virtualization.virtualmachinetype": {
+  "form": "VirtualMachineTypeBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "default_platform": {
+    "class": "DynamicModelChoiceField",
+    "label": "Default platform",
+    "required": false
+   },
+   "default_vcpus": {
+    "class": "IntegerField",
+    "label": "Default vCPUs",
+    "required": false
+   },
+   "default_memory": {
+    "class": "IntegerField",
+    "label": "Default memory",
+    "required": false
+   }
+  },
+  "nullable": [
+   "default_platform",
+   "default_vcpus",
+   "default_memory",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "virtualization.vminterface": {
+  "form": "VMInterfaceBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "parent": {
+    "class": "DynamicModelChoiceField",
+    "label": "Parent",
+    "required": false
+   },
+   "bridge": {
+    "class": "DynamicModelChoiceField",
+    "label": "Bridge",
+    "required": false
+   },
+   "enabled": {
+    "class": "NullBooleanField",
+    "label": "Enabled",
+    "required": false
+   },
+   "mtu": {
+    "class": "IntegerField",
+    "required": false,
+    "label": "MTU"
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "mode": {
+    "class": "ChoiceField",
+    "label": "Mode",
+    "choices": "add_blank_choice(InterfaceModeChoices)",
+    "required": false
+   },
+   "vlan_group": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "VLAN group"
+   },
+   "untagged_vlan": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Untagged VLAN"
+   },
+   "tagged_vlans": {
+    "class": "DynamicModelMultipleChoiceField",
+    "required": false,
+    "label": "Tagged VLANs"
+   },
+   "vrf": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "VRF"
+   },
+   "vlan_translation_policy": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "VLAN Translation Policy"
+   }
+  },
+  "nullable": [
+   "parent",
+   "bridge",
+   "mtu",
+   "vrf",
+   "description",
+   "vlan_translation_policy",
+   "owner"
+  ]
+ },
+ "vpn.ikepolicy": {
+  "form": "IKEPolicyBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "version": {
+    "class": "ChoiceField",
+    "label": "Version",
+    "choices": "add_blank_choice(IKEVersionChoices)",
+    "required": false
+   },
+   "mode": {
+    "class": "ChoiceField",
+    "label": "Mode",
+    "choices": "add_blank_choice(IKEModeChoices)",
+    "required": false
+   },
+   "preshared_key": {
+    "class": "CharField",
+    "label": "Pre-shared key",
+    "required": false
+   }
+  },
+  "nullable": [
+   "mode",
+   "preshared_key",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "vpn.ikeproposal": {
+  "form": "IKEProposalBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "authentication_method": {
+    "class": "ChoiceField",
+    "label": "Authentication method",
+    "choices": "add_blank_choice(AuthenticationMethodChoices)",
+    "required": false
+   },
+   "encryption_algorithm": {
+    "class": "ChoiceField",
+    "label": "Encryption algorithm",
+    "choices": "add_blank_choice(EncryptionAlgorithmChoices)",
+    "required": false
+   },
+   "authentication_algorithm": {
+    "class": "ChoiceField",
+    "label": "Authentication algorithm",
+    "choices": "add_blank_choice(AuthenticationAlgorithmChoices)",
+    "required": false
+   },
+   "group": {
+    "class": "ChoiceField",
+    "label": "Group",
+    "choices": "add_blank_choice(DHGroupChoices)",
+    "required": false
+   },
+   "sa_lifetime": {
+    "class": "IntegerField",
+    "label": "SA lifetime",
+    "required": false
+   }
+  },
+  "nullable": [
+   "sa_lifetime",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "vpn.ipsecpolicy": {
+  "form": "IPSecPolicyBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "pfs_group": {
+    "class": "ChoiceField",
+    "label": "PFS group",
+    "choices": "add_blank_choice(DHGroupChoices)",
+    "required": false
+   }
+  },
+  "nullable": [
+   "pfs_group",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "vpn.ipsecprofile": {
+  "form": "IPSecProfileBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "mode": {
+    "class": "ChoiceField",
+    "label": "Mode",
+    "choices": "add_blank_choice(IPSecModeChoices)",
+    "required": false
+   },
+   "ike_policy": {
+    "class": "DynamicModelChoiceField",
+    "label": "IKE policy",
+    "required": false
+   },
+   "ipsec_policy": {
+    "class": "DynamicModelChoiceField",
+    "label": "IPSec policy",
+    "required": false
+   }
+  },
+  "nullable": [
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "vpn.ipsecproposal": {
+  "form": "IPSecProposalBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "encryption_algorithm": {
+    "class": "ChoiceField",
+    "label": "Encryption algorithm",
+    "choices": "add_blank_choice(EncryptionAlgorithmChoices)",
+    "required": false
+   },
+   "authentication_algorithm": {
+    "class": "ChoiceField",
+    "label": "Authentication algorithm",
+    "choices": "add_blank_choice(AuthenticationAlgorithmChoices)",
+    "required": false
+   },
+   "sa_lifetime_seconds": {
+    "class": "IntegerField",
+    "label": "SA lifetime (seconds)",
+    "required": false
+   },
+   "sa_lifetime_data": {
+    "class": "IntegerField",
+    "label": "SA lifetime (KB)",
+    "required": false
+   }
+  },
+  "nullable": [
+   "sa_lifetime_seconds",
+   "sa_lifetime_data",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "vpn.l2vpn": {
+  "form": "L2VPNBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "L2VPNStatusChoices"
+   },
+   "type": {
+    "class": "ChoiceField",
+    "label": "Type",
+    "choices": "add_blank_choice(L2VPNTypeChoices)",
+    "required": false
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   }
+  },
+  "nullable": [
+   "tenant",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "vpn.l2vpntermination": {
+  "form": "L2VPNTerminationBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   }
+  },
+  "nullable": []
+ },
+ "vpn.tunnel": {
+  "form": "TunnelBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "add_blank_choice(TunnelStatusChoices)",
+    "required": false
+   },
+   "group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tunnel group",
+    "required": false
+   },
+   "encapsulation": {
+    "class": "ChoiceField",
+    "label": "Encapsulation",
+    "choices": "add_blank_choice(TunnelEncapsulationChoices)",
+    "required": false
+   },
+   "ipsec_profile": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "IPSec profile",
+    "required": false
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   },
+   "tunnel_id": {
+    "class": "IntegerField",
+    "label": "Tunnel ID",
+    "required": false
+   }
+  },
+  "nullable": [
+   "group",
+   "ipsec_profile",
+   "tunnel_id",
+   "tenant",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "vpn.tunnelgroup": {
+  "form": "TunnelGroupBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   }
+  },
+  "nullable": [
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "vpn.tunneltermination": {
+  "form": "TunnelTerminationBulkEditForm",
+  "fields": {
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "role": {
+    "class": "ChoiceField",
+    "label": "Role",
+    "choices": "add_blank_choice(TunnelTerminationRoleChoices)",
+    "required": false
+   }
+  },
+  "nullable": []
+ },
+ "wireless.wirelesslan": {
+  "form": "WirelessLANBulkEditForm",
+  "fields": {
+   "scope": {
+    "class": "GenericObjectChoiceField",
+    "label": "Scope",
+    "required": false
+   },
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "add_blank_choice(WirelessLANStatusChoices)",
+    "required": false
+   },
+   "group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Group",
+    "required": false
+   },
+   "vlan": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "VLAN"
+   },
+   "ssid": {
+    "class": "CharField",
+    "required": false,
+    "label": "SSID"
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   },
+   "auth_type": {
+    "class": "ChoiceField",
+    "label": "Authentication type",
+    "choices": "add_blank_choice(WirelessAuthTypeChoices)",
+    "required": false
+   },
+   "auth_cipher": {
+    "class": "ChoiceField",
+    "label": "Authentication cipher",
+    "choices": "add_blank_choice(WirelessAuthCipherChoices)",
+    "required": false
+   },
+   "auth_psk": {
+    "class": "CharField",
+    "required": false,
+    "label": "Pre-shared key"
+   }
+  },
+  "nullable": [
+   "ssid",
+   "group",
+   "vlan",
+   "tenant",
+   "description",
+   "auth_type",
+   "auth_cipher",
+   "auth_psk",
+   "scope",
+   "comments",
+   "owner"
+  ]
+ },
+ "wireless.wirelesslangroup": {
+  "form": "WirelessLANGroupBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "parent": {
+    "class": "DynamicModelChoiceField",
+    "label": "Parent",
+    "required": false
+   }
+  },
+  "nullable": [
+   "parent",
+   "description",
+   "comments",
+   "owner"
+  ]
+ },
+ "wireless.wirelesslink": {
+  "form": "WirelessLinkBulkEditForm",
+  "fields": {
+   "owner_group": {
+    "class": "DynamicModelChoiceField",
+    "label": "Owner group",
+    "required": false
+   },
+   "owner": {
+    "class": "DynamicModelChoiceField",
+    "required": false,
+    "label": "Owner"
+   },
+   "changelog_message": {
+    "class": "CharField",
+    "label": "Changelog message",
+    "required": false
+   },
+   "add_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Add tags",
+    "required": false
+   },
+   "remove_tags": {
+    "class": "DynamicModelMultipleChoiceField",
+    "label": "Remove tags",
+    "required": false
+   },
+   "description": {
+    "class": "CharField",
+    "label": "Description",
+    "required": false
+   },
+   "comments": {
+    "class": "CommentField"
+   },
+   "ssid": {
+    "class": "CharField",
+    "required": false,
+    "label": "SSID"
+   },
+   "status": {
+    "class": "ChoiceField",
+    "label": "Status",
+    "choices": "add_blank_choice(LinkStatusChoices)",
+    "required": false
+   },
+   "tenant": {
+    "class": "DynamicModelChoiceField",
+    "label": "Tenant",
+    "required": false
+   },
+   "auth_type": {
+    "class": "ChoiceField",
+    "label": "Authentication type",
+    "choices": "add_blank_choice(WirelessAuthTypeChoices)",
+    "required": false
+   },
+   "auth_cipher": {
+    "class": "ChoiceField",
+    "label": "Authentication cipher",
+    "choices": "add_blank_choice(WirelessAuthCipherChoices)",
+    "required": false
+   },
+   "auth_psk": {
+    "class": "CharField",
+    "required": false,
+    "label": "Pre-shared key"
+   },
+   "distance": {
+    "class": "DecimalField",
+    "label": "Distance",
+    "required": false
+   },
+   "distance_unit": {
+    "class": "ChoiceField",
+    "label": "Distance unit",
+    "choices": "add_blank_choice(DistanceUnitChoices)",
+    "required": false
+   }
+  },
+  "nullable": [
+   "ssid",
+   "tenant",
+   "description",
+   "auth_type",
+   "auth_cipher",
+   "auth_psk",
+   "distance",
+   "comments",
+   "owner"
+  ]
+ }
+}

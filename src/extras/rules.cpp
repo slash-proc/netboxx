@@ -5,12 +5,11 @@
 #include <regex>
 
 #include "extras/events.hpp"
+#include "extras/objects.hpp"
+#include "extras/sync.hpp"
 #include "core/rules.hpp"
 
 namespace nbx {
-namespace {
-
-Json parsed(const Json& text) { return text.is_string() ? Json::parse(text.get<std::string>()) : Json(); }
 
 std::string type_label(Writer& w, const Json& type) {  // "DCIM | site", as Django names a content type
     const Entry* e = w.s.cat.by_content_type(type);
@@ -21,6 +20,11 @@ std::string type_label(Writer& w, const Json& type) {  // "DCIM | site", as Djan
     if (const auto it = apps.find(e->model->app); it != apps.end()) app = it->second;
     return app + " | " + std::string(e->model->label);
 }
+
+namespace {
+
+Json parsed(const Json& text) { return text.is_string() ? Json::parse(text.get<std::string>()) : Json(); }
+
 bool supports(Writer& w, const Json& type, const char* feature) {
     const Entry* e = w.s.cat.by_content_type(type);
     if (!e || !e->spec->contains("features")) return false;
@@ -57,7 +61,7 @@ void clean_custom_field(Writer& w, Object& o) {
     if (!number && o.truthy("validation_maximum")) invalid("validation_maximum", "A maximum value may be set only for numeric fields");
     if (o.truthy("validation_regex")) {
         if (type != "text" && type != "longtext" && type != "url") invalid("validation_regex", "Regular expression validation is supported only for text and URL fields");
-        try { (void)std::regex(o["validation_regex"].get<std::string>()); } catch (const std::regex_error&) { invalid("validation_regex", o["validation_regex"].get<std::string>() + " is not a valid regular expression."); }
+        try { (void)compile_regex(o["validation_regex"].get<std::string>()); } catch (const std::regex_error&) { invalid("validation_regex", o["validation_regex"].get<std::string>() + " is not a valid regular expression."); }
     }
     if (const std::string why = schema_problem(parsed(o["validation_schema"])); !why.empty()) invalid("validation_schema", why);
     if (const Json schema = parsed(o["validation_schema"]); !schema.is_null() && !schema.empty() && type != "json") invalid("validation_schema", "JSON schema validation is supported only for JSON fields");
@@ -101,12 +105,6 @@ void clean_choice_set(Writer& w, Object& o) {
     }
 }
 
-// Objects that can follow a file from a data source. Data sources are not supported, so nothing ever does.
-void clear_sync(Writer&, Object& o) {
-    if (!o["data_file_id"].is_null()) invalid("data_file", "Files from data sources are not supported yet.");
-    o["data_source_id"] = nullptr, o["data_path"] = "", o["auto_sync_enabled"] = 0, o["data_synced"] = nullptr;
-}
-
 // --- users ---
 
 void before_user(Writer&, Object& o) {
@@ -124,7 +122,13 @@ void validate_token(Writer& w, Object& o) {
     }
 }
 void clean_token(Writer& w, Object& o) {
-    if (!o.adding()) return;
+    if (!o.adding()) {  // a change keeps the rule of the database (enforce_version_dependent_fields): a refusal, not a 500
+        const bool v1 = o["version"] == 1;
+        if (v1 != !o["plaintext"].is_null()) invalid("plaintext", v1 ? "This field cannot be null." : "Must be empty for version 2 tokens.");
+        for (const char* f : {"key", "pepper_id", "hmac_digest"})
+            if (v1 != o[f].is_null()) invalid(f, v1 ? "Must be empty for version 1 tokens." : "This field cannot be null.");
+        return;
+    }
     if (!w.peppers || w.peppers->keys.empty()) invalid(all_fields, "Unable to save v2 tokens: API_TOKEN_PEPPERS is not defined.");
     if (o["expires"].is_string() && o["expires"].get<std::string>() <= now_text()) {
         std::string now = now_text().substr(0, 19);
@@ -174,6 +178,7 @@ void clean_tunnel_end(Writer& w, Object& o) {
 }  // namespace
 
 void other_rules(RuleMap& m) {
+    source_rules(m);
     m["extras.tag"].before_delete = [](Writer& w, Object& o) {  // whatever carries it gets a line in its history
         for (const Json& r : w.db.query("SELECT content_type_id, object_id FROM extras_taggeditem WHERE tag_id = ?1 ORDER BY id", {o.id()})) {
             const Entry* e = w.s.cat.by_content_type(r["content_type_id"]);
@@ -190,7 +195,13 @@ void other_rules(RuleMap& m) {
         if (!o.changed("password") || !o.truthy("password")) return;
         if (const Json why = password_errors(o["password"]); !why.empty()) throw Rejected(400, {{all_fields, why}});
     };
+    // Stricter than NetBox: with the right to change users, one could otherwise set an administrator's password and sign in as them.
+    static const auto only_administrators = [](Writer& w, Object& o) {
+        if (!w.actor.user.superuser && (o.truthy("is_superuser") || o.changed("is_superuser"))) throw Rejected(403, {{"detail", "Only an administrator may change or delete an administrator."}});
+    };
+    user.before_delete = only_administrators;
     user.clean = [](Writer& w, Object& o) {
+        only_administrators(w, o);
         if (!w.db.scalar("SELECT 1 FROM users_user WHERE lower(username) = lower(?1) AND id IS NOT ?2", {o["username"], o.id()}).is_null()) invalid(all_fields, "A user with this username already exists.");
     };
     user.before_save = before_user;
@@ -238,7 +249,7 @@ void other_rules(RuleMap& m) {
         static const std::regex plain("https?://[^/?#]+.*", std::regex::icase), scheme("([a-z][a-z0-9+.-]*)://.*", std::regex::icase);
         std::smatch s;
         const bool templated = url.contains("{{") || url.contains("{%");
-        if (templated ? std::regex_match(url, s, scheme) && !std::regex_match(s[1].str(), std::regex("https?", std::regex::icase)) : !std::regex_match(url, plain))
+        if (templated ? regex_fits(url, s, scheme) && !regex_fits(s[1].str(), std::regex("https?", std::regex::icase)) : !regex_fits(url, plain))
             errors["payload_url"] = {"Enter a valid URL, beginning with http:// or https://."};
         if (!errors.empty()) throw Rejected(400, errors);
         if (o.has("timeout") && !o["timeout"].is_null() && o["timeout"].get<int>() >= 300) invalid("timeout", "Timeout must be less than the background job timeout (300 seconds).");
@@ -249,27 +260,33 @@ void other_rules(RuleMap& m) {
         if (const Json d = parsed(o["action_data"]); !d.is_null() && !d.is_object()) invalid("action_data", "Action data must be a JSON object or null.");
         const std::string wanted = o["action_type"] == "script" ? "extras.script" : o["action_type"] == "notification" ? "extras.notificationgroup" : "extras.webhook";
         if (o["action_object_id"].is_null()) invalid("action_object_id", "This action requires a target object to be selected.");
+        if (o["action_type"] == "script" && !o["action_object_id"].is_null() && w.db.scalar("SELECT is_executable FROM extras_script WHERE id = ?1", {o["action_object_id"]}) != 1)
+            invalid("action_object_id", "This script is not currently executable.");
         if (o["action_object_type_id"] != w.s.cat.at(wanted).content_type) invalid("action_object_id", "Selected object is not a valid " + std::string(w.s.cat.at(wanted).model->label) + ".");
     };
     m["extras.exporttemplate"].clean = [](Writer& w, Object& o) {
-        clear_sync(w, o);
+        sync_from_file(w, o);
         std::string name = o["name"];
         std::ranges::transform(name, name.begin(), [](unsigned char c) { return char(std::tolower(c)); });
+        if (const std::string why = o.changed("environment_params") ? environment_problem(o["environment_params"]) : ""; !why.empty()) invalid("environment_params", why);
         if (name == "table") invalid("name", "\"" + o["name"].get<std::string>() + "\" is a reserved name. Please choose a different name.");
     };
-    m["extras.configtemplate"].clean = clear_sync;
+    m["extras.configtemplate"].clean = [](Writer& w, Object& o) {
+        sync_from_file(w, o);
+        if (const std::string why = o.changed("environment_params") ? environment_problem(o["environment_params"]) : ""; !why.empty()) invalid("environment_params", why);
+    };
     m["extras.savedfilter"].clean = [](Writer&, Object& o) {
         if (!parsed(o["parameters"]).is_object()) invalid("parameters", "Filter parameters must be stored as a dictionary of keyword arguments.");
     };
     m["extras.configcontext"].clean = [](Writer& w, Object& o) {
-        clear_sync(w, o);
+        sync_from_file(w, o);
         const Json data = parsed(o["data"]);
         if (!data.is_object()) invalid("data", "JSON data must be in object form. Example: {\"foo\": 123}");
         if (o["profile_id"].is_null()) return;
         if (const std::string why = schema_error(parsed(w.get("extras.configcontextprofile", o["profile_id"])["schema"]), data); !why.empty()) invalid(all_fields, "Data does not conform to profile schema: " + why);
     };
     m["extras.configcontextprofile"].clean = [](Writer& w, Object& o) {
-        clear_sync(w, o);
+        sync_from_file(w, o);
         if (const std::string why = schema_problem(parsed(o["schema"])); !why.empty()) invalid("schema", why);
     };
     m["extras.journalentry"].validate = [](Writer& w, Object& o) {

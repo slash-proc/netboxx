@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+{% block content %}
+<header class="head"><h1>System</h1><div class="acts"><a class="button" href="/core/config-revisions/">Settings</a><a class="button" href="/core/background-queues/">Background tasks</a><a class="button" href="/core/system/?export=1">Export</a></div></header>
+<ul class="facts">{% for f in system.facts %}<li><small>{{ f.label }}</small>{{ f.value }}</li>{% endfor %}</ul>
+<div class="columns">
+<div>
+<section class="card"><h2>Files</h2><dl><div><dt>Database</dt><dd class="mono">{{ system.file }}</dd></div><div><dt>Server settings</dt><dd class="mono">{% if system.settings_file == "" %}{{ system.file }}.conf <small>(not there)</small>{% else %}{{ system.settings_file }}{% endif %}</dd></div></dl>
+<p class="mono hint">netbox-cxx backup {{ system.file }} COPY</p></section>
+{% if length(system.settings) > 0 %}<section class="card"><h2>Server settings</h2><dl>{% for x in system.settings %}<div><dt>{{ x.name }}</dt><dd>{{ x.value }} <small>{{ x.from }}</small></dd></div>{% endfor %}</dl></section>{% endif %}
+</div>
+<div>
+{% for g in system.groups %}<section class="card"><h2>{{ g.app }}</h2><dl>{% for x in g.items %}<div><dt><a href="{{ x.href }}">{{ x.label }}</a></dt><dd>{{ x.count }}</dd></div>{% endfor %}</dl></section>{% endfor %}
+</div>
+</div>
+{% endblock %}

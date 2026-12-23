@@ -1,0 +1,7 @@
+{% extends "layout.html" %}
+{% block content %}
+<nav class="crumbs trail" aria-label="Breadcrumb"><span><a href="{{ job.list }}">Jobs</a></span><span><a href="{{ job.href }}">{{ job.text }}</a></span></nav>
+<h1>{{ job.text }}</h1>
+<nav class="tabs" aria-label="About this object">{% for t in tabs %}<a href="{{ t.href }}" {% if t.active %}aria-current="page"{% endif %}>{{ t.label }}</a>{% endfor %}</nav>
+<section class="card">{% if length(entries) == 0 %}<p class="empty">No log entries</p>{% else %}<div class="scroll"><table><thead><tr><th>Time</th><th>Level</th><th>Message</th></tr></thead><tbody>{% for e in entries %}<tr><td>{{ e.time }}</td><td>{{ e.level }}</td><td>{{ e.message }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}</section>
+{% endblock %}

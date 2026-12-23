@@ -1,0 +1,10 @@
+{% extends "layout.html" %}
+{% block content %}
+<nav class="crumbs trail" aria-label="Breadcrumb"><span><a href="{{ list }}">{{ plural }}</a></span></nav>
+<h1>Columns</h1>
+<form class="edit" method="post" action="{{ list }}columns/">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<section class="card"><ol class="columns-list" data-order>{% for c in columns %}<li><label class="tick"><input type="checkbox" name="column" value="{{ c.name }}" {% if c.on %}checked{% endif %}><span>{{ c.label }}</span></label><button type="button" class="ghost" data-up aria-label="Move {{ c.label }} up">↑</button><button type="button" class="ghost" data-down aria-label="Move {{ c.label }} down">↓</button></li>{% endfor %}</ol></section>
+<div class="actions"><a class="ghost" href="{{ list }}">Cancel</a><button class="ghost" name="reset" value="1">Standard</button><button class="main">Save</button></div>
+</form>
+{% endblock %}

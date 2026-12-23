@@ -2,8 +2,10 @@
 // Callers open a Transaction and call Store::forget() after rolling back.
 #pragma once
 #include <functional>
+#include <optional>
 #include <set>
 
+#include "core/image.hpp"
 #include "core/store.hpp"
 
 namespace nbx {
@@ -46,6 +48,28 @@ struct Object {
 // The REST fields of an object, and those NetBox offers only in its form.
 inline Json with_form_fields(const Entry& e, Json fields) {
     if (e.key == "extras.eventrule") fields.push_back({{"name", "action_data"}, {"source", "action_data"}, {"class", "JSONField"}, {"null", true}});
+    if (e.key == "extras.eventrule") fields.push_back({{"name", "comments"}, {"source", "comments"}, {"class", "CharField"}, {"blank", true}, {"label", "Comments"}});
+    if (e.key == "extras.tag") fields.push_back({{"name", "owner"}, {"source", "owner"}, {"class", "PrimaryKeyRelatedField"}, {"null", true}, {"to", "users.owner"}, {"label", "Owner"}});
+    if (e.key == "extras.configcontext" || e.key == "extras.configcontextprofile")
+        fields.push_back({{"name", "auto_sync_enabled"}, {"source", "auto_sync_enabled"}, {"class", "BooleanField"}, {"label", "Auto sync enabled"}});
+    if (e.key == "ipam.fhrpgroup") {  // the address made with the group: see extras_of in forms.cpp
+        fields.push_back({{"name", "ip_vrf"}, {"source", "ip_vrf"}, {"class", "PrimaryKeyRelatedField"}, {"to", "ipam.vrf"}, {"label", "VRF"}});
+        fields.push_back({{"name", "ip_address"}, {"source", "ip_address"}, {"class", "CharField"}, {"label", "Address"}});
+        fields.push_back({{"name", "ip_status"}, {"source", "ip_status"}, {"class", "ChoiceField"}, {"label", "Status"},
+                          {"choices", Json::array({{"", "---------"}, {"active", "Active"}, {"reserved", "Reserved"}, {"deprecated", "Deprecated"}, {"dhcp", "DHCP"}, {"slaac", "SLAAC"}})}});
+    }
+    if (e.key == "dcim.virtualchassis") {  // on add only: the devices made members, see extras_of in forms.cpp
+        fields.push_back({{"name", "members"}, {"source", "members"}, {"class", "PrimaryKeyRelatedField"}, {"many", true}, {"blank", true}, {"to", "dcim.device"}, {"label", "Members"}});
+        fields.push_back({{"name", "initial_position"}, {"source", "initial_position"}, {"class", "IntegerField"}, {"default", 1}, {"label", "Initial position"}});
+    }
+    if (e.key == "ipam.service")  // on add only: the template fills what is left empty, see form_input in forms.cpp
+        fields.push_back({{"name", "service_template"}, {"source", "service_template"}, {"class", "PrimaryKeyRelatedField"}, {"null", true}, {"blank", true}, {"to", "ipam.servicetemplate"}, {"label", "Application service template"}});
+    if (e.key == "users.group")  // who is in the group: see extras_of in forms.cpp
+        fields.push_back({{"name", "users"}, {"source", "users"}, {"class", "PrimaryKeyRelatedField"}, {"many", true}, {"blank", true}, {"to", "users.user"}, {"label", "Users"}});
+    if (e.key == "ipam.ipaddress") {  // set on the device or VM the address is on: see extras_of in forms.cpp
+        fields.push_back({{"name", "primary_for_parent"}, {"source", "primary_for_parent"}, {"class", "BooleanField"}, {"label", "Primary for parent"}});
+        fields.push_back({{"name", "oob_for_parent"}, {"source", "oob_for_parent"}, {"class", "BooleanField"}, {"label", "Out-of-band for parent"}});
+    }
     return fields;
 }
 
@@ -60,11 +84,19 @@ struct Rules {
 };
 const Rules& rules_for(const std::string& key);
 
+// A class named by "module.ClassName" in CUSTOM_VALIDATORS or PROTECTION_RULES, run by extras/validators.cpp. Empty: such names are refused.
+struct ClassRefusal {
+    std::string field, message;  // field "" means the whole object
+};
+using ClassValidator = std::function<std::optional<ClassRefusal>(Writer&, const Object&, const std::string& name, bool deleting)>;
+extern ClassValidator class_validator;
+
 struct Actor {
     const User& user;
     std::string request, message;
     std::string path = "", method = "";  // of the web request, for event rules
     Json args = Json::object();
+    int depth = 0;  // script runs behind this change, for event rules
 };
 
 class Writer {
@@ -76,6 +108,7 @@ public:
     void update(const Entry& e, const Json& id, const Json& input, bool partial);
     void remove(const Entry& e, const Json& id);
     void check_allowed(const Entry& e, const Json& id, string_view action);
+    Json input_errors(const Entry& e, const Json& input);  // what is wrong with these fields by themselves; null when nothing is
     bool defer_check = false;  // bulk requests check all objects at the end
 
     // For rules
@@ -99,11 +132,14 @@ public:
     // Event rules see each changed object once per request, as it ends up.
     struct Event { const Entry* e; std::int64_t id; std::string type; Json before, data; std::vector<std::int64_t> changes; };
     std::vector<Event> events;
+    bool sync_waits = false;      // a data source is to be fetched once this is committed
     void commit(Transaction& t);  // carries out event rules, then commits
 
     const Peppers* peppers = nullptr;                   // needed to make API tokens
     std::string fresh_token;
     std::map<std::int64_t, std::string> token_secrets;  // of tokens made by this request; shown once
+
+    Files files;  // uploads on their way in or out
 
     Store& s;
     Db& db;

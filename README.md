@@ -2,103 +2,205 @@
 
 **netbox-cxx** is an independent C++23 port of [NetBox](https://github.com/netbox-community/netbox), tracking **NetBox 4.7.7** as a single native binary backed by an embedded SQLite database.
 
-Like NetBox, `netbox-cxx` is designed to serve as a source of truth for modeling and documenting network infrastructure—covering DCIM (sites, racks, devices, cables, interfaces, power, cooling), IPAM (aggregates, prefixes, IP addresses, VRFs, VLANs, ASNs), circuits, VPNs, virtualization, wireless, tenancy, and change tracking—without requiring Python, PostgreSQL, or Redis.
+Like NetBox, it is a source of truth for network infrastructure: DCIM (sites, racks, devices, cables, interfaces, power, cooling), IPAM (aggregates, prefixes, IP addresses, VRFs, VLANs, ASNs), circuits, VPNs, virtualization, wireless, tenancy, and change tracking. It runs without PostgreSQL or Redis, and needs Python only if you switch on custom scripts.
 
 > [!NOTE]
 > `netbox-cxx` is an independent project derived from NetBox definitions and is not affiliated with or endorsed by the NetBox project.
 
 ## Features
 
-`netbox-cxx` generates its SQLite schema and static catalog of **196 models**, **125 menu items**, **331 API routes**, and **1,523 UI routes** across 13 NetBox apps (`account`, `auth`, `circuits`, `contenttypes`, `core`, `dcim`, `extras`, `ipam`, `tenancy`, `users`, `virtualization`, `vpn`, `wireless`) directly from NetBox model and route specifications (`spec/` -> `generated/`).
+- **Web UI**: its own interface, rendered on the server (Inja templates and HTMX), dark and light. Lists with filters, saved filters and chosen columns; add, edit, clone, quick add; bulk edit, rename and delete; import and export as CSV, JSON and YAML; global search; rack elevations and cable traces; journal, image attachments, contacts, bookmarks, notifications; a dashboard each person can arrange.
+- **REST API**: NetBox's API below `/api/`, with its filters, ordering, pagination, brief form, bulk operations, `ETag` headers, available prefixes, addresses and VLANs, cable tracing, token provisioning, and an OpenAPI schema at `/api/schema/`.
+- **Accounts and permissions**: object permissions with constraints, groups, v1 and v2 API tokens, password hashes as in NetBox 4.7 (PBKDF2-SHA256, 1,500,000 iterations). Sign-in with a local password, LDAP or Active Directory, OpenID Connect, GitHub, or a reverse proxy.
+- **History**: change log, and configuration revisions you can go back to.
+- **Automation**: event rules with webhooks, notifications and scripts; config contexts; config and export templates in a built-in Jinja; data sources from a local folder, Git or Amazon S3; background jobs; custom fields, links and validation rules; Prometheus metrics.
+- **Custom scripts and reports** in Python, run in a process of their own. Off by default.
 
-### Implemented Core Capabilities
+### Not included
 
-- **Web UI**: Server-rendered HTML interface (Inja templates + HTMX) with global search (`/search/`), object list/detail/add/edit/delete pages, live relation pickers (`/pick/`), dark/light theme toggle, site banners, maintenance mode, configuration revisions (`/core/config-revisions/`), and per-user account/password/token management (`/user/`).
-- **REST API**: JSON API under `/api/` and `/api/status/`, supporting pagination (`limit`, `offset`), filtering, `ordering`, `brief` representations, `ETag` headers, single and bulk create/update/patch/delete, cable path tracing (`/trace/`), and token provisioning (`/api/users/tokens/provision/`).
-- **Authentication & Permissions**: PBKDF2-HMAC-SHA256 password hashing (1,500,000 iterations, matching NetBox 4.7), cookie-backed web sessions, NetBox v1 and v2 (`nbt_<key>.<secret>`) API tokens with write flags and `allowed_ips` restrictions, and object-level permissions (`users.objectpermission`).
-- **Domain Rules & Validation**:
-  - **IPAM**: Prefix/IP/range/aggregate containment, normalization, and overlap/uniqueness checks.
-  - **DCIM**: Device bays, module bays, rack placement, cable termination rules, interface/path moves, and multi-hop cable tracing.
-  - **Audit & Events**: Object change logging (`/core/changelog/`), event rules, and webhook/HMAC event delivery.
+GraphQL, plugins, SAML, databases other than SQLite, and languages other than English. There is no import of an existing NetBox database; objects can be moved with the API or CSV.
 
-### Out of Scope & Unimplemented Areas
-
-- **Out of scope by design**: GraphQL, plugins, and user-supplied Python scripts/reports (`extras.script`, `extras.scriptmodule`).
-- **Stubbed extension points** (registered in `src/web/parts.cpp` as placeholders, not yet implemented): bulk CSV import/export, IPAM available-prefix/IP endpoints, OpenAPI schema endpoint, export template rendering, data source syncing, rack elevations, device extra tabs, media attachments, personal saved views, and system status pages.
+See [Differences from NetBox](#differences-from-netbox) for the smaller ones.
 
 ## Requirements
 
-- C++23 compiler (GCC or Clang)
-- CMake >= 3.25
-- OpenSSL (`Crypto` and `SSL`)
-- POSIX threads (`Threads`)
-- Python 3 (for the test suite and code generation scripts)
-- Internet access on first configure (CMake fetches SQLite 3.55.0, `nlohmann/json` v3.12.0, `pantor/inja` v3.5.0, and `yhirose/cpp-httplib` v0.72.0 with checksum verification)
+- A C++23 compiler (developed with GCC 15), CMake 3.25 or newer with Make or Ninja, OpenSSL with its headers
+- Python 3 at build time, because CMake looks for it to set up the tests
+- Internet access for the first configure: CMake fetches SQLite 3.55.0, `nlohmann/json` 3.12.0, `inja` 3.5.0 and `cpp-httplib` 0.72.0 and checks their checksums
+- When running: `git` for data sources from Git, Python 3 for custom scripts
 
-## Building from Source
+Developed and tested on Linux.
+
+## Build and start
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j
-```
-
-You can also install the binary and runtime assets (`spec/`, `generated/schema.sql`, `web/`):
-
-```sh
-cmake --install build --prefix /usr/local
-```
-
-## Quick Start
-
-Initialize a new SQLite database (creates an initial superuser named `admin`; set `NBX_ADMIN_PASSWORD` to choose the password, or omit it to generate a random one):
-
-```sh
+cmake --build build -j4 --target netbox-cxx
 ./build/netbox-cxx init netbox.sqlite
-```
-
-Start the web and API server (default port is `8001`):
-
-```sh
 ./build/netbox-cxx serve netbox.sqlite 8001
 ```
 
-Then open `http://127.0.0.1:8001/` in your browser.
+`init` creates the administrator `admin` and prints a made-up password, or uses the one in `NBX_ADMIN_PASSWORD`. Then open `http://127.0.0.1:8001/`.
 
-### CLI Usage
+`cmake --install build --prefix /usr/local` installs the binary and the files it needs.
 
-```text
-netbox-cxx init <database> [admin name]
-netbox-cxx password <database> <user>
-netbox-cxx serve <database> [port]
-netbox-cxx menu
-netbox-cxx models
-netbox-cxx model <app.name>
-```
-
-- `NBX_ROOT` overrides the directory containing `spec/`, `generated/schema.sql`, and `web/` (defaults to `.` when run from the source tree, or `<prefix>/share/netbox-cxx` for an installed binary).
-- `NBX_ADMIN_PASSWORD` supplies the password non-interactively for `init` and `password`.
-- `tools/install.sh [port]` builds, installs to `~/.local/share/netbox-cxx/`, initializes a database if needed, and sets up a `systemd --user` service (`netbox-cxx.service`).
-
-## Testing & Development
-
-Run the test suite with CTest:
+### As a service for yourself
 
 ```sh
+tools/install.sh 8080
+```
+
+This builds, installs to `~/.local/share/netbox-cxx/` and starts a `systemd --user` service. Run it again to update: your data stays, and a copy is saved first (the last five are kept). It also needs Ninja, and waits until 12 GB of memory are free, because it builds with limits that keep the computer usable.
+
+## Running it
+
+```text
+netbox-cxx init <database> [name]                 make a new database with an administrator
+netbox-cxx serve <database> [port] [settings]     start the server
+netbox-cxx backup <database> <file>               copy all the files below, also while the server runs
+netbox-cxx password <database> <user>             set a new password
+netbox-cxx script <database> <file> <class> ...   run a custom script
+netbox-cxx                                        list all commands and server settings
+```
+
+| File | |
+|---|---|
+| `netbox.sqlite` | The database |
+| `netbox.sqlite.pepper` | Belongs to the database: without it, v2 API tokens stop working |
+| `netbox.sqlite.conf` | Server settings, optional |
+| `netbox.sqlite.media` | Uploaded files |
+| `netbox.sqlite.scripts` | Uploaded scripts |
+| `netbox.sqlite.validators` | Your own validation classes |
+
+Server settings are lines of `name = value` in the `.conf` file, or variables such as `NBX_LISTEN`. They are read at the start. Everything else is in the web UI under Admin → Configuration History.
+
+`NBX_ROOT` names the folder with `web/`, `spec/`, `generated/` and `python/`, if the program does not find it by itself.
+
+**Opening it to others:** by default only the computer it runs on can reach the server. Put a proxy that speaks HTTPS in front and set `allowed_hosts`, `trusted_proxies` and `https`.
+
+## LDAP and Active Directory
+
+The login page asks LDAP first, then checks the local password, so a local administrator still gets in when the LDAP server is down. Groups are named by their short name (`cn`).
+
+OpenLDAP:
+
+```ini
+ldap_uri = ldaps://ldap.example.org
+ldap_ca_file = /etc/ssl/certs/example-ca.pem
+ldap_bind_dn = cn=netbox,dc=example,dc=org
+ldap_bind_password = SECRET
+ldap_user_search_base = ou=people,dc=example,dc=org
+ldap_user_filter = (uid=%(user)s)
+ldap_group_search_base = ou=groups,dc=example,dc=org
+ldap_group_type = groupOfNames
+ldap_require_group = netbox-users
+ldap_superuser_group = netbox-admins
+ldap_mirror_groups = on
+```
+
+Active Directory:
+
+```ini
+ldap_uri = ldaps://dc1.example.com ldaps://dc2.example.com
+ldap_bind_dn = CN=netbox,OU=Services,DC=example,DC=com
+ldap_bind_password = SECRET
+ldap_user_search_base = DC=example,DC=com
+ldap_user_filter = (sAMAccountName=%(user)s)
+ldap_group_search_base = DC=example,DC=com
+ldap_group_type = nested
+ldap_active_group = netbox-active
+```
+
+- `ldap_group_type` is `groupOfNames`, `groupOfUniqueNames`, `posixGroup`, or `nested`, which also follows groups inside groups.
+- Plain `ldap://` is refused unless the server is this computer, `ldap_start_tls = on` is set, or `ldap_allow_plain = on`.
+- New accounts are created unless `ldap_create_users = off`. An account that has a local password is never taken over.
+
+Tested against OpenLDAP, not against a real Active Directory.
+
+## Single sign-on
+
+Each provider is a block of settings; the name (here `company`) is yours to choose:
+
+```ini
+public_url = https://netbox.example.com
+sso_company_kind = keycloak
+sso_company_issuer = https://sso.example.com/realms/main
+sso_company_client_id = netbox
+sso_company_client_secret = SECRET
+sso_company_title = Company
+```
+
+Register `https://netbox.example.com/oauth/complete/company/` as the return address with the provider.
+
+| Kind | Also needs |
+|---|---|
+| `keycloak`, `okta`, `oidc` (any other OpenID Connect provider) | `_issuer` |
+| `microsoft-entra-id` | `_tenant`, the directory ID |
+| `google`, `github` | nothing |
+
+- New accounts are created unless `oidc_create_users = off`. `sso_link_existing = username` or `email` links existing accounts; it is off by default.
+- With `remote_auth_group_sync = on`, the provider's groups replace the account's groups, and members of `remote_auth_superuser_groups` are administrators.
+- `login_form_hidden = on` hides the password form; `/login/?local=1` still shows it.
+
+Tested against Keycloak. The others follow the same code but have not been tried with real accounts.
+
+For a proxy that signs people in, see the `remote_auth` settings.
+
+## Custom scripts, reports and validation
+
+Set `scripts = on` and restart.
+
+> [!WARNING]
+> Whoever may upload a script can run any code as the user the server runs as. Give that right only to people you trust.
+
+Scripts are written as for NetBox (`from extras.scripts import Script`) and run from the web UI, the API, a schedule, an event rule or the command line. Each runs in a separate process with the rights of the person who started it, for at most `script_time_limit` seconds (300) and `script_memory` MB (1024). Without "commit", every change is undone at the end. While a script is changing data, other people's saves wait, and after five seconds are told to try again.
+
+They work with a stand-in for Django's models, not with Django itself:
+
+| | |
+|---|---|
+| Works | `filter`, `exclude`, `Q`, `order_by`, `get`, `first`, `count`, `exists`, `values`, `values_list`, slices, `create`, `get_or_create`, `bulk_create`, `save`, `update`, `delete`, related objects such as `device.site.name`, `*.choices` classes, script variables, the log |
+| Missing | Reverse relations such as `site.devices`, `.all()` on many-to-many fields, `F`, `aggregate`, `annotate`, raw SQL, `last()` without `order_by()`, custom fields through `.cf` |
+
+A script that uses something missing stops with an error that names it, and its changes are undone.
+
+`CUSTOM_VALIDATORS` and `PROTECTION_RULES` take NetBox's rules, and also `module.ClassName` from `netbox.sqlite.validators/module.py`. If such a class fails or takes longer than two seconds, the change is refused.
+
+## API
+
+```sh
+curl -H "Authorization: Bearer nbt_KEY.TOKEN" http://127.0.0.1:8001/api/dcim/devices/
+```
+
+## Differences from NetBox
+
+- **Filters:** a value that makes no sense is refused with an error; NetBox ignores some of them.
+- **Regular expressions** in filters and conditions have no back-references.
+- **Rights:** in the web UI only administrators change the members of a group, and the rules that protect administrator accounts are stricter.
+- **Settings without a counterpart:** `BASE_PATH`, CORS, `HTTP_PROXIES`, `FIELD_CHOICES`, `JINJA_FILTERS`, `DEFAULT_DASHBOARD`, Sentry, and retries of webhooks.
+
+## Development
+
+```sh
+cmake --build build -j4
 ctest --test-dir build --output-on-failure
 ```
 
-### Repository Layout
+| | |
+|---|---|
+| `src/core` | Database, queries, permissions, rules, serialization, sign-in |
+| `src/circuits`, `src/dcim`, `src/ipam`, `src/extras` | What is special about each area |
+| `src/web`, `web/` | Pages, REST API, templates, styles |
+| `python/` | What custom scripts import |
+| `spec/`, `generated/` | NetBox's definitions, and the C++ and SQL that `tools/generate.py` makes from them |
+| `tests/` | Unit tests and tests over HTTP; `browser_*.py` and `real_*.py` need a browser or Docker and run by hand |
+| `tools/` | Building, installing, and comparing with the original |
+| `dev/netbox-ref/` | The original NetBox 4.7.7 in Docker, for comparison |
 
-- `src/` — Core engine (`core/`), domain rules (`circuits/`, `dcim/`, `extras/`, `ipam/`), web UI and REST API (`web/`), and CLI entry point (`main.cpp`).
-- `spec/` — Extracted NetBox model, connection, and initial data specifications.
-- `generated/` — C++ model/route metadata and SQLite DDL generated by `tools/generate.py`.
-- `web/` — Inja HTML templates and static CSS/JS assets.
-- `tests/` — C++ and Python unit/integration tests.
-- `tools/` — Code generation (`generate.py`), spec introspection, reference comparison scripts (`compare_*.py`), and install helpers.
-- `dev/netbox-ref/` — Local Docker Compose setup for running an upstream NetBox `v4.7.7` reference instance for spec extraction and parity testing.
+`tools/build.sh` builds and tests within limits on memory and processor cores, here or on a second computer; its first lines explain it.
 
-## License & Notice
+## License
 
-`netbox-cxx` is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)** — see [LICENSE](LICENSE).
+`netbox-cxx` is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**, see [LICENSE](LICENSE).
 
-Portions derived from upstream NetBox (including definitions and generated files under `spec/` and `generated/`) remain subject to the **Apache License 2.0** — see [LICENSE-APACHE](LICENSE-APACHE) and [NOTICE](NOTICE) for full attribution details.
+Portions derived from NetBox, including the definitions and generated files under `spec/` and `generated/`, remain subject to the **Apache License 2.0**, see [LICENSE-APACHE](LICENSE-APACHE) and [NOTICE](NOTICE).

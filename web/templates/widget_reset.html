@@ -1,0 +1,6 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>Reset the overview</h1>
+<p>The overview goes back to the one everybody starts with.</p>
+<form method="post" action="/extras/dashboard/reset/"><input type="hidden" name="csrf" value="{{ csrf }}"><a class="ghost" href="/?edit=1">Keep it</a> <button class="button risky">Reset</button></form>
+{% endblock %}

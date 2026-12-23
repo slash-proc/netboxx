@@ -1,6 +1,29 @@
 {% extends "layout.html" %}
 {% block content %}
-<h1>Search{% if q != "" %}: {{ q }}{% endif %}</h1>
-{% include "_search.html" %}
-{% if length(q) < 2 %}<p class="empty">Type at least two characters.</p>{% endif %}
+<h1>Search</h1>
+<form class="filters" action="/search/" role="search">
+  <input type="search" name="q" value="{{ search.q }}" placeholder="Name, address, serial…" aria-label="Search for" required {% if search.q == "" %}autofocus{% endif %}>
+  <label><span>Lookup</span><select name="lookup">{% for l in search.lookups %}<option value="{{ l.value }}" {% if l.on %}selected{% endif %}>{{ l.label }}</option>{% endfor %}</select></label>
+  {% for t in search.chosen %}<input type="hidden" name="obj_types" value="{{ t }}">{% endfor %}{% if search.grouped %}<input type="hidden" name="group" value="type">{% endif %}
+  <button class="button">Search</button>
+  {% if search.total > 1 %}<a class="quiet" href="{{ search.turn }}">{% if search.grouped %}Best first{% else %}Group by type{% endif %}</a>{% endif %}
+</form>
+{% if search.error != "" %}<p class="notice">{{ search.error }}</p>{% endif %}
+{% if length(search.types) > 1 or length(search.chosen) > 0 %}<p class="kinds">{% for t in search.types %}<a href="{{ t.href }}" class="{% if t.on %}on{% endif %}" {% if t.on %}aria-current="true"{% endif %}>{{ t.label }} <span class="count">{{ t.count }}</span></a>{% endfor %}{% if length(search.chosen) > 0 %}<a class="quiet" href="{{ search.all }}">All types</a>{% endif %}</p>{% endif %}
+{% if search.total > 0 %}
+<div class="scroll"><table class="hits">
+  <thead><tr><th scope="col">Object</th><th scope="col">Match</th><th scope="col">About</th></tr></thead>
+  <tbody>
+  {% for r in search.rows %}
+  {% if r.heading != "" %}<tr class="heading"><th scope="colgroup" colspan="3">{{ r.heading }}</th></tr>{% endif %}
+  <tr><td>{% set atom = r.object %}{% include "_atom.html" %}<small>{{ r.type }}</small></td><td>{{ r.value.before }}{% if r.value.match != "" %}<mark>{{ r.value.match }}</mark>{% endif %}{{ r.value.after }}<small>{{ r.field }}</small></td>
+    <td><ul class="about">{% for f in r.facts %}<li><small>{{ f.label }}</small> {{ f.text }}</li>{% endfor %}</ul></td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+<footer class="pager">
+  <span>{{ search.first }}–{{ search.last }} of {{ search.total }}{% if search.capped %} best{% endif %}</span>
+  <span class="turn">{% if search.previous != "" %}<a href="{{ search.previous }}">Previous</a>{% endif %}{% if search.next != "" %}<a href="{{ search.next }}">Next</a>{% endif %}</span>
+</footer>
+{% else if search.q != "" and search.error == "" %}<p class="empty">Nothing matches “{{ search.q }}”.</p>{% endif %}
 {% endblock %}

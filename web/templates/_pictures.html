@@ -1,0 +1,12 @@
+<section class="card">
+  {% if title != "" %}<h2>{{ title }} <span class="count">{{ length(pictures) }}</span></h2>{% endif %}
+  <ul class="pictures {% if large %}large{% endif %}">
+  {% for p in pictures %}
+    <li>
+      <a class="shot" href="{{ p.src }}" data-view="{{ p.name }}"><img src="{{ p.src }}" alt="{{ p.name }}" loading="lazy"></a>
+      <div><a href="{{ p.href }}">{{ p.name }}</a><small>{{ p.note }}</small>{% if p.description != "" %}<p>{{ p.description }}</p>{% endif %}
+      {% if p.edit != "" or p.delete != "" %}<span class="do">{% if p.edit != "" %}<a href="{{ p.edit }}">Edit</a>{% endif %}{% if p.delete != "" %}<a href="{{ p.delete }}">Delete</a>{% endif %}</span>{% endif %}</div>
+    </li>
+  {% endfor %}
+  </ul>
+</section>
