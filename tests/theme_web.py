@@ -14,7 +14,7 @@ with web.Site(sys.argv[1]) as s:
     same(s.post("/user/theme/", {"theme": 'x" onload="y'})[0], 400, "nothing else is taken")
     same(s.post("/user/theme/", {"theme": "light", "back": "/dcim/sites/"})[0], 303, "without scripts it leads back")
     session = s.cookie
-    s.cookie = session + f"; theme=dark; netbox_cxx_theme_{s.port}=dark"
+    s.cookie = session + f"; theme=dark; netboxx_theme_{s.port}=dark"
     same(start("/"), want("light"), "no cookie overrides the choice, also not one of another program")
     s.cookie = session
     again = web.Client(s.port, "admin", web.PASSWORD)
@@ -26,7 +26,7 @@ with web.Site(sys.argv[1]) as s:
     s.csrf = csrf
     s.post("/user/preferences/", {"ui.color_mode": "default"})
     same(start("/"), want(""), "back to what the computer has")
-    for cookie, theme in ((f"netbox_cxx_theme_{s.port}=light", "light"), (f"netbox_cxx_theme_{s.port}=dark", "dark"), ("theme=light", ""), (f'netbox_cxx_theme_{s.port}=light" onload="x', "")):
+    for cookie, theme in ((f"netboxx_theme_{s.port}=light", "light"), (f"netboxx_theme_{s.port}=dark", "dark"), ("theme=light", ""), (f'netboxx_theme_{s.port}=light" onload="x', "")):
         s.cookie = cookie
         same(start("/login/"), want(theme), f"the sign-in page with {cookie}")
     s.cookie = session

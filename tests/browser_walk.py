@@ -1,4 +1,4 @@
-"""A person's first hour with an empty instance, in a real browser: LANE=browser tools/light.sh python3 tests/browser_walk.py build/bin/netbox-cxx [folder for pictures] [light]"""
+"""A person's first hour with an empty instance, in a real browser: LANE=browser tools/light.sh python3 tests/browser_walk.py build/bin/netboxx [folder for pictures] [light]"""
 import os, pathlib, sys, time
 sys.path[:0] = [str(pathlib.Path(__file__).parent), str(pathlib.Path(__file__).parent.parent / "tools")]
 import browser, web

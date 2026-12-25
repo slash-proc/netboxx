@@ -8,7 +8,7 @@ port=${1:?usage: tools/try.sh PORT /path [...]}; shift
 dir=$(mktemp -d); trap 'kill $server 2>/dev/null || true; rm -rf "$dir"' EXIT
 cp "${DATA:-reference/demo.sqlite}" "$dir/d.sqlite"
 export NBX_ADMIN_PASSWORD=Only-For-This-Check-1
-binary=${BINARY:-build/dev/netbox-cxx}
+binary=${BINARY:-build/dev/netboxx}
 "$binary" password "$dir/d.sqlite" admin > /dev/null
 "$binary" serve "$dir/d.sqlite" "$port" >&2 & server=$!
 for _ in $(seq 100); do curl -s -o /dev/null "http://127.0.0.1:$port/login/" && break; sleep 0.1; done

@@ -65,7 +65,7 @@ std::string request(const std::string& url, const std::string& ca_file, const st
     constexpr size_t most = 1 << 20;
     httplib::Request req;
     req.method = method, req.path = path, req.headers = std::move(headers), req.body = body;
-    req.headers.emplace("User-Agent", "netbox-cxx");
+    req.headers.emplace("User-Agent", "netboxx");
     std::string answer;
     int status = 0;
     req.response_handler = [&](const httplib::Response& r) { return status = r.status, true; };
@@ -212,7 +212,7 @@ Started start(Db& db, const Provider& p, const std::string& next) {
 
 // GitHub has no id token: the code becomes a token, the token asks for the user and for the verified primary address.
 Answer github_answer(const Provider& p, const std::string& code, const std::string& verifier, const std::string& next) {
-    httplib::Headers json = {{"Accept", "application/json"}, {"User-Agent", "netbox-cxx"}};
+    httplib::Headers json = {{"Accept", "application/json"}, {"User-Agent", "netboxx"}};
     httplib::Headers post = json;
     post.emplace("Content-Type", "application/x-www-form-urlencoded");
     const Json tokens = json_object(request("https://github.com/login/oauth/access_token", p.ca_file, "POST", post,

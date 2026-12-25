@@ -1,4 +1,4 @@
-# Connection to netbox-cxx, and the models of its apps (dcim.models, ipam.models, ...) made from the server's catalog.
+# Connection to netboxx, and the models of its apps (dcim.models, ipam.models, ...) made from the server's catalog.
 # Every object is read through the server with the rights of the user who runs the script.
 import copy
 import importlib.abc

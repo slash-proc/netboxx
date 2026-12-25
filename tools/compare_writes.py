@@ -9,7 +9,7 @@ import argparse, collections, difflib, json, pathlib, re, shutil, socket, sqlite
 
 ap = argparse.ArgumentParser()
 ap.add_argument('what', choices=['record', 'check'])
-ap.add_argument('--binary', default='build/dev/netbox-cxx')
+ap.add_argument('--binary', default='build/dev/netboxx')
 ap.add_argument('--show', default='')
 ap.add_argument('--set', default='first', choices=['first', 'more', 'moves'], help='which steps: those built from the demo data, one of every other type, or modules on the move and split ports')
 opts = ap.parse_args()

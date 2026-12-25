@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A rack elevation in a browser: a free unit leads to the add form at that position, a device to its page; taken units have no add link.
-Not part of the test run: LANE=browser tools/light.sh python3 tests/browser_rack_click.py build/bin/netbox-cxx"""
+Not part of the test run: LANE=browser tools/light.sh python3 tests/browser_rack_click.py build/bin/netboxx"""
 import os, sys
 
 sys.path.insert(0, os.path.dirname(__file__) + "/../tools")

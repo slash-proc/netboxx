@@ -1,8 +1,8 @@
 """Sign-in with a real Keycloak 26.0 on the test host, reached through an ssh tunnel with the same port on both sides.
 
-Usage, from the copy's root, after build/bin/netbox-cxx is built and ssh to NBX_TEST_HOST (where Docker runs) works without a prompt:
+Usage, from the copy's root, after build/bin/netboxx is built and ssh to NBX_TEST_HOST (where Docker runs) works without a prompt:
 
-  python3 tests/real_oidc.py build/bin/netbox-cxx
+  python3 tests/real_oidc.py build/bin/netboxx
 
 The script does all of it: it writes the realm file (users alice, bob, carol; groups nbx-users and nbx-admins; client netbox
 with PKCE S256 and a groups claim), copies it to ~/nbx-oidc-test/realm on the test host and runs

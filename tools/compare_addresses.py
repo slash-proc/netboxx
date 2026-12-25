@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / 'tests'))
 import web  # noqa: E402  (tests/web.py: a server on a copy of the database, signed-in clients)
 
 ap = argparse.ArgumentParser()
-ap.add_argument('binary', nargs='?', default=str(ROOT / 'build/bin/netbox-cxx'))
+ap.add_argument('binary', nargs='?', default=str(ROOT / 'build/bin/netboxx'))
 ap.add_argument('--json', default='', help='also write the problems to this file')
 ap.add_argument('--threads', default=6, type=int)
 opts = ap.parse_args()

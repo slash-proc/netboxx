@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false}'>
 {% if exists("csrf") %}<meta name="csrf" content="{{ csrf }}">
-{% endif %}<title>{{ title }} · netbox-cxx</title>
+{% endif %}<title>{{ title }} · netboxx</title>
 <link rel="icon" href="{{ asset("icon.svg") }}">
 <link rel="stylesheet" href="{{ asset("app.css") }}">
 <link rel="stylesheet" href="{{ asset("forms.css") }}">
@@ -31,7 +31,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <button class="icon menu-button" type="button" data-menu aria-label="Menu" aria-expanded="false">☰</button>
-  <a class="brand" href="/"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 5h5c6 0 0 12 6 12h5"/><path d="M3 11h16"/><path d="M3 17h5c6 0 0-12 6-12h5"/></svg>netbox<b>cxx</b></a>
+  <a class="brand" href="/"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 5h5c6 0 0 12 6 12h5"/><path d="M3 11h16"/><path d="M3 17h5c6 0 0-12 6-12h5"/></svg>netbox<b>x</b></a>
   <form class="find" action="/search/" role="search">
     <input type="search" name="q" placeholder="Find a device, address, circuit…" aria-label="Search everything" autocomplete="off"
            hx-get="/search/" hx-trigger="input changed delay:200ms, search" hx-target="#found" hx-sync="this:replace">

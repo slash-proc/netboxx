@@ -494,7 +494,7 @@ Delivery deliver(WebhookSender::State& state, const Json& hook, const Json& cont
         httplib::Request req;
         req.method = method, req.path = to.path, req.body = body;
         for (const auto& [k, v] : headers) req.headers.emplace(k, v);
-        if (!req.has_header("User-Agent")) req.headers.emplace("User-Agent", "netbox-cxx");
+        if (!req.has_header("User-Agent")) req.headers.emplace("User-Agent", "netboxx");
         int status = 0;
         std::string answer, location;
         req.response_handler = [&](const httplib::Response& r) { return status = r.status, location = r.get_header_value("Location"), true; };

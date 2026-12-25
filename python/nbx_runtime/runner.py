@@ -1,4 +1,4 @@
-# Runs one custom script for netbox-cxx. The server starts it as: python3 -I runner.py, with its requests on file descriptor 3.
+# Runs one custom script for netboxx. The server starts it as: python3 -I runner.py, with its requests on file descriptor 3.
 import ast
 import json
 import os

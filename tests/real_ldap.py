@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Sign-in against a real OpenLDAP server (not part of the suite). Usage:
-  python3 tests/real_ldap.py build/bin/netbox-cxx [all|trusted|nested|unique|posix|wrongca]
+  python3 tests/real_ldap.py build/bin/netboxx [all|trusted|nested|unique|posix|wrongca]
 The script does all of it: it makes a CA and a server certificate (made up, in a new temp folder), copies them and the
 directory (people alice, bob, ann,lee, jörg, eve*(, dan, frank, carol; groups netbox-users, -admins, -active, netbox-inner)
 to ~/nbx-test-signin/ldap on the test host, starts Debian trixie slapd in container nbx-test-ldap (debian:trixie-slim, the

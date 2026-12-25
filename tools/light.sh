@@ -4,7 +4,7 @@
 # Only one command runs at a time; others wait. LANE=browser is a second lane, for one headless browser. Beyond the limit the command itself is killed, never other programs.
 # It refuses to start when less than 9 GB of memory is free.
 set -eu
-exec 7> "${XDG_RUNTIME_DIR:?}/netbox-cxx-${LANE:-light}.lock"
+exec 7> "${XDG_RUNTIME_DIR:?}/netboxx-${LANE:-light}.lock"
 flock 7  # not 9: build.sh holds its slot with that
 free=$(awk '/^MemAvailable/ {print int($2 / 1048576)}' /proc/meminfo)
 if [ "$free" -lt 9 ]; then echo "only $free GB of memory free: not starting" >&2; exit 75; fi

@@ -206,7 +206,7 @@ std::string bucket_get(const Bucket& b, const std::string& access, const std::st
     const Headers signed_headers{{"host", b.header}, {"x-amz-content-sha256", payload}, {"x-amz-date", when}};
     httplib::Request req;
     req.method = "GET", req.path = query.empty() ? path : path + "?" + query;
-    req.headers = {{"Host", b.header}, {"User-Agent", "netbox-cxx"}, {"x-amz-content-sha256", payload}, {"x-amz-date", when},
+    req.headers = {{"Host", b.header}, {"User-Agent", "netboxx"}, {"x-amz-content-sha256", payload}, {"x-amz-date", when},
                    {"Authorization", sign_v4(path, query, signed_headers, payload, access, secret, b.region, when)}};
     int status = 0;
     std::string body;

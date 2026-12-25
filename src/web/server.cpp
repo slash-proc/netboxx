@@ -237,7 +237,7 @@ using Response = httplib::Response;
 
 class Site {
 public:
-    explicit Site(ServerOptions o) : options_(std::move(o)), db_(options_.database, Db::Mode::ReadWrite), catalog_(options_.root + "/spec/connections.json", db_), peppers_(load_peppers(options_.database)), cookie_("netbox_cxx_" + std::to_string(settings().port)) {
+    explicit Site(ServerOptions o) : options_(std::move(o)), db_(options_.database, Db::Mode::ReadWrite), catalog_(options_.root + "/spec/connections.json", db_), peppers_(load_peppers(options_.database)), cookie_("netboxx_" + std::to_string(settings().port)) {
         prepare_database(db_);
         prepare_scripts_table(db_);
         prepare_events(db_);

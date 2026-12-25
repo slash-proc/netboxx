@@ -1,4 +1,4 @@
-"""`netbox-cxx script` saves under the same rules as the server: the hooks, types and protect links of the plugins that are on, the
+"""`netboxx script` saves under the same rules as the server: the hooks, types and protect links of the plugins that are on, the
 settings' validation rules and the validator classes. A plugin that cannot be loaded stops the script; setting a password needs none of this."""
 import json, os, sqlite3, subprocess, sys, tempfile
 import web

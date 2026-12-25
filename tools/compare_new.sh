@@ -7,8 +7,8 @@ cd "$(dirname "$0")/.."
 dir=$(mktemp -d)
 port=${PORT:-8002}  # 8001 is the one of compare_bulk.sh; PORT=8002 for another run
 export NBX_ADMIN_PASSWORD=Only-For-This-Check-1 NBX_ROOT=$PWD
-build/bin/netbox-cxx init "$dir/empty.sqlite" > /dev/null
-build/bin/netbox-cxx serve "$dir/empty.sqlite" "$port" > "$dir/log" 2>&1 & server=$!
+build/bin/netboxx init "$dir/empty.sqlite" > /dev/null
+build/bin/netboxx serve "$dir/empty.sqlite" "$port" > "$dir/log" 2>&1 & server=$!
 trap 'kill $server' EXIT
 for _ in $(seq 100); do curl -s -o /dev/null http://127.0.0.1:$port/login/ && break; sleep 0.1; done
 flock reference/ref.lock python3 tools/compare_new.py --port "$port" "$@"

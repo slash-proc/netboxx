@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Every kind of page in light and dark, measured in a real browser: text contrast, backgrounds that do not change with the mode,
 anything wider than the window, and pictures. Not part of the test run:
-LANE=browser tools/light.sh python3 tests/browser_looks.py build/bin/netbox-cxx FOLDER [--os dark|light] [--part I/N] [--size 1400x1000]
+LANE=browser tools/light.sh python3 tests/browser_looks.py build/bin/netboxx FOLDER [--os dark|light] [--part I/N] [--size 1400x1000]
 --os is what the computer prefers (used where no choice is kept yet); the choice is made with a cookie, as the button does."""
 import argparse, json, os, pathlib, sys
 

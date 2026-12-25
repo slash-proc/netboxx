@@ -1,9 +1,9 @@
 #!/bin/sh
 # The only way to build and test. Spreads the work over two computers and never overloads either:
-#   tools/build.sh build [target...]     compile; the program ends up in build/bin/netbox-cxx
+#   tools/build.sh build [target...]     compile; the program ends up in build/bin/netboxx
 #   tools/build.sh test [ctest options]  compile and run the tests, for example: test -R filters
 #   tools/build.sh release               the optimised program with all its files, ready to be copied, in build/stage (for tools/install.sh)
-#   tools/build.sh run COMMAND...        something else that is heavy, in the source folder; the program is build/dev/netbox-cxx there
+#   tools/build.sh run COMMAND...        something else that is heavy, in the source folder; the program is build/dev/netboxx there
 #   tools/build.sh status                who is building where
 # Slots, handed out in this order; when all are taken, you wait:
 #   main-1, main-2   on the remote build host, in Docker: 6 cores and 8 GB each, and only once 12 GB of memory are free there and it is not busy with other work
@@ -11,14 +11,14 @@
 #                    and the average load is not above 12; further jobs start only below that load, so it steps back for other work. Only when the
 #                    remote host has been busy for 20 seconds
 # WHERE=main or WHERE=laptop insists on one of them. The limits are enforced by Docker and systemd, not by good manners.
-# On the remote host everything is in ~/netbox-cxx-build and the image netbox-cxx-build.
+# On the remote host everything is in ~/netboxx-build and the image netboxx-build.
 # The remote host is optional: HOST=name, or its name in build/host. Without one everything runs here.
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 host=${HOST:-$(cat "${here%/build/copies/*}/build/host" 2>/dev/null || true)}
 name=$(basename "$here")
-there=netbox-cxx-build
-slots=${XDG_RUNTIME_DIR:?}/netbox-cxx-slots
+there=netboxx-build
+slots=${XDG_RUNTIME_DIR:?}/netboxx-slots
 mkdir -p "$slots"
 what=${1:?build, test, release, run or status}; shift
 case ${WHERE:-} in ''|main|main-[12]|laptop) ;; *) echo "WHERE is main or laptop, not $WHERE" >&2; exit 2 ;; esac
@@ -54,7 +54,7 @@ echo "[$slot]" >&2
 quote() { for a; do printf " '%s'" "$(printf %s "$a" | sed "s/'/'\\\\''/g")"; done; }
 steps() {  # $1: compile jobs, $2: test jobs, $3: further cmake options
   prepare="cmake -S . -B build/dev -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS_DEBUG=-O1 $3 > /dev/null"
-  keep='mkdir -p build/bin && if [ -e build/dev/netbox-cxx ]; then cp -f build/dev/netbox-cxx build/bin/.new && mv build/bin/.new build/bin/netbox-cxx; fi'
+  keep='mkdir -p build/bin && if [ -e build/dev/netboxx ]; then cp -f build/dev/netboxx build/bin/.new && mv build/bin/.new build/bin/netboxx; fi'
 }
 case $slot in
   laptop)
@@ -66,7 +66,7 @@ esac
 case $what in
   build) inside="$prepare && ninja -C build/dev -j$compile${1:+$(quote "$@")} && $keep" ;;
   test)  inside="$prepare && ninja -C build/dev -j$compile && $keep && ctest --test-dir build/dev -j$tests --output-on-failure${1:+$(quote "$@")}" ;;
-  release) inside="cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release $sqlite > /dev/null && ninja -C build/release -j$compile netbox-cxx && cmake --install build/release --prefix build/stage --strip > /dev/null" ;;
+  release) inside="cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release $sqlite > /dev/null && ninja -C build/release -j$compile netboxx && cmake --install build/release --prefix build/stage --strip > /dev/null" ;;
   run)   inside=$(quote "$@") ;;
   *)     echo "unknown: $what" >&2; exit 2 ;;
 esac
@@ -84,7 +84,7 @@ until room; do
 done
 
 say "mkdir -p $there/$name/build $there/$name/reference $there/shared/reference $there/ccache"
-say "docker image inspect netbox-cxx-build > /dev/null 2>&1" || say "docker build -q -t netbox-cxx-build -" <<'IMAGE'
+say "docker image inspect netboxx-build > /dev/null 2>&1" || say "docker build -q -t netboxx-build -" <<'IMAGE'
 FROM ubuntu:26.04
 RUN apt-get update -q && apt-get install -qy --no-install-recommends g++ cmake ninja-build libssl-dev python3 ca-certificates curl git ccache unzip && rm -rf /var/lib/apt/lists/*
 IMAGE
@@ -93,9 +93,9 @@ rsync -a --delete --exclude=/build --exclude=/reference --exclude=.git --exclude
 [ ! -d "$here/reference" ] || rsync -a --exclude='*.pepper' --exclude='play.sqlite*' --exclude=demo-app "$here/reference/" "$host:$there/shared/reference/"
 status=0
 # A container left over from a broken connection still holds the slot's name: it goes first.
-printf '%s\n' "$inside" | say "docker rm -f netbox-cxx-$slot > /dev/null 2>&1; docker run --rm -i --init --name netbox-cxx-$slot --user \$(id -u):\$(id -g) \
+printf '%s\n' "$inside" | say "docker rm -f netboxx-$slot > /dev/null 2>&1; docker run --rm -i --init --name netboxx-$slot --user \$(id -u):\$(id -g) \
   --cpus 6 --cpu-shares 128 --memory 8g --memory-swap 8g --pids-limit 600 \
-  -e NBX_SLOT=$slot -e HOME=/ccache -e CCACHE_DIR=/ccache -e CCACHE_BASEDIR=/src -v \$HOME/$there/ccache:/ccache -v \$HOME/$there/$name:/src -v \$HOME/$there/shared/reference:/src/reference -w /src netbox-cxx-build sh" || status=$?
+  -e NBX_SLOT=$slot -e HOME=/ccache -e CCACHE_DIR=/ccache -e CCACHE_BASEDIR=/src -v \$HOME/$there/ccache:/ccache -v \$HOME/$there/$name:/src -v \$HOME/$there/shared/reference:/src/reference -w /src netboxx-build sh" || status=$?
 if [ "$what" = release ] && [ $status = 0 ]; then mkdir -p build/stage; rsync -a "$host:$there/$name/build/stage/" build/stage/; fi
-if [ "$what" != run ] && [ "$what" != release ]; then mkdir -p build/bin; rsync -az "$host:$there/$name/build/bin/netbox-cxx" build/bin/netbox-cxx 2>/dev/null || true; fi
+if [ "$what" != run ] && [ "$what" != release ]; then mkdir -p build/bin; rsync -az "$host:$there/$name/build/bin/netboxx" build/bin/netboxx 2>/dev/null || true; fi
 exit $status

@@ -1,4 +1,4 @@
-netbox-cxx is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+netboxx is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
 See LICENSE for the full AGPL-3.0 license text.
 
 ---
@@ -12,7 +12,7 @@ and security.
 
 For more information, please see https://github.com/netbox-community/netbox.
 
-netbox-cxx is an independent C++ port derived from NetBox. Files under spec/ and
+netboxx is an independent C++ port derived from NetBox. Files under spec/ and
 generated/ are produced from NetBox definitions and have been modified from the original
 (see LICENSE-APACHE for the Apache License 2.0 text).
 It is not affiliated with or endorsed by the NetBox project.

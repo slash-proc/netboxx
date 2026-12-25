@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign in · netbox-cxx</title>
+<title>Sign in · netboxx</title>
 <link rel="stylesheet" href="{{ asset("app.css") }}">
 <script src="{{ asset("theme.js") }}"></script>
 </head>
 <body class="door hue-coral">
 <main>
-  <h1 class="brand"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 5h5c6 0 0 12 6 12h5"/><path d="M3 11h16"/><path d="M3 17h5c6 0 0-12 6-12h5"/></svg>netbox<b>cxx</b></h1>
+  <h1 class="brand"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 5h5c6 0 0 12 6 12h5"/><path d="M3 11h16"/><path d="M3 17h5c6 0 0-12 6-12h5"/></svg>netbox<b>x</b></h1>
   {% if banner != "" %}<p class="banner">{{ banner }}</p>{% endif %}
   {% if error != "" and not form %}<p class="wrong" role="alert">{{ error }}</p>{% endif %}
   {% if form %}<form method="post" action="/login/" class="card">

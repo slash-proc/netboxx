@@ -24,7 +24,7 @@ using namespace nbx;
 static std::string root() {
     if (const char* given = std::getenv("NBX_ROOT")) return given;
     if (std::filesystem::exists("spec/connections.json")) return ".";
-    return (std::filesystem::read_symlink("/proc/self/exe").parent_path().parent_path() / "share/netbox-cxx").string();
+    return (std::filesystem::read_symlink("/proc/self/exe").parent_path().parent_path() / "share/netboxx").string();
 }
 
 // What a process that changes objects needs, the server and `script` alike, so that neither saves what the other refuses: the
@@ -152,7 +152,7 @@ int main(int argc, char** argv) {
             return 1;
         }
     }
-    std::println(stderr, R"(netbox-cxx, tracks NetBox {}
+    std::println(stderr, R"(netboxx, tracks NetBox {}
 
   init <database> [name]                  make a new database with an administrator (admin)
   serve <database> [port] [settings]      start the server

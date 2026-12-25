@@ -2,7 +2,7 @@
 """The map of netbox_topology_views in a real browser. A small network, dark and light: nodes are drawn, the panel, search and
 card work, a dragged node is saved. A network of 60 devices: menu, filters, panel, hover, card, search, dragging that lasts
 over a reload, PNG and draw.io, full screen, the options and images pages. Nothing in the console; pictures. Not part of the test run:
-LANE=browser tools/light.sh python3 tests/browser_topology.py build/bin/netbox-cxx FOLDER"""
+LANE=browser tools/light.sh python3 tests/browser_topology.py build/bin/netboxx FOLDER"""
 import base64, json, os, pathlib, sys, time, xml.dom.minidom
 
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.abspath(__file__)) + "/../tools"]

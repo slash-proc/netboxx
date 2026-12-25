@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Light mode has to stay when following links, even in a browser that keeps nothing for scripts and on a computer set to dark.
-Not part of the test run: LANE=browser tools/light.sh python3 tests/browser_theme.py build/bin/netbox-cxx"""
+Not part of the test run: LANE=browser tools/light.sh python3 tests/browser_theme.py build/bin/netboxx"""
 import os, sys
 
 sys.path.insert(0, os.path.dirname(__file__) + "/../tools")

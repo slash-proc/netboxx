@@ -171,6 +171,6 @@ bool account(Visit& v) {
     return account_page(v, 200, "/user/profile/", "account_profile.html"), true;
 }
 
-std::string theme_cookie() { return "netbox_cxx_theme_" + std::to_string(settings().port); }
+std::string theme_cookie() { return "netboxx_theme_" + std::to_string(settings().port); }
 
 }  // namespace nbx

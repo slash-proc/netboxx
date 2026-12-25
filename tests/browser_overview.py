@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The overview and the personal pages in a real browser: dragging with the mouse, moving with the keyboard, and pictures of every page in dark and light.
-Not part of the test run: LANE=browser tools/light.sh python3 tests/browser_overview.py build/bin/netbox-cxx FOLDER"""
+Not part of the test run: LANE=browser tools/light.sh python3 tests/browser_overview.py build/bin/netboxx FOLDER"""
 import json, os, pathlib, re, sys
 
 sys.path.insert(0, os.path.dirname(__file__) + "/../tools")

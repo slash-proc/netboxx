@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Adding a tunnel with one end on a device and one on a virtual machine, the whole way in a browser: the choices follow the type.
-Not part of the test run: LANE=browser tools/light.sh python3 tests/browser_tunnel.py build/bin/netbox-cxx"""
+Not part of the test run: LANE=browser tools/light.sh python3 tests/browser_tunnel.py build/bin/netboxx"""
 import os, sys
 
 sys.path.insert(0, os.path.dirname(__file__) + "/../tools")

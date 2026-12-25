@@ -151,7 +151,7 @@ Json fetch(const std::string& url, int timeout) {
         });
         httplib::Request req;
         req.method = "GET", req.path = to.path;
-        req.headers = {{"User-Agent", "netbox-cxx"}, {"Accept", "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9"}};
+        req.headers = {{"User-Agent", "netboxx"}, {"Accept", "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9"}};
         if (to.has_user) req.headers.insert(httplib::make_basic_authentication_header(to.user, to.password));
         int status = 0;
         std::string body, location;

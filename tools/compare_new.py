@@ -14,7 +14,7 @@ opts = ap.parse_args()
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REF, OURS = 'http://127.0.0.1:18000', f'http://127.0.0.1:{opts.port}'
 env = dict(line.split('=', 1) for line in (ROOT / 'dev/netbox-ref/.env').read_text().split())
-BIN = ROOT / 'build/bin/netbox-cxx'
+BIN = ROOT / 'build/bin/netboxx'
 # Values for fields whose type alone is not enough.
 OPTIONAL = {'encryption', 'authentication_algorithm', 'protocol', 'mode'}  # optional, but one of them is needed; protocol goes with ports, mode is needed for IKE v1
 LISTS = {'object_types': ['dcim.site'], 'event_types': ['object_created'], 'actions': ['view'], 'columns': ['id'], 'extra_choices': [['cmp', 'Cmp']], 'choice_colors': {}}

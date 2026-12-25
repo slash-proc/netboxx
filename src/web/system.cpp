@@ -61,7 +61,7 @@ std::vector<Json> queue_list(Store& s, const std::string& base) {
 }
 Json worker(Store& s, const std::string& base) {
     const Json r = s.db.query("SELECT count(*) FILTER (WHERE status = 'completed') AS done, count(*) FILTER (WHERE status IN ('errored', 'failed')) AS failed, count(*) FILTER (WHERE status = 'running') AS busy, coalesce(sum(execution_time), 0) AS took FROM core_job").at(0);
-    return {{"name", "netbox-cxx"}, {"url", base + "/api/core/background-workers/netbox-cxx/"}, {"state", r["busy"] > 0 ? "busy" : "idle"}, {"birth_date", time_for_api(started)}, {"queue_names", {"high", "default", "low"}}, {"pid", std::to_string(::getpid())},
+    return {{"name", "netboxx"}, {"url", base + "/api/core/background-workers/netboxx/"}, {"state", r["busy"] > 0 ? "busy" : "idle"}, {"birth_date", time_for_api(started)}, {"queue_names", {"high", "default", "low"}}, {"pid", std::to_string(::getpid())},
             {"successful_job_count", r["done"]}, {"failed_job_count", r["failed"]}, {"total_working_time", r["took"].get<std::int64_t>() / 1000000}};
 }
 Json task(Store& s, const Json& j, const std::string& base) {
@@ -71,7 +71,7 @@ Json task(Store& s, const Json& j, const std::string& base) {
     const int limit = of && of->key == "extras.script" ? settings().script_time_limit : 300;  // NetBox's SCRIPT_TIMEOUT, RQ_DEFAULT_TIMEOUT
     return {{"id", j["job_id"]}, {"url", base + "/api/core/background-tasks/" + j["job_id"].get<std::string>() + "/"}, {"description", j["name"]}, {"origin", j["queue_name"]}, {"func_name", j["name"]}, {"args", Json::array()},
             {"kwargs", of ? Json{{"object_type", of->key}, {"object_id", j["object_id"].dump()}} : Json::object()}, {"result", ""}, {"timeout", limit}, {"result_ttl", nullptr}, {"created_at", time(j["created"])}, {"enqueued_at", time(j["created"])},
-            {"started_at", time(j["started"])}, {"ended_at", time(j["completed"])}, {"worker_name", status == "running" ? "netbox-cxx" : ""}, {"position", nullptr},
+            {"started_at", time(j["started"])}, {"ended_at", time(j["completed"])}, {"worker_name", status == "running" ? "netboxx" : ""}, {"position", nullptr},
             {"status", status == "completed" ? "finished" : status == "errored" || status == "failed" ? "failed" : status == "running" ? "started" : status == "scheduled" ? "scheduled" : "queued"}, {"meta", Json::object()}, {"last_heartbeat", nullptr},
             {"is_finished", status == "completed"}, {"is_queued", status == "pending"}, {"is_failed", status == "errored" || status == "failed"}, {"is_started", status == "running"}, {"is_deferred", false}, {"is_canceled", false}, {"is_scheduled", status == "scheduled"}, {"is_stopped", false}};
 }
@@ -98,7 +98,7 @@ std::optional<Reply> api(ApiCall& c) {
     if (path == "/api/core/background-queues/") return paged(c.req, path, 3, [&](auto limit, auto offset) { auto all = queue_list(c.store, c.req.base); all.erase(all.begin(), all.begin() + std::min<std::ptrdiff_t>(offset, 3)); if (std::int64_t(all.size()) > limit) all.resize(size_t(limit)); return all; });
     if (list == "/api/core/background-queues/") { for (const Json& q : queue_list(c.store, c.req.base)) if (q["name"] == name) return Reply{200, q}; }
     if (path == "/api/core/background-workers/") return paged(c.req, path, 1, [&](auto, auto offset) { return offset ? std::vector<Json>{} : std::vector<Json>{worker(c.store, c.req.base)}; });
-    if (list == "/api/core/background-workers/" && name == "netbox-cxx") return Reply{200, worker(c.store, c.req.base)};
+    if (list == "/api/core/background-workers/" && name == "netboxx") return Reply{200, worker(c.store, c.req.base)};
     if (path == "/api/core/background-tasks/") return paged(c.req, path, c.store.db.scalar("SELECT count(*) FROM core_job"), [&](auto limit, auto offset) {
         std::vector<Json> out;
         for (const Json& j : c.store.db.query("SELECT * FROM core_job ORDER BY id DESC LIMIT ?1 OFFSET ?2", {limit, offset})) out.push_back(task(c.store, j, c.req.base));
@@ -120,7 +120,7 @@ void system_page(Visit& v) {
         for (const auto& p : params()) config[std::string(p.name)] = s.config.at(p.name);
         Json schema = Json::object();
         for (const Json& t : s.db.query("SELECT name, sql FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")) schema[t["name"].get<std::string>()] = t["sql"];
-        const Json out{{"netbox_release", netbox_version}, {"software", "netbox-cxx"}, {"sqlite_version", sqlite}, {"database_size", database}, {"config", config}, {"objects", all}, {"db_schema", schema}};
+        const Json out{{"netbox_release", netbox_version}, {"software", "netboxx"}, {"sqlite_version", sqlite}, {"database_size", database}, {"config", config}, {"objects", all}, {"db_schema", schema}};
         return v.send(out.dump(4, ' ', false, Json::error_handler_t::replace), "application/json", "netbox.json");
     }
     Json groups = Json::array();

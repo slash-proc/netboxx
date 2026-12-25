@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Quick add and the Markdown preview, the whole way in a browser: a region made in a dialog beside the site form, then a site with a preview.
-Not part of the test run: LANE=browser tools/light.sh python3 tests/browser_quick.py build/bin/netbox-cxx"""
+Not part of the test run: LANE=browser tools/light.sh python3 tests/browser_quick.py build/bin/netboxx"""
 import os, sys
 
 sys.path.insert(0, os.path.dirname(__file__) + "/../tools")
@@ -63,7 +63,7 @@ with web.Site(sys.argv[1]) as s, browser.Browser() as b:
     p.wait("() => !!document.querySelector('dialog.quick-dialog[open] [name=name]')")
     p.write("Piemonte")
     p.js("() => { window.kept = 1; }")
-    b.ask("storage.deleteCookies", filter={"name": f"netbox_cxx_{s.port}"}, partition={"type": "storageKey", "userContext": p.user})
+    b.ask("storage.deleteCookies", filter={"name": f"netboxx_{s.port}"}, partition={"type": "storageKey", "userContext": p.user})
     p.click("Save", within="dialog.quick-dialog")
     p.wait("() => !!document.querySelector('dialog.quick-dialog [data-alert]')")
     yes(p.js("() => document.querySelector('dialog.quick-dialog [data-alert]').innerText.startsWith('You are signed out.')"), "the message is seen in the dialog")
@@ -81,7 +81,7 @@ with web.Site(sys.argv[1]) as s, browser.Browser() as b:
     p.open("/dcim/sites/add/")
     p.js("() => { document.querySelector('form.edit [name=comments]').focus(); }")
     p.write("Kept **text**")
-    b.ask("storage.deleteCookies", filter={"name": f"netbox_cxx_{s.port}"}, partition={"type": "storageKey", "userContext": p.user})
+    b.ask("storage.deleteCookies", filter={"name": f"netboxx_{s.port}"}, partition={"type": "storageKey", "userContext": p.user})
     p.click("Preview")
     p.wait("() => !!document.querySelector('.md-preview [data-alert]')")
     yes(p.js("() => document.querySelector('.md-preview [data-alert]').innerText.startsWith('You are signed out.')"), "the preview says so")

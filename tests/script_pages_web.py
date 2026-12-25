@@ -93,7 +93,7 @@ class Multi(Script):
     status = ChoiceVar(choices=SiteStatusChoices, required=False)
 
     def run(self, data, commit):
-        self.log_info("**bold** <b>x</b>")
+        self.log_info("**bold** <b>raw</b>")
         return "done"
 '''
 
@@ -199,7 +199,7 @@ with web.Site(sys.argv[1], conf="scripts = on\n") as s:
     same(wait_for(s.db, multi_run, ("completed", "errored"))[0], "completed", "the run with a list completes")
     status, text = s.ask("GET", f"/extras/scripts/results/{multi_run}/")
     yes("<strong>bold</strong>" in text, "a log message is Markdown")
-    yes("<b>x</b>" not in text and "&lt;b&gt;x&lt;/b&gt;" in text, "raw HTML in a log message is text")
+    yes("<b>raw</b>" not in text and "&lt;b&gt;raw&lt;/b&gt;" in text, "raw HTML in a log message is text")
     status, text = s.ask("GET", f"/extras/scripts/results/{multi_run}/output/")
     same(status, 200, "the output of a run is a download")
 

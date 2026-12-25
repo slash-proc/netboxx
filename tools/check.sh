@@ -3,7 +3,7 @@
 set -u
 cd "$(dirname "$0")/.."
 [ -e reference/demo.sqlite ] || { echo "$0: reference/demo.sqlite is missing: it is data from the reference NetBox (dev/netbox-ref/ref.sh, tools/import_reference.py), not part of the repository" >&2; exit 2; }
-binary=${BINARY:-build/netbox-cxx}
+binary=${BINARY:-build/netboxx}
 port=8001
 dir=$(mktemp -d)
 cp reference/demo.sqlite "$dir/demo.sqlite"

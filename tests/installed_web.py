@@ -4,8 +4,8 @@ from web import same, yes
 
 with tempfile.TemporaryDirectory() as folder:
     subprocess.run(["cmake", "--install", os.path.dirname(os.path.abspath(sys.argv[1])), "--prefix", folder], check=True, stdout=subprocess.DEVNULL)
-    os.environ["NBX_ROOT"] = folder + "/share/netbox-cxx"
-    with web.Site(folder + "/bin/netbox-cxx") as s:
+    os.environ["NBX_ROOT"] = folder + "/share/netboxx"
+    with web.Site(folder + "/bin/netboxx") as s:
         status, html = s.page("/dcim/sites/import/")
         yes(status == 200 and "time_zone" in html, "import knows its columns")
         ids = [s.add("/api/dcim/sites/", {"name": n, "slug": n}) for n in ("a", "b")]

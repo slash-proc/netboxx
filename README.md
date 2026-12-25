@@ -1,11 +1,13 @@
-# netbox-cxx
+# netboxx
 
-**netbox-cxx** is an independent C++23 port of [NetBox](https://github.com/netbox-community/netbox), tracking **NetBox 4.7.7** as a single native binary backed by an embedded SQLite database.
+Formerly netbox-cxx; `tools/install.sh` moves an installation of that name over, data included.
+
+**netboxx** is an independent C++23 port of [NetBox](https://github.com/netbox-community/netbox), tracking **NetBox 4.7.7** as a single native binary backed by an embedded SQLite database.
 
 Like NetBox, it is a source of truth for network infrastructure: DCIM (sites, racks, devices, cables, interfaces, power, cooling), IPAM (aggregates, prefixes, IP addresses, VRFs, VLANs, ASNs), circuits, VPNs, virtualization, wireless, tenancy, and change tracking. It runs without PostgreSQL or Redis, and needs Python only if you switch on custom scripts.
 
 > [!NOTE]
-> `netbox-cxx` is an independent project derived from NetBox definitions and is not affiliated with or endorsed by the NetBox project.
+> `netboxx` is an independent project derived from NetBox definitions and is not affiliated with or endorsed by the NetBox project.
 
 ## Features
 
@@ -36,9 +38,9 @@ Developed and tested on Linux.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j4 --target netbox-cxx
-./build/netbox-cxx init netbox.sqlite
-./build/netbox-cxx serve netbox.sqlite 8001
+cmake --build build -j4 --target netboxx
+./build/netboxx init netbox.sqlite
+./build/netboxx serve netbox.sqlite 8001
 ```
 
 `init` creates the administrator `admin` and prints a made-up password, or uses the one in `NBX_ADMIN_PASSWORD`. Then open `http://127.0.0.1:8001/`.
@@ -51,17 +53,17 @@ cmake --build build -j4 --target netbox-cxx
 tools/install.sh 8080
 ```
 
-This builds, installs to `~/.local/share/netbox-cxx/` and starts a `systemd --user` service. Run it again to update: your data stays, and a copy is saved first (the last five are kept). It also needs Ninja, and waits until 12 GB of memory are free, because it builds with limits that keep the computer usable.
+This builds, installs to `~/.local/share/netboxx/` and starts a `systemd --user` service. Run it again to update: your data stays, and a copy is saved first (the last five are kept). It also needs Ninja, and waits until 12 GB of memory are free, because it builds with limits that keep the computer usable.
 
 ## Running it
 
 ```text
-netbox-cxx init <database> [name]                 make a new database with an administrator
-netbox-cxx serve <database> [port] [settings]     start the server
-netbox-cxx backup <database> <file>               copy all the files below, also while the server runs
-netbox-cxx password <database> <user>             set a new password
-netbox-cxx script <database> <file> <class> ...   run a custom script
-netbox-cxx                                        list all commands and server settings
+netboxx init <database> [name]                 make a new database with an administrator
+netboxx serve <database> [port] [settings]     start the server
+netboxx backup <database> <file>               copy all the files below, also while the server runs
+netboxx password <database> <user>             set a new password
+netboxx script <database> <file> <class> ...   run a custom script
+netboxx                                        list all commands and server settings
 ```
 
 | File | |
@@ -223,6 +225,6 @@ ctest --test-dir build --output-on-failure
 
 ## License
 
-`netbox-cxx` is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**, see [LICENSE](LICENSE).
+`netboxx` is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**, see [LICENSE](LICENSE).
 
 Portions derived from NetBox, including the definitions and generated files under `spec/` and `generated/`, remain subject to the **Apache License 2.0**, see [LICENSE-APACHE](LICENSE-APACHE) and [NOTICE](NOTICE).

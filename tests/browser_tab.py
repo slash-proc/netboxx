@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Going through a long form with the Tab key: no field comes to rest behind the bar with the buttons, which stays in the window.
-Not part of the test run: LANE=browser tools/light.sh python3 tests/browser_tab.py build/bin/netbox-cxx"""
+Not part of the test run: LANE=browser tools/light.sh python3 tests/browser_tab.py build/bin/netboxx"""
 import os, sys
 
 sys.path.insert(0, os.path.dirname(__file__) + "/../tools")
