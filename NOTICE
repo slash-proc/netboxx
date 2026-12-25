@@ -16,3 +16,48 @@ netbox-cxx is an independent C++ port derived from NetBox. Files under spec/ and
 generated/ are produced from NetBox definitions and have been modified from the original
 (see LICENSE-APACHE for the Apache License 2.0 text).
 It is not affiliated with or endorsed by the NetBox project.
+
+---
+
+Third-party software
+
+Fetched when the program is first configured and built into it:
+
+- SQLite 3.55.0, public domain
+- Luau 0.751, MIT License, Copyright (c) 2019-2026 Roblox Corporation
+- Lua, on which Luau is based, MIT License, Copyright (c) 1994-2019 Lua.org, PUC-Rio
+- JSON for Modern C++ 3.12.0, MIT License, Copyright (c) 2013-2025 Niels Lohmann
+- inja 3.5.0, MIT License, Copyright (c) 2018-2025 Lars Berscheid
+- cpp-httplib 0.72.0, MIT License, Copyright (c) 2026 Yuji Hirose
+
+The program also links to OpenSSL (Apache License 2.0) as installed on the system.
+
+Served to the browser:
+
+- htmx 2.0.11 (web/static/htmx.min.js), Zero-Clause BSD
+- vis-network 10.3.7 (plugins/netbox_topology_views/static/), Apache License 2.0 or MIT License,
+  Copyright (c) 2011-2017 Almende B.V. and (c) 2017-2019 visjs contributors
+- Hammer.JS 2.0.17-rc, contained in vis-network, MIT License, Copyright (c) hammerjs
+
+The plugin in plugins/netbox_topology_views/ is a port of netbox-topology-views 5.0.3
+(https://github.com/netbox-community/netbox-topology-views), by Mattijs Vanhaverbeke and contributors,
+Apache License 2.0. The pictures in its static/img/ are taken unchanged from the original and are licensed
+under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0), see static/img/LICENSE.
+
+The licence texts of Luau and Lua are installed as licenses/LICENSE-luau.txt and licenses/LICENSE-lua.txt.
+The Apache License 2.0 is in LICENSE-APACHE. The MIT License, for the parts above:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without
+limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.

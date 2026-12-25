@@ -44,6 +44,14 @@ int main(int, char** argv) {
         yes(good.is_number(), "a country from the list");
         same(bad.at("status"), 400, "a code that is not in the list");
         same(bad.at("body").at("__all__").dump().contains("Invalid choice (ZZ)"), true, "says which choice was refused");
+        // Colors are given to values the set has, its built-in list included
+        const auto colored = [&](const Json& set, Json colors) {
+            const Json out = b.change("extras.customfieldchoiceset", set, {{"choice_colors", colors}});
+            return out.is_null() ? std::string() : out.at("body").at("choice_colors").dump();
+        };
+        same(colored(countries, {{"FR", "red"}}), std::string(), "a color for a value of the list");
+        same(colored(both, {{"ZZ", "blue"}, {"DE", "teal"}}), std::string(), "and for an extra one");
+        yes(colored(countries, {{"XX", "red"}}).contains("Invalid value(s): XX."), "a list's set still refuses a value it does not have");
     } catch (const std::exception& e) {
         std::println(stderr, "STOPPED: {}", e.what());
         ++failures;

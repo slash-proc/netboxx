@@ -4,8 +4,11 @@
 #   ref.sh down    remove containers, network and data volume (images are kept)
 #   ref.sh demo    replace the database with NetBox's official demo data (admin password stays the one in .env)
 #   ref.sh status
+# Passwords and keys are in .env beside this file, which is not in the repository. Make it with four lines of your own:
+# DB_PASSWORD=, SECRET_KEY= (50 characters or more), API_TOKEN_PEPPER= (50 or more), ADMIN_PASSWORD=
 set -eu
 cd "$(dirname "$0")"
+[ -e .env ] || { echo "$0: $PWD/.env is missing; the top of this script says what goes in it" >&2; exit 2; }
 case "${1:-}" in
   up)     docker compose up -d ;;
   down)   docker compose down -v --remove-orphans ;;

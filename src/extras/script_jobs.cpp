@@ -13,6 +13,7 @@
 #include <stdexcept>
 
 #include "core/auth.hpp"
+#include "core/decimal.hpp"
 #include "core/ip.hpp"
 #include "core/query.hpp"
 #include "core/settings.hpp"
@@ -161,16 +162,19 @@ const Entry* object_entry(const Catalog& cat, const std::string& class_name) {
     return nullptr;
 }
 
-// A decimal as posted or sent: a sign, digits and an optional point, within max_digits and decimal_places when given.
+// A decimal as posted or sent, checked as Django's forms.DecimalField does it: by its digits and exponent.
 static std::string decimal_error(const Json& v, const Json& range) {
-    const std::string text = v.is_string() ? v.get<std::string>() : v.is_number() ? v.dump() : std::string();
-    if (!std::regex_match(text, std::regex(R"(-?[0-9]+(\.[0-9]+)?)"))) return "Enter a number.";
-    const auto point = text.find('.');
-    const std::size_t decimals = point == std::string::npos ? 0 : text.size() - point - 1;
-    const std::size_t digits = text.size() - (text[0] == '-' ? 1 : 0) - (point == std::string::npos ? 0 : 1);
-    if (range.contains("max_digits") && digits > range["max_digits"].get<std::size_t>()) return "Ensure that there are no more than " + range["max_digits"].dump() + " digits in total.";
-    if (range.contains("decimal_places") && decimals > range["decimal_places"].get<std::size_t>()) return "Ensure that there are no more than " + range["decimal_places"].dump() + " decimal places.";
-    const double x = std::stod(text);
+    const auto parts = decimal_parts(v);
+    if (!parts) return "Enter a number.";
+    const std::int64_t e = parts->exponent;
+    const std::int64_t digits = e >= 0 ? parts->length + (parts->zero ? 0 : e) : std::max(parts->length, -e), decimals = e >= 0 ? 0 : -e;
+    const auto too_many = [](std::int64_t most, const char* what, const char* rest) { return "Ensure that there are no more than " + std::to_string(most) + " " + what + (most == 1 ? "" : "s") + rest; };
+    const bool total = range.contains("max_digits"), places = range.contains("decimal_places");
+    const std::int64_t most = total ? range["max_digits"].get<std::int64_t>() : 0, after = places ? range["decimal_places"].get<std::int64_t>() : 0;
+    if (total && digits > most) return too_many(most, "digit", " in total.");
+    if (places && decimals > after) return too_many(after, "decimal place", ".");
+    if (total && places && digits - decimals > most - after) return too_many(most - after, "digit", " before the decimal point.");
+    const double x = std::strtod(parts->text.c_str(), nullptr);
     if (range.contains("min_value") && x < range["min_value"].get<double>()) return "Ensure this value is greater than or equal to " + range["min_value"].dump() + ".";
     if (range.contains("max_value") && x > range["max_value"].get<double>()) return "Ensure this value is less than or equal to " + range["max_value"].dump() + ".";
     return "";

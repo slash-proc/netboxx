@@ -2,6 +2,7 @@
 # compare_import.py with our server on an empty database. The reference must be running (dev/netbox-ref/ref.sh up, then demo).
 set -eu
 cd "$(dirname "$0")/.."
+[ -e dev/netbox-ref/.env ] || { echo "$0: needs the reference NetBox; see dev/netbox-ref/ref.sh" >&2; exit 2; }
 dir=$(mktemp -d)
 port=${PORT:-8002}  # 8001 is the one of compare_bulk.sh; PORT=8002 for another run
 export NBX_ADMIN_PASSWORD=Only-For-This-Check-1 NBX_ROOT=$PWD

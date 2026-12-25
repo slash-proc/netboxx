@@ -2,7 +2,7 @@
 match start nothing; a script that changes its object on every update stops at five runs; with scripts off the change is saved
 and its job says so; a user without the run right still gets the rule's run, but a form or API post with "rule" starts none;
 an inactive user's run is refused."""
-import sqlite3, sys, time
+import json, sqlite3, subprocess, sys, time
 import web
 from web import same, yes, done
 
@@ -56,6 +56,45 @@ def rows(db, sql, args=()):
 
 def count(db, sql, args=()):
     return rows(db, sql, args)[0][0]
+
+
+# Changes that are taken back again: only tried, or refused after the object was saved. Run from the command line, whose webhooks
+# stay in the queue (the server is not woken), so that what the rules were told can be read.
+UNDONE = '''from extras.scripts import Script
+from dcim.models import Site
+from extras.models import Tag
+
+
+def refused(f):
+    try:
+        f()
+    except Exception as e:
+        return str(e)
+
+
+class Undone(Script):
+    def run(self, data, commit):
+        alpha, beta, gamma, delta = (Site.objects.get(name=n) for n in ("Alpha", "Beta", "Gamma", "Delta"))
+        wrong = Tag.objects.get(slug="devices")
+        beta.description = "only checked"
+        beta.full_clean()
+        alpha.description = "kept"
+        alpha.save()
+        alpha.description, alpha.tags = "refused", [wrong]  # merged into the event of the change before, then refused
+        out = [refused(alpha.save)]
+        alpha = Site.objects.get(name="Alpha")
+        out.append(alpha.description)
+        alpha.tags = [Tag.objects.get(slug="sites")]
+        alpha.save()
+        delta.description, delta.tags = "refused", [wrong]
+        out.append(refused(delta.save))
+        out.append(refused(gamma.delete))  # a protection rule
+        gamma.status = "retired"
+        gamma.save()
+        gamma.delete()
+        out.append(Site.objects.filter(name="Gamma").count())
+        return out
+'''
 
 
 def wait_for(db, sql, args, ok, seconds=60):
@@ -138,5 +177,39 @@ with web.Site(sys.argv[1], conf="scripts = on\n") as s:
         same(count(off.db, "SELECT count(*) FROM core_job WHERE error = 'Custom scripts are off: set scripts to on in the settings.'"), 1,
              "with scripts off the rule's job says so")
         same(off.api("GET", f"/api/dcim/sites/{made}/")[1]["name"], "Off", "the change itself is saved")
+
+with web.Site(sys.argv[1], conf="scripts = on\n") as s:
+    for name in ("Alpha", "Beta", "Gamma", "Delta"):
+        s.add("/api/dcim/sites/", {"name": name, "slug": name.lower(), "status": "active"})
+    s.add("/api/extras/tags/", {"name": "Devices", "slug": "devices", "object_types": ["dcim.device"]})
+    s.add("/api/extras/tags/", {"name": "Sites", "slug": "sites"})
+    hook = s.add("/api/extras/webhooks/", {"name": "hook", "payload_url": "http://127.0.0.1:9/"})
+    s.add("/api/extras/event-rules/", {"name": "tell", "object_types": ["dcim.site"], "event_types": ["object_created", "object_updated", "object_deleted"],
+                                       "action_type": "webhook", "action_object_type": "extras.webhook", "action_object_id": hook})
+    con = sqlite3.connect(s.db, timeout=5)
+    con.execute("UPDATE core_configrevision SET active = 0")
+    con.execute("INSERT INTO core_configrevision (created, comment, data, active) VALUES (datetime('now'), '', ?, 1)",
+                (json.dumps({"PROTECTION_RULES": {"dcim.site": [{"status": {"eq": "retired"}}]}}),))
+    con.commit()
+    con.close()
+    path = s.folder.name + "/undone.py"
+    open(path, "w").write(UNDONE)
+    ran = subprocess.run([sys.argv[1], "script", s.db, path, "Undone", "--commit"], capture_output=True, text=True, timeout=120)
+    made = json.loads(ran.stdout)
+    same(made["status"], "completed", f"the script runs: {made} {ran.stderr}")
+    out = made["result"]
+    yes("cannot be assigned" in out[0] and "cannot be assigned" in out[2] and "protection rule" in out[3], f"the refusals: {out}")
+    same((out[1], out[4]), ("kept", 0), "a refused change leaves the row as it was, and the deletion allowed later happens")
+
+    told = [json.loads(r[0]) for r in rows(s.db, "SELECT context FROM nbx_webhook ORDER BY job_id")]
+    same(sorted((c["data"]["name"], c["event"]) for c in told), [("Alpha", "updated"), ("Gamma", "deleted")], "rules hear of what happened, not of what was taken back")
+    alpha = next((c for c in told if c["data"]["name"] == "Alpha"), None)
+    if alpha:
+        same((alpha["data"]["description"], alpha["snapshots"]["prechange"]["description"], alpha["snapshots"]["postchange"]["description"]), ("kept", "", "kept"), "as it ended up")
+        ids = alpha.get("object_change_ids", [])
+        same(rows(s.db, f"SELECT count(*) FROM core_objectchange WHERE id IN ({','.join('?' * len(ids))}) AND object_repr = 'Alpha'", ids)[0][0], len(ids), "with change records that exist")
+    logged = [json.loads(r[0]) for r in rows(s.db, "SELECT postchange_data FROM core_objectchange WHERE object_repr = 'Alpha' AND action = 'update' ORDER BY id")]
+    same([c["description"] for c in logged if c["description"] != "kept"], [], "no record of the refused change")
+    same(logged[-1]["tags"] if logged else None, ["Sites"], "the later tags are in the log")
 
 done()

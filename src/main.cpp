@@ -6,8 +6,11 @@
 #include <print>
 #include <string_view>
 
+#include "plugins/describe.hpp"
+#include "plugins/plugin.hpp"
 #include "core/auth.hpp"
 #include "core/housekeeping.hpp"
+#include "core/write.hpp"
 #include "core/meta.hpp"
 #include "core/settings.hpp"
 #include "core/setup.hpp"
@@ -22,6 +25,20 @@ static std::string root() {
     if (const char* given = std::getenv("NBX_ROOT")) return given;
     if (std::filesystem::exists("spec/connections.json")) return ".";
     return (std::filesystem::read_symlink("/proc/self/exe").parent_path().parent_path() / "share/netbox-cxx").string();
+}
+
+// What a process that changes objects needs, the server and `script` alike, so that neither saves what the other refuses: the
+// settings, the validator classes, and the plugins with their types, tables and hooks. Throws when a plugin cannot be loaded.
+static void set_up(const std::string& database, Settings given) {
+    use_settings(std::move(given));
+    use_python_validators(root(), database);
+    use_plugins(root(), database, settings());
+    describe_plugins();  // before anything reads the content types
+    if (!plugins().empty()) {
+        Db db(database, Db::Mode::ReadWrite);
+        prepare_plugin_tables(db);
+    }
+    use_plugin_hooks();
 }
 
 static int show_model(string_view key) {
@@ -96,7 +113,8 @@ int main(int argc, char** argv) {
     }
     if (cmd == "script" && argc > 4) {  // script <database> <file> <class> [--user NAME] [--data JSON] [--commit] [--time-limit SECONDS]
         try {
-            const Settings conf = read_settings(argv[2]);
+            set_up(argv[2], read_settings(argv[2]));
+            const Settings& conf = settings();
             if (!conf.scripts) throw std::runtime_error("Custom scripts are off: set scripts to on in the settings to run them.");
             std::string user = "admin", data = "{}";
             bool commit = false;
@@ -127,8 +145,7 @@ int main(int argc, char** argv) {
             const std::string third = argc > 3 ? argv[3] : "";
             const bool port = !third.empty() && third.find_first_not_of("0123456789") == std::string::npos;
             if (port) ::setenv("NBX_PORT", third.c_str(), 1);
-            use_settings(read_settings(argv[2], port ? argc > 4 ? argv[4] : "" : third));
-            use_python_validators(root(), argv[2]);
+            set_up(argv[2], read_settings(argv[2], port ? argc > 4 ? argv[4] : "" : third));
             return serve({.database = argv[2], .root = root()});
         } catch (const std::exception& e) {
             std::println(stderr, "{}", e.what());

@@ -82,6 +82,7 @@ void invalid(const std::string& field, const std::string& message) { throw Rejec
 void refuse(const std::string& message) { throw Rejected(400, {{"detail", message}}); }
 
 ClassValidator class_validator;
+PluginHooks plugin_hooks;
 void denied(const std::string& message) { throw Rejected(403, {{"detail", message}}); }
 
 bool Object::truthy(const char* column) const {
@@ -457,6 +458,8 @@ void Writer::custom_validators(Object& o, const char* setting) {
 
 void Writer::full_clean(Object& o) {
     const Entry& e = *o.e;
+    if (plugin_hooks)  // before the checks, so what a hook changed is checked too
+        if (const Json changed = plugin_hooks(*this, Hook::BeforeSave, o); !changed.is_null()) parse(o, changed, true);
     Json errors = Json::object();
     std::set<std::string> wrong;
     for (const Field& f : e.model->fields) {
@@ -582,6 +585,7 @@ void Writer::save(Object& o, bool logged) {
     if (logged) log(o, adding ? "create" : "update"), event(o, adding ? "object_created" : "object_updated");
     if (!adding) notify(o, "object_updated");
     if (rules.after_save) rules.after_save(*this, o);
+    if (plugin_hooks) plugin_hooks(*this, Hook::AfterSave, o);
     // Rules may have changed the row directly; keep counters and caches they touched.
     o.stored = s.get(e, o.id());
     o.row = o.stored;
@@ -659,7 +663,8 @@ void Writer::save_many(Object& o) {
 }
 
 std::int64_t Writer::create(const Entry& e, const Json& input) {
-    if (!s.viewer.can("add", e)) denied();
+    const bool free = std::exchange(unchecked, nullptr) == &e;  // this one only, not what rules and hooks change
+    if (!free && !s.viewer.can("add", e)) denied();
     if (const Rules& r = rules_for(e.key); !r.refusal.empty()) refuse(r.refusal);
     Object o = blank(e);
     parse(o, with_file_content(e, input), false);
@@ -667,7 +672,7 @@ std::int64_t Writer::create(const Entry& e, const Json& input) {
     full_clean(o);
     save(o);
     save_many(o);
-    if (!defer_check) check_allowed(e, o.id(), "add");
+    if (!defer_check && !free) check_allowed(e, o.id(), "add");
     return o.id();
 }
 
@@ -678,8 +683,9 @@ Json Writer::input_errors(const Entry& e, const Json& input) {
 }
 
 void Writer::update(const Entry& e, const Json& id, const Json& input, bool partial) {
-    if (!s.viewer.can("change", e)) denied();
-    if (s.allowed(e, id, "change").is_null()) throw Rejected(404, {{"detail", "No " + std::string(e.model->class_name) + " matches the given query."}});
+    const bool free = std::exchange(unchecked, nullptr) == &e;
+    if (!free && !s.viewer.can("change", e)) denied();
+    if ((free ? s.get(e, id) : s.allowed(e, id, "change")).is_null()) throw Rejected(404, {{"detail", "No " + std::string(e.model->class_name) + " matches the given query."}});
     if (const Rules& r = rules_for(e.key); !r.refusal.empty()) refuse(r.refusal);
     Object o = load(e, id);
     parse(o, with_file_content(e, input), partial);
@@ -687,12 +693,13 @@ void Writer::update(const Entry& e, const Json& id, const Json& input, bool part
     full_clean(o);
     save(o);
     save_many(o);
-    if (!defer_check) check_allowed(e, o.id(), "change");
+    if (!defer_check && !free) check_allowed(e, o.id(), "change");
 }
 
 void Writer::remove(const Entry& e, const Json& id) {
-    if (!s.viewer.can("delete", e)) denied();
-    if (s.allowed(e, id, "delete").is_null()) throw Rejected(404, {{"detail", "No " + std::string(e.model->class_name) + " matches the given query."}});
+    const bool free = std::exchange(unchecked, nullptr) == &e;
+    if (!free && !s.viewer.can("delete", e)) denied();
+    if ((free ? s.get(e, id) : s.allowed(e, id, "delete")).is_null()) throw Rejected(404, {{"detail", "No " + std::string(e.model->class_name) + " matches the given query."}});
     if (const Rules& r = rules_for(e.key); !r.refusal.empty() && !r.delete_only) refuse(r.refusal);
     erase(e, id);
 }
@@ -766,6 +773,8 @@ void Writer::erase(const Entry& root, const Json& root_id) {
     for (Object& o : objects) custom_validators(o, "PROTECTION_RULES");
     for (Object& o : objects)
         if (const Rules& r = rules_for(o.e->key); r.before_delete) r.before_delete(*this, o);
+    if (plugin_hooks)
+        for (Object& o : objects) plugin_hooks(*this, Hook::BeforeDelete, o);
 
     // Let go of the references that others hold, each with its own change record.
     for (const Release& r : releases) {
@@ -806,11 +815,10 @@ void Writer::erase(const Entry& root, const Json& root_id) {
     }
     for (Object& o : std::views::reverse(objects)) {
         const Entry& e = *o.e;
-        for (const App& app : apps())  // rows of join tables
-            for (const Model& m : app.models)
-                if (m.has(JoinTable))
-                    for (const Field& f : m.fields)
-                        if (f.target == e.key) db.query("DELETE FROM " + q(m.table) + " WHERE " + q(f.column) + " = ?1", {o.id()});
+        for (const auto& [key, other] : s.cat.entries())  // rows of join tables
+            if (other.model->has(JoinTable))
+                for (const Field& f : other.model->fields)
+                    if (f.target == e.key) db.query("DELETE FROM " + q(other.model->table) + " WHERE " + q(f.column) + " = ?1", {o.id()});
         if (has_feature(e, "tags")) db.query("DELETE FROM extras_taggeditem WHERE content_type_id = ?1 AND object_id = ?2", {e.content_type, o.id()});
         db.query("DELETE FROM " + q(e.model->table) + " WHERE " + q(e.pk->column) + " = ?1", {o.id()});
         s.forget(e, o.id());

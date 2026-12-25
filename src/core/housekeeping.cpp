@@ -73,11 +73,11 @@ Cleared keep_house(Db& db) {
 
 void back_up(const std::string& database, const std::string& to) {
     if (!fs::exists(database)) throw std::runtime_error("there is no database " + database);
-    for (const char* also : {"", ".pepper", ".conf", ".media", ".scripts", ".validators"})
+    for (const char* also : {"", ".pepper", ".conf", ".media", ".scripts", ".validators", ".plugins"})
         if (fs::exists(to + also)) throw std::runtime_error(to + also + " already exists");
     const auto files = [&] {
         if (fs::exists(database + ".media")) fs::copy(database + ".media", to + ".media", fs::copy_options::recursive | fs::copy_options::skip_existing);
-        for (const char* own : {".scripts", ".validators"})  // unlike uploads, these are replaced under the same name
+        for (const char* own : {".scripts", ".validators", ".plugins"})  // unlike uploads, these are replaced under the same name
             if (fs::exists(database + own)) fs::copy(database + own, to + own, fs::copy_options::recursive | fs::copy_options::overwrite_existing);
     };
     files();  // before, for those deleted meanwhile, and after, for new ones

@@ -68,8 +68,9 @@ Json task(Store& s, const Json& j, const std::string& base) {
     const std::string status = j["status"];
     const auto time = [](const Json& t) { return t.is_null() ? Json() : Json(time_for_api(t)); };
     const Entry* of = j["object_type_id"].is_null() ? nullptr : s.cat.by_content_type(j["object_type_id"]);
+    const int limit = of && of->key == "extras.script" ? settings().script_time_limit : 300;  // NetBox's SCRIPT_TIMEOUT, RQ_DEFAULT_TIMEOUT
     return {{"id", j["job_id"]}, {"url", base + "/api/core/background-tasks/" + j["job_id"].get<std::string>() + "/"}, {"description", j["name"]}, {"origin", j["queue_name"]}, {"func_name", j["name"]}, {"args", Json::array()},
-            {"kwargs", of ? Json{{"object_type", of->key}, {"object_id", j["object_id"].dump()}} : Json::object()}, {"result", ""}, {"timeout", 300}, {"result_ttl", nullptr}, {"created_at", time(j["created"])}, {"enqueued_at", time(j["created"])},
+            {"kwargs", of ? Json{{"object_type", of->key}, {"object_id", j["object_id"].dump()}} : Json::object()}, {"result", ""}, {"timeout", limit}, {"result_ttl", nullptr}, {"created_at", time(j["created"])}, {"enqueued_at", time(j["created"])},
             {"started_at", time(j["started"])}, {"ended_at", time(j["completed"])}, {"worker_name", status == "running" ? "netbox-cxx" : ""}, {"position", nullptr},
             {"status", status == "completed" ? "finished" : status == "errored" || status == "failed" ? "failed" : status == "running" ? "started" : status == "scheduled" ? "scheduled" : "queued"}, {"meta", Json::object()}, {"last_heartbeat", nullptr},
             {"is_finished", status == "completed"}, {"is_queued", status == "pending"}, {"is_failed", status == "errored" || status == "failed"}, {"is_started", status == "running"}, {"is_deferred", false}, {"is_canceled", false}, {"is_scheduled", status == "scheduled"}, {"is_stopped", false}};
@@ -84,12 +85,9 @@ Reply paged(const ApiRequest& r, const std::string& path, std::int64_t count, co
 
 std::optional<Reply> api(ApiCall& c) {
     const std::string& path = c.req.path;
-    // Python scripts and plugins cannot run here. Clients that look for them find none.
     if (path.starts_with("/api/extras/scripts/")) return scripts_api(c);
-    const bool none = path == "/api/plugins/" || path == "/api/plugins/installed-plugins/";
-    if (!none && !path.starts_with("/api/core/background-")) return {};
-    if (!none && !c.store.viewer.superuser) return Reply{403, {{"detail", "You do not have permission to perform this action."}}};
-    if (path == "/api/plugins/installed-plugins/" && !c.store.viewer.superuser) return Reply{403, {{"detail", "You do not have permission to perform this action."}}};
+    if (!path.starts_with("/api/core/background-")) return {};  // /api/plugins/ is in plugins.cpp
+    if (!c.store.viewer.superuser) return Reply{403, {{"detail", "You do not have permission to perform this action."}}};
     const auto [list, name] = split_id(path);
     const bool one_task = list == "/api/core/background-tasks/";
     const auto job = [&]() -> Json {
@@ -97,8 +95,6 @@ std::optional<Reply> api(ApiCall& c) {
         return rows.empty() ? Json() : rows[0];
     };
     if (c.req.method != "GET" && c.req.method != "HEAD") return Reply{405, {{"detail", "Method \"" + c.req.method + "\" not allowed."}}};
-    if (path == "/api/plugins/installed-plugins/") return Reply{200, Json::array()};
-    if (path == "/api/plugins/") return Reply{200, {{"installed-plugins", c.req.base + "/api/plugins/installed-plugins/"}}};
     if (path == "/api/core/background-queues/") return paged(c.req, path, 3, [&](auto limit, auto offset) { auto all = queue_list(c.store, c.req.base); all.erase(all.begin(), all.begin() + std::min<std::ptrdiff_t>(offset, 3)); if (std::int64_t(all.size()) > limit) all.resize(size_t(limit)); return all; });
     if (list == "/api/core/background-queues/") { for (const Json& q : queue_list(c.store, c.req.base)) if (q["name"] == name) return Reply{200, q}; }
     if (path == "/api/core/background-workers/") return paged(c.req, path, 1, [&](auto, auto offset) { return offset ? std::vector<Json>{} : std::vector<Json>{worker(c.store, c.req.base)}; });

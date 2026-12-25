@@ -5,9 +5,11 @@
 #include <format>
 #include <regex>
 
+#include "core/decimal.hpp"
 #include "core/ip.hpp"
 #include "core/settings.hpp"
 #include "core/write.hpp"
+#include "extras/value.hpp"
 
 namespace nbx {
 namespace {
@@ -71,22 +73,23 @@ Json text(const Json& def, const Json& v) {
     return s;
 }
 
+// DRF's DecimalField, with its messages in its order.
 Json decimal(const Json& def, const Json& v) {
-    std::string s = v.is_string() ? trim(v) : v.is_number() ? v.dump() : "";
-    static const std::regex form(R"([+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?)");
-    if (s.size() > 60 || !regex_fits(s, form)) bad("A valid number is required.");
-    if (s.contains('e') || s.contains('E')) s = std::format("{}", std::stod(s));
-    const auto point = s.find('.');
-    std::string whole = s.substr(0, point), part = point == std::string::npos ? "" : s.substr(point + 1);
-    std::erase_if(whole, [](char c) { return c == '+' || c == '-'; });
-    whole.erase(0, std::min(whole.find_first_not_of('0'), whole.size()));
-    if (def.contains("max_digits") && def.contains("decimal_places")) {
-        const int digits = def["max_digits"], places = def["decimal_places"];
-        if (int(whole.size() + part.size()) > digits) bad(std::format("Ensure that there are no more than {} digits in total.", digits));
-        if (int(part.size()) > places) bad(std::format("Ensure that there are no more than {} decimal places.", places));
-        if (int(whole.size()) > digits - places) bad(std::format("Ensure that there are no more than {} digits before the decimal point.", digits - places));
+    if (v.is_string()) {
+        const std::string given = trim(v);
+        if (given.empty() && def.value("null", false)) return nullptr;
+        if (given.size() > 1000) bad("String value too large.");
     }
-    const double d = std::stod(s);
+    const auto parts = decimal_parts(v);
+    if (!parts) bad("A valid number is required.");
+    if (def.contains("max_digits") && def.contains("decimal_places")) {
+        const std::int64_t digits = def["max_digits"], places = def["decimal_places"], length = parts->length, e = parts->exponent;
+        const std::int64_t total = e >= 0 ? length + e : std::max(length, -e), after = e >= 0 ? 0 : -e;
+        if (total > digits) bad(std::format("Ensure that there are no more than {} digits in total.", digits));
+        if (after > places) bad(std::format("Ensure that there are no more than {} decimal places.", places));
+        if (total - after > digits - places) bad(std::format("Ensure that there are no more than {} digits before the decimal point.", digits - places));
+    }
+    const double d = std::strtod(parts->text.c_str(), nullptr);
     within(def, d);
     return d == std::trunc(d) && std::abs(d) < 9e15 ? Json(std::int64_t(d)) : Json(d);
 }
@@ -228,6 +231,41 @@ Json content_type(Store& s, const Json& def, const Json& v) {
 Ids ids_of(const Json& list) { return {list.begin(), list.end()}; }
 
 }  // namespace
+
+std::optional<DecimalParts> decimal_parts(const Json& v) {
+    std::string s = v.is_string() ? trim(v) : v.is_number_float() ? py::float_text(v.get<double>()) : v.is_number() ? v.dump() : "";
+    std::erase(s, '_');  // Python's Decimal passes over them
+    size_t at = 0;
+    const auto digit = [&] { return at < s.size() && s[at] >= '0' && s[at] <= '9'; };
+    const auto sign = [&] { return at < s.size() && (s[at] == '+' || s[at] == '-') ? s[at++] : '+'; };
+    DecimalParts out;
+    std::int64_t length = 0, fraction = 0, exponent = 0;
+    bool any = false, point = false;
+    sign();
+    for (; digit() || (!point && at < s.size() && s[at] == '.'); ++at) {
+        if (s[at] == '.') {
+            point = true;
+            continue;
+        }
+        any = true, fraction += point;
+        if (s[at] != '0') out.zero = false;
+        length += !out.zero;
+    }
+    if (!any) return {};
+    if (at < s.size() && (s[at] == 'e' || s[at] == 'E')) {
+        ++at;
+        const bool minus = sign() == '-';
+        if (!digit()) return {};
+        for (; digit(); ++at) {
+            if (exponent > 99'999'999'999'999'999) return {};  // beyond Decimal's own limit
+            exponent = exponent * 10 + (s[at] - '0');
+        }
+        if (minus) exponent = -exponent;
+    }
+    if (at != s.size()) return {};
+    out.length = std::max<std::int64_t>(length, 1), out.exponent = exponent - fraction, out.text = std::move(s);
+    return out;
+}
 
 std::optional<std::string> mac_text(const std::string& given, size_t bytes) {
     std::string hex, out;

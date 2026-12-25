@@ -8,6 +8,7 @@
 #include "extras/script_files.hpp"
 #include "extras/script_jobs.hpp"
 #include "web/parts.hpp"
+#include "web/scripts_api.hpp"
 
 namespace nbx {
 namespace {
@@ -140,15 +141,21 @@ Reply upload(ApiCall& c, const std::string& key) {
 Reply scripts_api(ApiCall& c) {
     std::string key = c.req.path.substr(list_path.size());
     if (key.ends_with('/')) key.pop_back();
-    if (key == "upload" || key.starts_with("upload/")) {
-        const std::string id = key.substr(std::min<std::size_t>(key.size(), 7));
-        if (c.req.method == "POST" && id.empty()) return upload(c, "");
-        if ((c.req.method == "PUT" || c.req.method == "PATCH") && !id.empty()) return upload(c, id);
-        return Reply{405, {{"detail", std::format("Method \"{}\" not allowed.", c.req.method)}}};
+    const bool uploading = key == "upload" || key.starts_with("upload/");
+    const std::string module = uploading ? key.substr(std::min<std::size_t>(key.size(), 7)) : "";
+    const ScriptRouteKind kind = uploading ? (module.empty() ? script_upload : script_replace) : key.empty() ? script_list : script_one;
+    const ScriptRoute& route = script_routes[kind];
+    const std::string& method = c.req.method;
+    const std::string allow = allowed_methods(route);
+    if (method == "OPTIONS") {
+        const char* name = kind == script_list ? "Script List" : kind == script_one ? "Script" : "Script Module Upload";
+        return Reply{200, {{"name", name}, {"description", ""}, {"renders", {"application/json"}}, {"parses", {"application/json", "multipart/form-data"}}}, {{"Allow", allow}}};
     }
-    if (c.req.method == "POST" && !key.empty()) return run(c, key);
-    if (c.req.method != "GET" && c.req.method != "HEAD") return Reply{405, {{"detail", std::format("Method \"{}\" not allowed.", c.req.method)}}};
-    if (key.empty()) {
+    if (!std::ranges::contains(route.methods, method == "HEAD" ? "GET" : std::string_view(method)))
+        return Reply{405, {{"detail", std::format("Method \"{}\" not allowed.", method)}}, {{"Allow", allow}}};
+    if (uploading) return upload(c, module);  // empty: a new one
+    if (method == "POST") return run(c, key);
+    if (kind == script_list) {
         const Entry& e = c.store.cat.at("extras.script");
         Query q(c.store.cat, e);
         c.store.viewer.restrict(q, "view", e);

@@ -1,5 +1,6 @@
-// Data sources: folders and Git repositories whose files are copied into the database, and objects that take their content from such a
-// file. Fetching happens in the background, one source at a time; what waits is kept as jobs, so a restart loses nothing.
+// Data sources: folders, Git repositories and Amazon S3 buckets whose files are copied into the database, and objects that take their
+// content from such a file. Fetching happens in the background, one source at a time; what waits is kept as jobs, so a restart loses
+// nothing.
 #pragma once
 #include <memory>
 #include <string>

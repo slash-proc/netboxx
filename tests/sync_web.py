@@ -1,5 +1,5 @@
 """Data sources and the objects that follow their files, over HTTP."""
-import base64, os, pathlib, subprocess, sys, tempfile, threading, time, http.server, web
+import base64, os, pathlib, sqlite3, subprocess, sys, tempfile, threading, time, http.server, web
 from web import same, yes
 
 with tempfile.TemporaryDirectory() as folder, web.Site(sys.argv[1]) as s:
@@ -112,4 +112,36 @@ with tempfile.TemporaryDirectory() as folder, web.Site(sys.argv[1]) as s:
     jobs = [j["status"]["value"] for j in s.api("GET", "/api/core/jobs/?limit=200")[1]["results"] if j["object_id"] == timed]
     same(sorted(jobs), ["completed", "scheduled"], "and the next is planned")
     same(s.api("DELETE", f"/api/core/data-sources/{timed}/")[0], 204, "deleted with its files")
+
+    # A database error while the job is claimed, or while its result is recorded, passes: the background thread tries again
+    s.expected_log = [r"^data sources: .*test: "]
+    def refuse(name, status):  # a trigger that refuses this step of a job; without a status it goes again
+        with sqlite3.connect(s.db, timeout=10) as con:
+            con.execute(f"CREATE TRIGGER {name} BEFORE UPDATE OF status ON core_job WHEN NEW.status = '{status}' BEGIN SELECT RAISE(ABORT, 'test: {name}'); END"
+                        if status else f"DROP TRIGGER {name}")
+        con.close()
+    def jobs():
+        with sqlite3.connect(s.db, timeout=10) as con:
+            got = con.execute("SELECT status, error FROM core_job WHERE object_id = ? AND object_type_id = (SELECT id FROM django_content_type WHERE app_label = 'core' AND model = 'datasource') ORDER BY id", (plain,)).fetchall()
+        con.close()
+        return got
+    def closed():  # the source says "completed" a moment before the job's result is recorded
+        for _ in range(100):
+            if jobs()[-1][0] not in ("pending", "running"):
+                break
+            time.sleep(0.1)
+        return jobs()[-1]
+    refuse("no_claim", "running")
+    s.api("POST", f"/api/core/data-sources/{plain}/sync/")
+    time.sleep(1.5)
+    same(jobs()[-1][0], "pending", "a job that cannot be claimed waits")
+    refuse("no_claim", None)
+    same(closed(), ("completed", ""), "and runs once it can")
+    refuse("no_result", "completed")
+    s.api("POST", f"/api/core/data-sources/{plain}/sync/")
+    same(closed(), ("errored", "Interrupted before its result could be recorded."), "a result that cannot be recorded: the job is closed and says so")
+    same(settle(plain)["status"]["value"], "failed", "and so does its source")
+    refuse("no_result", None)
+    s.api("POST", f"/api/core/data-sources/{plain}/sync/")
+    same(closed(), ("completed", ""), "the worker goes on with the next job")
 web.done()

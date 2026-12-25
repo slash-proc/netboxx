@@ -7,7 +7,7 @@ from web import same, yes
 
 with web.Site(sys.argv[1]) as s:
     s.add("/api/dcim/sites/", {"name": "Oslo", "slug": "oslo"})
-    kept = {".media/image-attachments/a.png": "picture", ".scripts/hello.py": "# script", ".validators/shop.py": "# validator", ".conf": "listen = 127.0.0.1\n"}
+    kept = {".media/image-attachments/a.png": "picture", ".scripts/hello.py": "# script", ".validators/shop.py": "# validator", ".plugins/shop/plugin.yaml": "name: shop", ".conf": "listen = 127.0.0.1\n"}
     for name, text in kept.items():
         os.makedirs(os.path.dirname(s.db + name), exist_ok=True)
         open(s.db + name, "w").write(text)

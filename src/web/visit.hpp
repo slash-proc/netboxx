@@ -28,7 +28,8 @@ struct Visit {
     Query::Args args() const { return {req.params.begin(), req.params.end()}; }
     std::string arg(const std::string& name) const { return req.get_param_value(name); }
 
-    std::string text(const std::string& name, const Json& from) const;  // a rendered template
+    // a rendered template; first: the templates folder of a plugin, where it and what it includes are looked for before ours
+    std::string text(const std::string& name, const Json& from, const std::string& first = {}) const;
     void render(int status, const std::string& name);                   // a template by itself
     void show(int status, const std::string& name, const std::string& title);  // a template inside the site's layout
     void message(int status, const std::string& title, const std::string& text);

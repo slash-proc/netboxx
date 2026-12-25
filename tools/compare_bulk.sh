@@ -2,6 +2,7 @@
 # compare_bulk.py with our server on a copy of the demo data. The reference must be running (dev/netbox-ref/ref.sh up, then demo).
 set -eu
 cd "$(dirname "$0")/.."
+[ -e reference/demo.sqlite ] || { echo "$0: reference/demo.sqlite is missing: it is data from the reference NetBox (dev/netbox-ref/ref.sh, tools/import_reference.py), not part of the repository" >&2; exit 2; }
 dir=$(mktemp -d)
 cp reference/demo.sqlite "$dir/demo.sqlite"
 port=${PORT:-8001}  # 8001 unless taken; PORT=8002 for another run

@@ -9,6 +9,7 @@
 #include <set>
 
 #include "core/serialize.hpp"
+#include "plugins/describe.hpp"
 
 namespace nbx {
 namespace {
@@ -160,6 +161,7 @@ Json stored_parameters(const Json& row) {
 }
 
 std::string type_label(const Catalog& cat, const std::string& key) {
+    if (const std::string of_plugin = plugin_type_label(key); !of_plugin.empty()) return of_plugin;
     const Entry* t = cat.find(key);
     return t ? title_case(std::string(t->model->label)) : key;
 }
@@ -653,6 +655,12 @@ bool concerns(const Item& i, const std::string& key) {
     return key == i.name || key == i.type_name || key == i.id_name || (i.kind == "mappings" && (key == "mappings" || key == "rear_port_position" || key == "front_port_position" || key == "rear_port"));
 }
 
+// Whether a message of Writer is about this custom field, by how it begins: a value quoted further on cannot place it.
+bool names_custom(const std::string& message, const Json& field) {
+    const std::string name = "'" + field["name"].get<std::string>() + "'";
+    return message.starts_with("Invalid value for custom field " + name) || message.starts_with("Missing required custom field " + name) || message.starts_with("Custom field " + name + " ");
+}
+
 std::string change_stamp(const Json& row) { return !row.is_null() && row.contains("last_updated") ? text_of(row["last_updated"]) : ""; }
 
 // Parts share names, so they are shown with what they belong to: "sw1 › eth0".
@@ -815,7 +823,8 @@ Json form_page(Store& s, const Entry& e, const Json& row, const Query::Args& giv
             std::string error;
             if (errors.is_object())
                 for (const auto& [k, v] : errors.items()) {
-                    if (i.custom.is_null() ? concerns(i, k) : (k == all_fields || k == "custom_fields") && flat(v).contains("'" + i.custom["name"].get<std::string>() + "'")) {
+                    // a custom field's error comes under its name in the form (from reading it), or is a message that names it
+                    if (i.custom.is_null() ? concerns(i, k) : k == i.name || ((k == all_fields || k == "custom_fields") && names_custom(flat(v), i.custom))) {
                         const std::string text = flat(v);
                         // "Invalid value for custom field 'x': why" is shown beside x
                         const auto why = i.custom.is_null() ? std::string::npos : text.find("': ");

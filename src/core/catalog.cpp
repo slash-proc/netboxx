@@ -5,6 +5,8 @@
 #include <fstream>
 #include <stdexcept>
 
+#include "plugins/describe.hpp"
+
 namespace nbx {
 
 Catalog::Catalog(const std::string& path, Db& db) : choices_dir_((std::filesystem::path(path).parent_path() / "choices").string()) {
@@ -12,35 +14,40 @@ Catalog::Catalog(const std::string& path, Db& db) : choices_dir_((std::filesyste
     if (!in) throw std::runtime_error("cannot read " + path);
     root_ = Json::parse(in);
     if (std::ifstream quick((std::filesystem::path(path).parent_path() / "quick_add.json").string()); quick) quick_add_ = Json::parse(quick);
+    add_plugin_types(root_);  // before anything points into it
+    std::vector<const Model*> all;
     for (const App& app : apps())
-        for (const Model& m : app.models) {
-            static const Json empty = Json::object();
-            Entry e{.model = &m, .spec = &empty, .key = std::string(m.key), .api_path = {}, .list_path = {}};
-            if (auto it = root_["models"].find(e.key); it != root_["models"].end()) {
-                e.spec = &*it;
-                e.api_path = it->value("api_path", "");
-                e.list_path = it->value("list_path", "");
-                // Parts of device and module types have forms in NetBox but no list. They get one, so all pages work for them as well.
-                if (e.list_path.empty() && it->contains("form") && (*it)["form"].is_object() && e.api_path.starts_with("/api/") && (e.key.ends_with("template") || e.key == "ipam.fhrpgroupassignment")) {
-                    e.list_path = e.api_path.substr(4);
-                    Json columns = Json::array(), usual = Json::array();
-                    for (const char* name : {"name", "label", "group", "interface", "priority", "type", "mgmt_only", "enabled", "positions", "position", "power_port", "feed_leg", "device_type", "module_type", "description"})
-                        for (const Field& f : m.fields)
-                            if (f.name == name) {
-                                columns.push_back({{"name", name}, {"accessor", nullptr}, {"label", name == std::string("mgmt_only") ? Json("Management only") : Json()}, {"class", "Column"}});
-                                if (f.name != "device_type" && f.name != "module_type" && f.name != "description") usual.push_back(name);
-                            }
-                    (*it)["table"] = {{"columns", columns}, {"default", usual}};
-                }
-                if (it->contains("serializer") && (*it)["serializer"].is_number()) e.serializer = (*it)["serializer"];
-                if (it->contains("nested_serializer") && (*it)["nested_serializer"].is_number()) e.nested = (*it)["nested_serializer"];
+        for (const Model& m : app.models) all.push_back(&m);
+    for (const Model& m : plugin_models()) all.push_back(&m);
+    for (const Model* each : all) {
+        const Model& m = *each;
+        static const Json empty = Json::object();
+        Entry e{.model = &m, .spec = &empty, .key = std::string(m.key), .api_path = {}, .list_path = {}};
+        if (auto it = root_["models"].find(e.key); it != root_["models"].end()) {
+            e.spec = &*it;
+            e.api_path = it->value("api_path", "");
+            e.list_path = it->value("list_path", "");
+            // Parts of device and module types have forms in NetBox but no list. They get one, so all pages work for them as well.
+            if (e.list_path.empty() && it->contains("form") && (*it)["form"].is_object() && e.api_path.starts_with("/api/") && (e.key.ends_with("template") || e.key == "ipam.fhrpgroupassignment")) {
+                e.list_path = e.api_path.substr(4);
+                Json columns = Json::array(), usual = Json::array();
+                for (const char* name : {"name", "label", "group", "interface", "priority", "type", "mgmt_only", "enabled", "positions", "position", "power_port", "feed_leg", "device_type", "module_type", "description"})
+                    for (const Field& f : m.fields)
+                        if (f.name == name) {
+                            columns.push_back({{"name", name}, {"accessor", nullptr}, {"label", name == std::string("mgmt_only") ? Json("Management only") : Json()}, {"class", "Column"}});
+                            if (f.name != "device_type" && f.name != "module_type" && f.name != "description") usual.push_back(name);
+                        }
+                (*it)["table"] = {{"columns", columns}, {"default", usual}};
             }
-            for (const Field& f : m.fields) {
-                if (f.has(PrimaryKey)) e.pk = &f;
-                if (f.django_type == "LtreeField") e.tree_path = &f;
-            }
-            entries_.emplace(e.key, e);
+            if (it->contains("serializer") && (*it)["serializer"].is_number()) e.serializer = (*it)["serializer"];
+            if (it->contains("nested_serializer") && (*it)["nested_serializer"].is_number()) e.nested = (*it)["nested_serializer"];
         }
+        for (const Field& f : m.fields) {
+            if (f.has(PrimaryKey)) e.pk = &f;
+            if (f.django_type == "LtreeField") e.tree_path = &f;
+        }
+        entries_.emplace(e.key, e);
+    }
     for (const Json& row : db.query("SELECT id, app_label, model FROM django_content_type"))
         if (auto it = entries_.find(row["app_label"].get<std::string>() + "." + row["model"].get<std::string>()); it != entries_.end()) {
             it->second.content_type = row["id"];

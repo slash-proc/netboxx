@@ -30,6 +30,32 @@ int main(int, char** argv) {
              Json{{"slug", {"Enter a valid \"slug\" consisting of letters, numbers, underscores or hyphens."}}, {"status", {"gone is not a valid choice."}}, {"region", {"Related object not found using the provided numeric ID: 999"}}, {"latitude", {"A valid number is required."}}},
              "every wrong field is named");
 
+        // Decimals count by digits and exponent, as NetBox's Decimal does, never by the length of a formatted number
+        {
+            const Json there = add("dcim.site", {{"name", "Pin"}, {"slug", "pin"}});
+            const auto latitude = [&](const Json& v) -> Json {
+                const Json out = change("dcim.site", there, {{"latitude", v}});
+                return out.is_null() ? Json(s.get(cat.at("dcim.site"), there)["latitude"]) : out["body"]["latitude"][0];
+            };
+            const auto all = [&](const Json& given, const Json& want) {
+                for (const Json& v : given) same(latitude(v), want, "latitude " + v.dump().substr(0, 40));
+            };
+            all({0.000001, "1e-6"}, 0.000001);
+            all({1.0000000, "1", " 1.00 "}, 1);
+            all({"1.5e1", "1_5"}, 15);
+            all({"+.5e+1", "5."}, 5);
+            all({-90, "-9000e-2"}, -90);
+            all({"0E-6", -0.0}, 0);
+            all({"1.0000000", "1.0000000e0", "10000000e-7", "1e-7", 1e-7, "0E-7", "0.0000000"}, "Ensure that there are no more than 6 decimal places.");
+            all({123456789, 99999999.0, 1e15, 1e16, 1e29, "1e1000000000", "1e-1000000000", "1e999999999999999999"}, "Ensure that there are no more than 8 digits in total.");
+            all({100, 100.0, 99999999, "0E+5"}, "Ensure that there are no more than 2 digits before the decimal point.");
+            all({"NaN", "-Infinity", "sNaN", "1e99999999999999999999", "0e99999999999999999999", true, ".", "1e", "0x1"}, "A valid number is required.");
+            all({std::string(1001, '0')}, "String value too large.");
+            all({"90.000001"}, "Ensure this value is less than or equal to 90.0.");
+            all({"-90.000001"}, "Ensure this value is greater than or equal to -90.0.");
+            all({""}, nullptr);
+        }
+
         // Tags, custom fields and the change log
         const Json red = add("extras.tag", {{"name", "Red"}, {"slug", "red"}}), blue = add("extras.tag", {{"name", "Blue"}, {"slug", "blue"}});
         yes(add("extras.customfield", {{"name", "floor"}, {"type", "integer"}, {"object_types", {"dcim.site"}}, {"default", 3}, {"validation_maximum", 9}}).is_number(), "create a custom field");

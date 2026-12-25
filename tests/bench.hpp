@@ -30,6 +30,8 @@ struct Bench {
         store.reset(), cat_.reset(), db_.reset();
         for (const char* x : {"", "-wal", "-shm", ".pepper"}) std::filesystem::remove(file + x);
     }
+    std::optional<User> passing;  // Store keeps only a reference
+    void act_as(User&& u) { store.reset(), passing.emplace(std::move(u)), act_as(*passing); }
     void act_as(const User& u) { store.emplace(*cat_, *db_, u, Config::load(*db_)); }
 
     // The outcome is what f returns (a new id, or null), or {status, body}.

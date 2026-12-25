@@ -23,6 +23,38 @@
 #include "core/write.hpp"
 
 namespace nbx {
+
+// One change of a script: a savepoint. Rolled back (refused, or only tried), it leaves nothing in the writer either: no event for
+// the rules, no number of a change record that is gone, no object still held as being deleted. (The writer's uploaded files need
+// nothing: a script's request is JSON and cannot carry one.)
+class Savepoint {
+public:
+    explicit Savepoint(Writer& w) : w_(w), step_(w.db), logged_(w.logged_), deleting_(w.deleting_), watched_(w.watched_), message_(w.actor.message) {
+        for (const Writer::Event& e : w.events) noted_.push_back({e.type, e.data, e.changes});  // what a later change adds to an event
+    }
+    Savepoint(const Savepoint&) = delete;
+    Savepoint& operator=(const Savepoint&) = delete;
+    void commit() { step_.commit(), kept_ = true; }
+    ~Savepoint() {
+        if (kept_) return;
+        w_.events.erase(w_.events.begin() + std::ptrdiff_t(noted_.size()), w_.events.end());
+        for (size_t i = 0; i < noted_.size(); ++i) w_.events[i].type = std::move(noted_[i].type), w_.events[i].data = std::move(noted_[i].data), w_.events[i].changes = std::move(noted_[i].changes);
+        w_.logged_.swap(logged_), w_.deleting_.swap(deleting_), w_.watched_.swap(watched_), w_.actor.message.swap(message_);
+        w_.s.forget();  // rows read meanwhile
+    }
+
+private:
+    struct Noted { std::string type; Json data; std::vector<std::int64_t> changes; };
+    Writer& w_;
+    Transaction step_;  // rolled back after the writer is put back
+    std::vector<Noted> noted_;
+    decltype(Writer::logged_) logged_;
+    decltype(Writer::deleting_) deleting_;
+    decltype(Writer::watched_) watched_;
+    std::string message_;
+    bool kept_ = false;
+};
+
 namespace {
 namespace fs = std::filesystem;
 using namespace std::chrono_literals;
@@ -35,7 +67,7 @@ struct ScriptError : std::runtime_error { using std::runtime_error::runtime_erro
 // Answers the script's requests with the rights of its user. Each request is {"id", "op", ...}; the answer repeats the id.
 class Requests {
 public:
-    Requests(const ScriptRun& run, std::optional<Transaction>& whole) : run_(run), whole_(whole), store_(run.cat, run.db, run.user), writer_(store_, {run.user, "Custom script " + run.cls + " " + now_text(), "Made by a custom script"}) { writer_.actor.depth = run.depth; }
+    Requests(const ScriptRun& run, std::optional<Transaction>& whole) : run_(run), whole_(whole), store_(run.cat, run.db, run.user, Config::load(run.db)), writer_(store_, {run.user, "Custom script " + run.cls + " " + now_text(), "Made by a custom script"}) { writer_.actor.depth = run.depth; }
 
     // With commit: the changes are kept, after their event rules ran. Otherwise the transaction rolls back when the run ends.
     void keep() {
@@ -124,30 +156,22 @@ private:
     // The run's transaction opens at the first change (BEGIN IMMEDIATE): reads before it see the database as it is then.
     Json change(const std::string& op, const Entry& e, const Json& req) {
         if (!whole_) whole_.emplace(run_.db);
-        if (op == "check") {  // full_clean(): the save as a dry run; the savepoint is undone when this returns
-            Transaction probe(run_.db);
+        Savepoint step(writer_);
+        if (op == "check") {  // full_clean(): the save as a dry run; never committed
             try {
                 if (req.value("pk", Json()).is_null()) writer_.create(e, req.value("data", Json::object()));
                 else writer_.update(e, req.at("pk"), req.value("data", Json::object()), true);
             } catch (const Rejected& refused) {
-                store_.forget();
                 return refused.body;
             }
-            store_.forget();
             return nullptr;
         }
-        Transaction step(run_.db);
-        try {
-            Json out;
-            if (op == "create") out = writer_.create(e, req.value("data", Json::object()));
-            else if (op == "update") writer_.update(e, req.at("pk"), req.value("data", Json::object()), true);
-            else writer_.remove(e, req.at("pk"));
-            step.commit();
-            return out;
-        } catch (...) {
-            store_.forget();
-            throw;
-        }
+        Json out;
+        if (op == "create") out = writer_.create(e, req.value("data", Json::object()));
+        else if (op == "update") writer_.update(e, req.at("pk"), req.value("data", Json::object()), true);
+        else writer_.remove(e, req.at("pk"));
+        step.commit();
+        return out;
     }
 
     const ScriptRun& run_;

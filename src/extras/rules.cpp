@@ -87,15 +87,16 @@ void clean_choice_set(Writer& w, Object& o) {
     std::set<std::string> values, wrong;
     for (const Json& c : extra)
         if (!values.insert(c[0]).second) invalid(all_fields, "Duplicate value '" + c[0].get<std::string>() + "' found in extra choices.");
-    if (based) return;  // the built-in lists are not carried, so nothing below can be judged
-    for (const auto& [value, color] : parsed(o["choice_colors"]).items())
-        if (!values.contains(value)) wrong.insert(value);
-    std::string list;
-    for (const auto& v : wrong) list += (list.empty() ? "" : ", ") + v;
-    if (!wrong.empty()) invalid("choice_colors", "Color mappings must reference an existing choice value. Invalid value(s): " + list + ".");
+    const Catalog::Builtin* list = based ? &w.s.cat.builtin(o["base_choices"].get<std::string>()) : nullptr;
+    const auto known = [&](const std::string& value) { return values.contains(value) || (list && list->at.contains(value)); };
+    for (const auto& [value, color] : parsed(o["choice_colors"]).items())  // the colors themselves are checked with the input
+        if (!known(value)) wrong.insert(value);
+    std::string listed;
+    for (const auto& v : wrong) listed += (listed.empty() ? "" : ", ") + v;
+    if (!wrong.empty()) invalid("choice_colors", "Color mappings must reference an existing choice value. Invalid value(s): " + listed + ".");
     if (o.adding()) return;
     for (const Json& c : parsed(o.old("extra_choices"))) {
-        if (values.contains(c[0])) continue;
+        if (known(c[0])) continue;
         for (const Json& f : w.db.query("SELECT id, name, type FROM extras_customfield WHERE choice_set_id = ?1", {o.id()}))
             for (const Json& t : field_types(w, f["id"])) {
                 const Entry* e = w.s.cat.by_content_type(t["t"]);

@@ -35,6 +35,9 @@ struct Part {
 
 const std::vector<Part>& parts();
 
+// Answers /plugins/NAME/static/... (web/plugins.cpp).
+bool plugin_file(Visit& v);
+
 // What the bar under a table with tick boxes offers for objects of this type, as the viewer may; see _bulk.html.
 Json bulk_actions(Visit& v, const Entry& e);
 

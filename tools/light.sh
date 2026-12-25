@@ -8,5 +8,5 @@ exec 7> "${XDG_RUNTIME_DIR:?}/netbox-cxx-${LANE:-light}.lock"
 flock 7  # not 9: build.sh holds its slot with that
 free=$(awk '/^MemAvailable/ {print int($2 / 1048576)}' /proc/meminfo)
 if [ "$free" -lt 9 ]; then echo "only $free GB of memory free: not starting" >&2; exit 75; fi
-systemctl --user set-property --runtime nbxlight.slice MemoryMax=7G MemorySwapMax=0 CPUQuota=600% CPUWeight=10 IOWeight=10 TasksMax=300
+systemctl --user set-property --runtime nbxlight.slice MemoryMax=${MEM:-7}G MemorySwapMax=0 CPUQuota=600% CPUWeight=10 IOWeight=10 TasksMax=300
 exec systemd-run --user --scope --quiet --collect --slice=nbxlight.slice -p OOMPolicy=kill -- nice -n 15 "$@"

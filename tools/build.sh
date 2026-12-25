@@ -7,7 +7,9 @@
 #   tools/build.sh status                who is building where
 # Slots, handed out in this order; when all are taken, you wait:
 #   main-1, main-2   on the remote build host, in Docker: 6 cores and 8 GB each, and only once 12 GB of memory are free there and it is not busy with other work
-#   laptop           here: 6 cores and 7 GB, only while 12 GB of memory are free (tools/light.sh) and nobody else compiles here, and only when the remote host has been busy for 20 seconds
+#   laptop           here: 6 cores and 7 GB (5 GB while something else compiles here), started only while 12 GB of memory are free (tools/light.sh)
+#                    and the average load is not above 12; further jobs start only below that load, so it steps back for other work. Only when the
+#                    remote host has been busy for 20 seconds
 # WHERE=main or WHERE=laptop insists on one of them. The limits are enforced by Docker and systemd, not by good manners.
 # On the remote host everything is in ~/netbox-cxx-build and the image netbox-cxx-build.
 # The remote host is optional: HOST=name, or its name in build/host. Without one everything runs here.
@@ -19,6 +21,7 @@ there=netbox-cxx-build
 slots=${XDG_RUNTIME_DIR:?}/netbox-cxx-slots
 mkdir -p "$slots"
 what=${1:?build, test, release, run or status}; shift
+case ${WHERE:-} in ''|main|main-[12]|laptop) ;; *) echo "WHERE is main or laptop, not $WHERE" >&2; exit 2 ;; esac
 [ -n "$host" ] || case ${WHERE:-} in main*) echo "no remote build host is named, see the top of $0" >&2; exit 2 ;; esac
 if [ "$what" = status ]; then
   for s in main-1 main-2 laptop; do if flock -n "$slots/$s" true; then echo "$s: free"; else echo "$s: $(cat "$slots/$s.who" 2>/dev/null)"; fi; done
@@ -28,7 +31,9 @@ fi
 exec 8> "$slots/copy-$name"; flock 8
 say() { ssh -o BatchMode=yes -o ConnectTimeout=10 "$host" "$@"; }
 free() { [ "$(awk '/^MemAvailable/ {print int($2 / 1048576)}' /proc/meminfo)" -ge 12 ]; }
-others() {  # is something else being compiled on this computer? Then the laptop is not ours to load.
+top=${LAPTOP_LOAD:-12}
+calm() { [ "$(awk '{print int($1)}' /proc/loadavg)" -lt "$top" ]; }
+others() {  # is something else being compiled on this computer? Then we take less memory.
   for p in $(pgrep -x 'cc1plus|cc1|rustc|clang|clang\+\+'); do grep -qs nbxlight "/proc/$p/cgroup" || { [ -e "/proc/$p" ] && return 0; }; done
   return 1
 }
@@ -37,7 +42,7 @@ while [ -z "$slot" ]; do
   for s in main-1 main-2 laptop; do
     case $s in ${WHERE:-}*) ;; *) continue ;; esac
     case $s in main-*) [ -n "$host" ] || continue ;; esac
-    if [ $s = laptop ]; then [ $waited -ge 20 ] || [ -z "$host" ] || [ -n "${WHERE:-}" ] || continue; free || continue; ! others || continue; fi
+    if [ $s = laptop ]; then [ $waited -ge 20 ] || [ -z "$host" ] || [ -n "${WHERE:-}" ] || continue; free || continue; calm || continue; fi
     exec 9> "$slots/$s"
     if flock -n 9; then slot=$s; break; fi
   done
@@ -54,7 +59,7 @@ steps() {  # $1: compile jobs, $2: test jobs, $3: further cmake options
 case $slot in
   laptop)
     sqlite=${here%/build/copies/*}/build/_deps/sqlite-src  # downloaded once for all copies, when it is there
-    if [ -d "$sqlite" ]; then sqlite="-DFETCHCONTENT_SOURCE_DIR_SQLITE=$sqlite"; else sqlite=; fi; steps 5 4 "$sqlite"; compile=5 tests=4 ;;
+    if [ -d "$sqlite" ]; then sqlite="-DFETCHCONTENT_SOURCE_DIR_SQLITE=$sqlite"; else sqlite=; fi; steps 5 4 "$sqlite"; compile="5 -l$top" tests="4 --test-load $top"; if others; then MEM=5; else MEM=7; fi; export MEM ;;
   main-*)
     steps 7 5 ""; compile=7 tests=5 ;;
 esac

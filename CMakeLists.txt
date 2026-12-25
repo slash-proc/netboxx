@@ -38,6 +38,23 @@ target_include_directories(sqlite3 SYSTEM PUBLIC ${sqlite_SOURCE_DIR})
 target_compile_options(sqlite3 PRIVATE -w)
 target_compile_definitions(sqlite3 PRIVATE SQLITE_DQS=0 SQLITE_OMIT_LOAD_EXTENSION)
 
+# Luau (plugin code): only the VM and the compiler, with their warnings off; optimised in every build type
+FetchContent_Declare(luau URL https://github.com/luau-lang/luau/archive/refs/tags/0.751.tar.gz
+  URL_HASH SHA3_256=d98fcee22a9b41dbb9ca538fb35ad650c90c8c2ebf6f11ab8d3d838d0b2320a1
+  SOURCE_SUBDIR none)  # fetched here, added below
+FetchContent_MakeAvailable(luau)
+set(LUAU_BUILD_CLI OFF CACHE BOOL "" FORCE)
+set(LUAU_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+add_subdirectory(${luau_SOURCE_DIR} ${luau_BINARY_DIR} EXCLUDE_FROM_ALL SYSTEM)
+foreach(target Luau.VM Luau.Compiler Luau.Ast Luau.Bytecode Luau.Common)
+  get_target_property(type ${target} TYPE)
+  if(NOT type STREQUAL INTERFACE_LIBRARY)
+    target_compile_options(${target} PRIVATE -w -O2)
+  endif()
+endforeach()
+install(FILES ${luau_SOURCE_DIR}/LICENSE.txt DESTINATION share/netbox-cxx/licenses RENAME LICENSE-luau.txt)
+install(FILES ${luau_SOURCE_DIR}/lua_LICENSE.txt DESTINATION share/netbox-cxx/licenses RENAME LICENSE-lua.txt)
+
 file(GLOB generated CONFIGURE_DEPENDS generated/*.cpp)
 file(GLOB_RECURSE sources CONFIGURE_DEPENDS src/*.cpp)
 list(FILTER sources EXCLUDE REGEX "src/main.cpp$")
@@ -45,7 +62,7 @@ add_library(nbx STATIC ${sources} ${generated})
 target_include_directories(nbx PUBLIC src)
 target_compile_options(nbx PUBLIC -include ${CMAKE_SOURCE_DIR}/src/core/json_assert.hpp)  # JSON_ASSERT throws, every build type
 target_include_directories(nbx SYSTEM PUBLIC ${CMAKE_BINARY_DIR}/third_party)
-target_link_libraries(nbx PUBLIC sqlite3 Threads::Threads OpenSSL::Crypto OpenSSL::SSL)
+target_link_libraries(nbx PUBLIC sqlite3 Luau.VM Luau.Compiler Threads::Threads OpenSSL::Crypto OpenSSL::SSL)
 target_compile_definitions(nbx PUBLIC CPPHTTPLIB_OPENSSL_SUPPORT "CPPHTTPLIB_FORM_URL_ENCODED_PAYLOAD_MAX_LENGTH=(4*1024*1024)")
 
 add_executable(netbox-cxx src/main.cpp)
@@ -55,7 +72,8 @@ install(TARGETS netbox-cxx DESTINATION bin)
 install(FILES spec/connections.json spec/initial.json spec/import.json spec/bulk.json spec/quick_add.json spec/filter_forms.json DESTINATION share/netbox-cxx/spec)
 install(FILES spec/choices/IATA.tsv spec/choices/ISO_3166.tsv spec/choices/UN_LOCODE.tsv DESTINATION share/netbox-cxx/spec/choices)
 install(FILES generated/schema.sql DESTINATION share/netbox-cxx/generated)
-install(DIRECTORY web python DESTINATION share/netbox-cxx)
+install(DIRECTORY web python plugins DESTINATION share/netbox-cxx)
+install(FILES LICENSE LICENSE-APACHE NOTICE DESTINATION share/netbox-cxx/licenses)
 
 enable_testing()
 find_package(Python3 REQUIRED COMPONENTS Interpreter)

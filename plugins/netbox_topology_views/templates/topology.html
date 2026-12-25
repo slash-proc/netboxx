@@ -1,0 +1,53 @@
+<div id="tv" data-src="{{ plugin.api }}topology/" data-api="{{ plugin.api }}" data-options="{{ plugin.href }}individualoptions/" data-warning="{{ data.warning }}"{% if data.draw %} data-draw{% endif %}>
+  <div id="tv-map" tabindex="0" role="application" aria-label="Topology map"></div>
+
+  <div class="tv-bar tv-find">
+    <input type="search" id="tv-search" placeholder="Find on map" aria-label="Find on map" autocomplete="off">
+    <output id="tv-count"></output>
+  </div>
+
+  <div class="tv-bar tv-tools">
+    <button type="button" id="tv-fit" title="Fit to window" aria-label="Fit to window"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/><circle cx="10" cy="10" r="2.5"/></svg></button>
+    <button type="button" id="tv-full" title="Full screen" aria-label="Full screen" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6"/></svg></button>
+    <button type="button" id="tv-png" title="Download PNG" disabled>PNG</button>
+    <button type="button" id="tv-xml" title="Download for draw.io" disabled>draw.io</button>
+    <button type="button" id="tv-panel-toggle" title="Filters and options" aria-label="Filters and options" aria-controls="tv-panel" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/><circle cx="7" cy="5" r="2"/><circle cx="13" cy="10" r="2"/><circle cx="8" cy="15" r="2"/></svg></button>
+  </div>
+
+  <form id="tv-panel" method="get" action="{{ plugin.href }}topology/">
+    <input type="hidden" name="draw_init" value="true">
+    {% for h in data.hidden %}<input type="hidden" name="{{ h.name }}" value="{{ h.value }}">{% endfor %}
+    <div class="tv-scroll">
+      <input type="search" name="q" value="{{ data.q }}" placeholder="Devices matching…" aria-label="Devices matching">
+      <p>Show</p>
+      {% for o in data.show %}<label class="tv-switch" title="{{ o.help }}"><input type="checkbox" name="{{ o.name }}" value="True"{% if o.checked %} checked{% endif %}>{{ o.label }}</label>{% endfor %}
+      <p>Filter</p>
+      {% for f in data.filters %}<details class="tv-pick"><summary>{{ f.label }}<b>{% if f.count > 0 %}{{ f.count }}{% endif %}</b></summary><div>
+        {% for c in f.choices %}<label><input type="checkbox" name="{{ f.name }}" value="{{ c.value }}"{% if c.checked %} checked{% endif %}>{{ c.label }}</label>{% endfor %}
+      </div></details>{% endfor %}
+      <p>Group</p>
+      {% for o in data.group %}<label class="tv-switch tv-{{ o.name }}"><input type="checkbox" name="{{ o.name }}" value="True"{% if o.checked %} checked{% endif %}>{{ o.label }}</label>{% endfor %}
+      <p>Draw</p>
+      {% for o in data.draw_options %}<label class="tv-switch" title="{{ o.help }}"><input type="checkbox" name="{{ o.name }}" value="True"{% if o.checked %} checked{% endif %}>{{ o.label }}</label>{% endfor %}
+      <label class="tv-row">Grid <input type="number" name="grid_size" min="0" max="1000" value="{{ data.grid_size }}"></label>
+      {% for f in data.lists %}<details class="tv-pick"><summary>{{ f.label }}<b>{% if f.count > 0 %}{{ f.count }}{% endif %}</b></summary><div>
+        {% for c in f.choices %}<label><input type="checkbox" name="{{ f.name }}" value="{{ c.value }}"{% if c.checked %} checked{% endif %}>{{ c.label }}</label>{% endfor %}
+      </div></details>{% endfor %}
+      <label class="tv-row">Layout <select name="group">{% for g in data.groups %}<option value="{{ g.id }}"{% if g.selected %} selected{% endif %}>{{ g.name }}</option>{% endfor %}</select></label>
+      {% if data.saving %}<label class="tv-switch" title="Keep the positions of dragged nodes"><input type="checkbox" name="save_coords" value="True"{% if data.save_coords %} checked{% endif %}{% if data.always_save %} disabled{% endif %}>Save positions</label>{% endif %}
+    </div>
+    <div class="tv-acts">
+      <button type="submit" class="button">Draw</button>
+      <a class="quiet" href="{{ plugin.href }}topology/?draw_init=false">Reset</a>
+      {% if data.can_keep %}<button type="button" class="quiet" id="tv-keep">Save as default</button>{% endif %}
+    </div>
+  </form>
+
+  <div id="tv-card" class="tv-float" hidden></div>
+
+  <div id="tv-state" class="tv-state" role="status">
+    {% if data.message != "" %}<p>{{ data.message }}</p>{% else %}{% if data.draw %}<span class="tv-spin"></span><p>Loading</p>{% else %}<p>Pick a filter, then Draw.</p>{% endif %}{% endif %}
+  </div>
+  <div id="tv-progress" hidden><i></i></div>
+  <div id="tv-toast" role="alert" hidden></div>
+</div>

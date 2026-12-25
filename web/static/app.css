@@ -197,6 +197,8 @@ figure { margin: 0; line-height: 0; }
 }
 @media (max-width: 560px) {
   .top, .head { flex-wrap: wrap; } .find { order: 1; flex: 1 0 100%; max-width: none; margin: 0; }
+  .top { gap: .3rem; padding-inline: .75rem; } .top .icon, .bell summary { padding-inline: .3rem; } .bell { margin-left: auto; }
+  .me { max-width: 5rem; overflow: hidden; text-overflow: ellipsis; }
 }
 
 .tabs { display: flex; gap: .2rem; overflow-x: auto; margin: .2rem 0 1.1rem; border-bottom: 1px solid var(--line); scrollbar-width: none; }

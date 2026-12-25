@@ -1,3 +1,3 @@
-<p class="mono">GET{% if not fixed %} · POST · PUT · PATCH · DELETE{% endif %} {{ path }}<br>GET{% if not fixed %} · PUT · PATCH · DELETE{% endif %} {{ path }}{id}/</p>
+<p class="mono">GET{% if not fixed %} · POST · PUT · PATCH · DELETE{% endif %} {{ path }}<br>GET{% if not fixed %} · PUT · PATCH · DELETE{% endif %} {{ path }}{id}/{% if run %}<br>POST {{ path }}{id}/{% endif %}</p>
 <div class="scroll"><table><thead><tr><th>Field</th><th>Type</th><th></th></tr></thead><tbody>{% for f in fields %}<tr><td class="mono">{{ f.name }}</td><td>{{ f.type }}</td><td>{% if f.required %}required{% endif %}{% if f.read_only %}<small>read only</small>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
 <p class="api-filters"><b>Filters</b> {% for f in filters %}<code>{{ f }}</code> {% endfor %}</p>

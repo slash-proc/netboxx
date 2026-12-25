@@ -8,6 +8,7 @@
 #include "core/db.hpp"
 #include "core/yaml.hpp"
 #include "core/write.hpp"
+#include "plugins/describe.hpp"
 #include "web/forms.hpp"
 #include "web/import.hpp"
 #include "web/parts.hpp"
@@ -21,7 +22,9 @@ const Json& import_spec(const std::string& root) {
     static const Json all = [&] {
         std::ifstream in(root + "/spec/import.json");
         if (!in) throw std::runtime_error("cannot read spec/import.json");
-        return Json::parse(in);
+        Json spec = Json::parse(in);
+        add_plugin_import(spec);
+        return spec;
     }();
     return all;
 }

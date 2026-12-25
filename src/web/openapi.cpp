@@ -2,6 +2,7 @@
 #include "core/yaml.hpp"
 #include "web/forms.hpp"
 #include "web/parts.hpp"
+#include "web/scripts_api.hpp"
 
 namespace nbx {
 namespace {
@@ -85,6 +86,41 @@ Json filter_shape(const std::string& cls) {
 Json content(const Json& schema) { return {{"application/json", {{"schema", schema}}}}; }
 Json answer(const std::string& text, const Json& schema) { return {{"description", text}, {"content", content(schema)}}; }
 
+// The scripts have a handler of their own (scripts_api.cpp): the operations of each of its routes, with the methods it lists.
+void describe_scripts(Json& paths, const Entry& e, const Json& operation_errors) {
+    const std::string root(e.api_path), name = name_of(e);
+    const auto operation = [&](const std::string& what, const std::string& summary, Json responses) {
+        responses.update(operation_errors);
+        return Json{{"operationId", "extras_script_" + what}, {"summary", summary}, {"tags", {"extras"}}, {"responses", responses}};
+    };
+    const Json refused = answer("Refused", named("Error")), missing = answer("Not found", named("Error"));
+    const Json module{{"type", "object"}, {"properties", {{"id", {{"type", "integer"}}}, {"display", {{"type", "string"}}}, {"file_path", {{"type", "string"}}}, {"created", {{"type", "string"}, {"format", "date-time"}}}, {"last_updated", {{"type", "string"}, {"format", "date-time"}}}}}};
+    const Json run{{"required", true}, {"content", content({{"type", "object"}, {"required", {"commit"}},
+                   {"properties", {{"data", {{"type", "object"}, {"additionalProperties", true}}}, {"commit", {{"type", "boolean"}}}, {"schedule_at", {{"type", "string"}, {"format", "date-time"}}}, {"interval", {{"type", "integer"}, {"minimum", 1}}}}}})}};
+    const Json file{{"required", true}, {"content", {{"multipart/form-data", {{"schema", {{"type", "object"}, {"required", {"file"}}, {"properties", {{"file", {{"type", "string"}, {"format", "binary"}}}}}}}}}}}};
+    const auto with_body = [](Json op, const Json& body) { op["requestBody"] = body; return op; };
+    std::array<std::map<std::string_view, Json>, 4> operations;
+    operations[script_list] = {{"GET", operation("list", "List scripts", {{"200", answer("A page of scripts", named("Paginated" + name + "List"))}})}};
+    operations[script_list]["GET"]["parameters"] = {{{"name", "limit"}, {"in", "query"}, {"schema", {{"type", "integer"}}}}, {{"name", "offset"}, {"in", "query"}, {"schema", {{"type", "integer"}}}}};
+    operations[script_one] = {{"GET", operation("retrieve", "Get one script", {{"200", answer("The script", named(name))}, {"404", missing}})},
+                              {"POST", with_body(operation("run", "Run a script", {{"200", answer("The script, with the job of this run", named(name))}, {"400", refused}, {"404", missing}}), run)}};
+    operations[script_upload] = {{"POST", with_body(operation("upload_create", "Upload a script module", {{"201", answer("Created", module)}, {"400", refused}}), file)}};
+    for (const auto& [method, what] : {std::pair{"PUT", "upload_update"}, std::pair{"PATCH", "upload_partial_update"}})
+        operations[script_replace][method] = with_body(operation(what, "Replace the file of a script module", {{"200", answer("Replaced", module)}, {"400", refused}, {"404", missing}}), file);
+    for (size_t kind = 0; kind < script_routes.size(); ++kind) {
+        const ScriptRoute& route = script_routes[kind];
+        Json item = Json::object();
+        if (route.path.contains("{id}"))
+            item["parameters"] = {{{"name", "id"}, {"in", "path"}, {"required", true}, {"schema", {{"type", "string"}}}, {"description", kind == script_one ? "The script's ID, or module.name" : "The module's ID, or its file name"}}};
+        for (const std::string_view method : route.methods) {
+            std::string lower(method);
+            for (char& c : lower) c = char(std::tolower(static_cast<unsigned char>(c)));
+            item[lower] = operations[kind].at(method);
+        }
+        paths[root + std::string(route.path)] = item;
+    }
+}
+
 Json describe(const Catalog& cat) {
     Json paths = Json::object(), schemas = Json::object();
     schemas["Error"] = {{"type", "object"}, {"description", "Either \"detail\", or the names of fields with what is wrong with each."}, {"additionalProperties", true}, {"properties", {{"detail", {{"type", "string"}}}}}};
@@ -114,6 +150,10 @@ Json describe(const Catalog& cat) {
             responses["403"] = answer("Not permitted", named("Error"));
             return Json{{"operationId", id + "_" + what}, {"summary", summary}, {"tags", {app}}, {"responses", responses}};
         };
+        if (key == "extras.script") {
+            describe_scripts(paths, e, {{"403", answer("Not permitted", named("Error"))}});
+            continue;
+        }
         const Json refused = answer("Refused", named("Error"));
         Json list{{"get", operation("list", "List " + many, {{"200", answer("A page of " + many, named("Paginated" + name + "List"))}, {"400", refused}})}};
         list["get"]["parameters"] = query;
@@ -243,7 +283,7 @@ bool page(Visit& v) {
         std::set<std::string> seen;
         if (e->spec->contains("filters"))
             for (const Json& f : (*e->spec)["filters"]) if (const std::string n = f[0]; !n.contains("__") && seen.insert(n).second) filters.push_back(n);
-        v.data["fields"] = fields, v.data["filters"] = filters, v.data["path"] = e->api_path, v.data["fixed"] = fixed(*e);
+        v.data["fields"] = fields, v.data["filters"] = filters, v.data["path"] = e->api_path, v.data["run"] = key == "extras.script", v.data["fixed"] = fixed(*e) || key == "extras.script";
         return v.render(200, "_api_type.html"), true;
     }
     Json apps = Json::array();

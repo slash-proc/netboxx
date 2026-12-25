@@ -282,6 +282,19 @@ int main(int argc, char** argv) {
         const Json bad = edit("dcim.region", r2, {{"cf_t", "bye"}});
         same(field(page("dcim.region", b.row("dcim.region", r2), {{"cf_t", "bye"}}, bad["body"]), "cf_t")["error"], "Value must match regex '^h'", "a custom field's mistake is beside it");
         same(edit("dcim.region", r2, {{"cf_j", "{"}})["body"], Json{{"cf_j", {"Enter valid JSON."}}}, "broken JSON");
+        // every kind of message lands on its own field and nowhere else
+        const auto placed = [&](const Json& errors, const char* name, const std::string& message) {
+            const Json p = page("dcim.region", b.row("dcim.region", r2), {}, errors);
+            Json got = Json::object();
+            for (const char* f : {"cf_t", "cf_n", "cf_j", "cf_o", "cf_cc"})
+                if (field(p, f)["error"] != "") got[f] = field(p, f)["error"];
+            same(Json{got, p["errors"]}, Json{{{name, message}}, Json::array()}, "placed: " + errors.dump());
+        };
+        for (const auto& [name, value] : {std::pair{"cf_j", "{"}, std::pair{"cf_o", "999"}})
+            placed(edit("dcim.region", r2, {{name, value}})["body"], name, name == std::string("cf_j") ? "Enter valid JSON." : "Select a valid choice.");
+        placed({{all_fields, {"Invalid value for custom field 'cc': Invalid choice(s) (['t', 'n']) for choice set Sizes."}}}, "cf_cc", "Invalid choice(s) (['t', 'n']) for choice set Sizes.");
+        placed({{all_fields, {"Missing required custom field 't'."}}}, "cf_t", "Missing required custom field 't'.");
+        placed({{all_fields, {"Custom field 'n' must have a unique value."}}}, "cf_n", "Custom field 'n' must have a unique value.");
 
         // Users and permissions
         const Json bob = made("users.user", {{"username", "bob"}, {"password", "Correct-Horse-2"}});

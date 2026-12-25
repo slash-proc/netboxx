@@ -10,6 +10,7 @@
 #include "core/ip.hpp"
 #include "core/query.hpp"
 #include "core/settings.hpp"
+#include "plugins/describe.hpp"
 
 namespace nbx {
 namespace {
@@ -163,11 +164,12 @@ std::string Query::search(const std::string& given) {
     const std::string text = strip(given);
     if (text.empty()) return "1";
     const auto known = searched().find(entry_.key);
-    if (known == searched().end()) return "1";  // NetBox does not search this type either: everything matches
+    const string_view paths = known != searched().end() ? known->second : plugin_searched(entry_.key);
+    if (paths.empty()) return "1";  // NetBox does not search this type either: everything matches
     std::vector<std::string> any;
-    for (size_t at = 0; at < known->second.size();) {
-        const size_t end = std::min(known->second.find(' ', at), known->second.size());
-        string_view path = known->second.substr(at, end - at);
+    for (size_t at = 0; at < paths.size();) {
+        const size_t end = std::min(paths.find(' ', at), paths.size());
+        string_view path = paths.substr(at, end - at);
         at = end + 1;
         const char how = path[0];
         if (how == '=' || how == '-') path.remove_prefix(1);

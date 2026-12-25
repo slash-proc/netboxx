@@ -89,6 +89,8 @@ void take(Settings& s, const std::string& name, const std::string& v) {
     else if (name == "max_upload") s.max_upload = number(v, 1, 1024);
     else if (name == "metrics") s.metrics = flag(v);
     else if (name == "scripts") s.scripts = flag(v);
+    else if (name == "plugins") s.plugins = words(v);
+    else if (name.starts_with("plugin_")) s.plugin_values[name] = v;  // plugins/plugin.cpp checks each one
     else if (name == "python") {
         if (v.empty()) throw std::runtime_error("must be the interpreter, such as python3");
         s.python = v;
@@ -180,6 +182,7 @@ std::span<const SettingInfo> server_settings() {
         {"exempt_view_permissions", "", "Types everyone may see, such as dcim.site; * for all but accounts"},
         {"max_upload", "16", "Largest request, in MiB"},
         {"metrics", "off", "Prometheus metrics at /metrics, without login; off answers 404"},
+        {"plugins", "", "Plugins to load, by name, from <database>.plugins/ or those that come with the program; their own settings are plugin_NAME_KEY"},
         {"scripts", "off", "Custom scripts may run; whoever may upload one runs code as this server's user"},
         {"python", "python3", "Interpreter for custom scripts"},
         {"script_time_limit", "300", "Seconds a script may run before it is stopped"},
@@ -260,7 +263,8 @@ Settings read_settings(const std::string& database, const std::string& given) {
         s.shown.push_back({{"name", x.name}, {"value", value}, {"from", at == set.end() ? "" : at->second.second}});
     }
     for (const auto& [name, given] : set)
-        if (name.starts_with("sso_")) s.shown.push_back({{"name", name}, {"value", name.ends_with("_client_secret") ? "(set)" : given.first}, {"from", given.second}});
+        if (name.starts_with("plugin_")) s.shown.push_back({{"name", name}, {"value", given.first}, {"from", given.second}});
+        else if (name.starts_with("sso_")) s.shown.push_back({{"name", name}, {"value", name.ends_with("_client_secret") ? "(set)" : given.first}, {"from", given.second}});
     return s;
 }
 

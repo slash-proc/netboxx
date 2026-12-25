@@ -1,0 +1,13 @@
+<div id="tv-images" data-api="{{ plugin.api }}images/save/" data-static="{{ data.static }}">
+  <div class="tv-roles">
+    {% for r in data.roles %}<label><i class="tv-tile{% if r.own %} own{% endif %}" data-colour="{{ r.colour }}"><img src="{{ r.image }}" alt=""></i><span>{{ r.name }}<select name="{{ r.id }}">
+      {% if r.unset %}<option value="">Default</option>{% endif %}
+      {% for c in r.choices %}<option value="{{ c.path }}"{% if c.selected %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select></span></label>{% endfor %}
+  </div>
+  <p><button type="button" class="main" id="tv-images-save" disabled>Save</button> <span id="tv-images-said" role="status"></span></p>
+  <h2>Pictures</h2>
+  <div class="tv-pictures">
+    {% for p in data.pictures %}<figure><img src="{{ p.url }}" alt="" loading="lazy"><figcaption>{{ p.name }}</figcaption></figure>{% endfor %}
+  </div>
+</div>

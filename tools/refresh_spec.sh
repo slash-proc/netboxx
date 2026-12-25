@@ -1,7 +1,9 @@
 #!/bin/sh
-# Regenerate spec/*.json from the running reference stack. Usage figures reflect whatever data is loaded.
+# Regenerate spec/netbox.json and spec/connections.json from the running reference stack (dev/netbox-ref/ref.sh up).
+# Usage figures reflect whatever data is loaded. The other files in spec/ come from the other tools/introspect_*.py and *_spec.py.
 set -eu
 cd "$(dirname "$0")/.."
+[ -e dev/netbox-ref/.env ] || { echo "$0: needs the reference NetBox; see dev/netbox-ref/ref.sh" >&2; exit 2; }
 mkdir -p spec
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

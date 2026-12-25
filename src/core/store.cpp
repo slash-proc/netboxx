@@ -6,6 +6,7 @@
 
 #include "core/ip.hpp"
 #include "core/settings.hpp"
+#include "plugins/describe.hpp"
 
 namespace nbx {
 namespace {
@@ -185,6 +186,7 @@ const Json& Store::get(const Entry& e, const Json& id) {
 std::string Store::display(const Entry& e, const Json& row) {
     if (row.is_null()) return {};
     if (auto it = namers().find(e.key); it != namers().end()) return it->second(*this, e, row);
+    if (auto shown = plugin_display(*this, e, row)) return *shown;
     // Device and VM components carry an optional physical label.
     if (e.key.starts_with("dcim.") && row.contains("label") && row.contains("name")) {
         const std::string l = text(row, "label");

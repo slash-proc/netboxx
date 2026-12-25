@@ -1,0 +1,22 @@
+-- The plugin's own icons, the same drawings as static/icons/*.svg (the draw.io export needs them as text).
+return {
+    ['router'] = [[<circle cx="12" cy="12" r="9"/><path d="M12 3.5v5M10 6.5l2 2 2-2M12 20.5v-5M10 17.5l2-2 2 2M3.5 12h5M5.5 10l-2 2 2 2M20.5 12h-5M18.5 10l2 2-2 2"/>]],
+    ['switch'] = [[<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h11M15 8l2.5 2-2.5 2M18 14H7M9 12l-2.5 2 2.5 2"/>]],
+    ['firewall'] = [[<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M12 9.7v4.6M7 14.3V19M17 14.3V19"/>]],
+    ['server'] = [[<rect x="4" y="3.5" width="16" height="7" rx="1.5"/><rect x="4" y="13.5" width="16" height="7" rx="1.5"/><circle cx="7.5" cy="7" r="1" fill="#fff" stroke="none"/><circle cx="7.5" cy="17" r="1" fill="#fff" stroke="none"/><path d="M12 7h5M12 17h5"/>]],
+    ['storage'] = [[<ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/>]],
+    ['patch-panel'] = [[<rect x="2.5" y="7" width="19" height="10" rx="1.5"/><circle cx="6" cy="10.3" r="1.1" fill="#fff" stroke="none"/><circle cx="6" cy="13.7" r="1.1" fill="#fff" stroke="none"/><circle cx="9" cy="10.3" r="1.1" fill="#fff" stroke="none"/><circle cx="9" cy="13.7" r="1.1" fill="#fff" stroke="none"/><circle cx="12" cy="10.3" r="1.1" fill="#fff" stroke="none"/><circle cx="12" cy="13.7" r="1.1" fill="#fff" stroke="none"/><circle cx="15" cy="10.3" r="1.1" fill="#fff" stroke="none"/><circle cx="15" cy="13.7" r="1.1" fill="#fff" stroke="none"/><circle cx="18" cy="10.3" r="1.1" fill="#fff" stroke="none"/><circle cx="18" cy="13.7" r="1.1" fill="#fff" stroke="none"/>]],
+    ['pdu'] = [[<rect x="8" y="2.5" width="8" height="19" rx="2.5"/><circle cx="12" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="17" r="2"/>]],
+    ['ups'] = [[<rect x="3" y="7" width="16" height="11" rx="2"/><path d="M21 11v3M12 9.5l-3 3.5h3l-1.5 3"/>]],
+    ['wireless'] = [[<path d="M4 10a11.5 11.5 0 0 1 16 0M7 13.5a7 7 0 0 1 10 0M10 17a3 3 0 0 1 4 0"/><circle cx="12" cy="19.5" r="1.4" fill="#fff" stroke="none"/>]],
+    ['phone'] = [[<path d="M6.5 3.5h3l1.5 4.5-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4.5 1.5v3a2.5 2.5 0 0 1-2.5 2.5C10.6 20 4 13.4 4 6a2.5 2.5 0 0 1 2.5-2.5z"/>]],
+    ['camera'] = [[<rect x="2.5" y="7" width="13.5" height="10" rx="2"/><path d="M16 11l5.5-3v8L16 13"/><circle cx="6" cy="10.3" r="1.1" fill="#fff" stroke="none"/>]],
+    ['load-balancer'] = [[<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18.5" r="2.5"/><circle cx="12" cy="18.5" r="2.5"/><circle cx="19" cy="18.5" r="2.5"/><path d="M12 7.5V16M11 7.3L6 16.3M13 7.3l5 9"/>]],
+    ['console-server'] = [[<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="M6.5 9l3.5 3-3.5 3M12.5 15.5h5"/>]],
+    ['modem'] = [[<rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 13V6M17 13V6M10 9a3 3 0 0 1 4 0"/><circle cx="7" cy="16.5" r="1" fill="#fff" stroke="none"/><circle cx="10.5" cy="16.5" r="1" fill="#fff" stroke="none"/>]],
+    ['desktop'] = [[<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/>]],
+    ['power-panel'] = [[<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8.5 6.5h7M8.5 9.5h7M13 12.5l-3 4h3.5l-2 3"/>]],
+    ['power-feed'] = [[<path d="M13.5 2.5L5 13.5h5.5L9.5 21.5 19 10h-6z"/>]],
+    ['circuit'] = [[<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.4 4 5.5 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.5-4-9s1.4-6.6 4-9z"/>]],
+    ['unknown'] = [[<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1 1-1.1 1.9"/><circle cx="12" cy="16.8" r="1.1" fill="#fff" stroke="none"/>]],
+}

@@ -8,6 +8,7 @@
 #include "core/preferences.hpp"
 #include "core/serialize.hpp"
 #include "dcim/trace.hpp"
+#include "plugins/plugin.hpp"
 #include "web/api.hpp"
 #include "web/parts.hpp"
 
@@ -39,7 +40,7 @@ std::optional<Reply> roots(ApiCall& c) {
     }
     if (!path.starts_with("/api/") || !path.ends_with('/') || path.size() < 6) return {};
     const std::string app = path.substr(5, path.size() - 6);
-    if (std::ranges::find(apps, app) == apps.end() || app.contains('/')) return {};
+    if (std::ranges::find(apps, app) == apps.end() || app == "plugins") return {};  // /api/plugins/ is in plugins.cpp
     if (!c.reading()) return Reply{405, {{"detail", "Method \"" + c.req.method + "\" not allowed."}}};
     Json all = Json::object();
     const std::string prefix = "/api/" + app + "/";
@@ -52,9 +53,13 @@ std::optional<Reply> roots(ApiCall& c) {
     return Reply{200, all};
 }
 
-// What NetBox's status shows that this program knows: no Django, no RQ workers, no plugins.
+// What NetBox's status shows that this program knows: no Django, no RQ workers. The plugins: name to version, by name.
 Reply status() {
-    return Reply{200, {{"netbox-version", std::string(netbox_version)}, {"netbox-full-version", std::string(netbox_version)}, {"plugins", Json::array()}}};
+    std::map<std::string, Json> named;
+    for (const Plugin& p : plugins()) named[p.name] = p.about("version").empty() ? Json() : Json(p.about("version"));
+    Json on = Json::object();
+    for (const auto& [name, version] : named) on[name] = version;
+    return Reply{200, {{"netbox-version", std::string(netbox_version)}, {"netbox-full-version", std::string(netbox_version)}, {"plugins", on}}};
 }
 
 // The user making the request, in the shape of the users API.

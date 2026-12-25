@@ -58,6 +58,8 @@ struct Settings {
     std::map<std::string, std::string> sso;    // sso_NAME_... as given; checked by web/sso.cpp
     bool oidc_create_users = true;             // an identity provider's user without an account gets one
     std::string sso_link_existing = "off";     // off, username or email: an existing account may be linked
+    std::vector<std::string> plugins;          // names of the plugins to load, in this order
+    std::map<std::string, std::string> plugin_values;  // plugin_NAME_KEY as given; checked by plugins/plugin.cpp
     bool scripts = false;                      // custom scripts may run; whoever may upload one runs code as this server's user
     std::string python = "python3";            // the interpreter for custom scripts
     int script_time_limit = 300;               // seconds a script may run

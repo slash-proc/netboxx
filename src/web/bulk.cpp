@@ -10,6 +10,8 @@
 #include "web/many.hpp"
 #include "web/parts.hpp"
 
+#include "plugins/describe.hpp"
+
 namespace nbx {
 
 extern const Part bulk_part;
@@ -138,7 +140,9 @@ const Json& bulk_spec(const std::string& root) {
     static const Json all = [&] {
         std::ifstream in(root + "/spec/bulk.json");
         if (!in) throw std::runtime_error("cannot read spec/bulk.json");
-        return Json::parse(in);
+        Json spec = Json::parse(in);
+        add_plugin_bulk(spec);
+        return spec;
     }();
     return all;
 }
@@ -201,7 +205,9 @@ void relation_change(Visit& v, const Entry& e, const Json& row, Json& input, con
     if (const auto now = v.store.related(e, row, field)) for (const Json& t : now->rows) before.push_back(t["id"]);
     for (const Json& t : before) if (!std::ranges::contains(take, t.dump())) ids.push_back(t);
     const Field* f = find_field(*e.model, field);
-    const Entry* to = v.store.cat.find(field == "tags" ? "extras.tag" : field == "tagged_vlans" ? "ipam.vlan" : f ? std::string(f->target) : "");
+    const auto relation = std::ranges::find(e.model->many_to_many, field, &ManyToMany::name);
+    const std::string_view target = f ? f->target : relation != e.model->many_to_many.end() ? relation->target : std::string_view();
+    const Entry* to = v.store.cat.find(field == "tags" ? std::string_view("extras.tag") : field == "tagged_vlans" ? std::string_view("ipam.vlan") : target);
     for (const std::string& t : add) if (const Json id = std::stoll(t); std::ranges::find(ids, id) == ids.end()) {
         if (to && v.store.allowed(*to, id).is_null() && !v.store.get(*to, id).is_null()) throw BadRequest("Select a valid choice.");
         ids.push_back(id);

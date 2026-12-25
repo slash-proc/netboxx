@@ -23,6 +23,7 @@
     X(openapi_part) \
     X(connections_part) \
     X(job_log_part) \
+    X(plugins_part) \
 
 namespace nbx {
 

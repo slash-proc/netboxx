@@ -467,35 +467,45 @@ SourceSyncer::SourceSyncer(std::string database, std::string root) : state_(std:
     }
     thread_ = std::thread([state = state_] {
         State& me = *state;
-        try {
-            Db db(me.database, Db::Mode::ReadWrite);
-            const Catalog cat(me.root + "/spec/connections.json", db);
-            const std::int64_t type = cat.at("core.datasource").content_type;
-            const auto finish = [&](const Json& job, const Json& source, const std::string& error, std::int64_t took) {
-                db.query("UPDATE core_job SET status = ?1, completed = ?2, error = ?3, execution_time = ?4 WHERE id = ?5", {error.empty() ? "completed" : "errored", now_text(), error, took, job});
-                if (!error.empty()) db.query("UPDATE core_datasource SET status = 'failed' WHERE id = ?1", {source});
-                if (db.scalar("SELECT 1 FROM core_datasource WHERE id = ?1 AND enabled = 1 AND sync_interval > 0", {source}) == 1) queue_sync(db, cat, source, db.scalar("SELECT user_id FROM core_job WHERE id = ?1", {job}), true);
-            };
-            for (const Json& j : db.query("SELECT id, object_id FROM core_job WHERE object_type_id = ?1 AND status = 'running'", {type})) finish(j["id"], j["object_id"], "Interrupted because the server was stopped.", 0);
-            while (true) {
-                {
-                    std::unique_lock hold(me.lock);
-                    me.changed.wait_for(hold, 20s, [&] { return me.work || me.stop; });
-                    if (me.stop) return;
-                    me.work = false;
+        std::string cut_off = "Interrupted because the server was stopped.";  // of a job found running when the thread starts
+        // As the script runner: a round that fails (a locked database, say) is reported on stderr and tried again a second later.
+        while (true) {
+            try {
+                Db db(me.database, Db::Mode::ReadWrite);
+                const Catalog cat(me.root + "/spec/connections.json", db);
+                const std::int64_t type = cat.at("core.datasource").content_type;
+                const auto finish = [&](const Json& job, const Json& source, const std::string& error, std::int64_t took) {
+                    Transaction all(db);  // all of it, or the job stays running and is found again
+                    db.query("UPDATE core_job SET status = ?1, completed = ?2, error = ?3, execution_time = ?4 WHERE id = ?5", {error.empty() ? "completed" : "errored", now_text(), error, took, job});
+                    if (!error.empty()) db.query("UPDATE core_datasource SET status = 'failed' WHERE id = ?1", {source});
+                    if (db.scalar("SELECT 1 FROM core_datasource WHERE id = ?1 AND enabled = 1 AND sync_interval > 0", {source}) == 1) queue_sync(db, cat, source, db.scalar("SELECT user_id FROM core_job WHERE id = ?1", {job}), true);
+                    all.commit();
+                };
+                for (const Json& j : db.query("SELECT id, object_id FROM core_job WHERE object_type_id = ?1 AND status = 'running'", {type})) finish(j["id"], j["object_id"], cut_off, 0);
+                cut_off = "Interrupted before its result could be recorded.";
+                while (true) {
+                    {
+                        std::unique_lock hold(me.lock);
+                        me.changed.wait_for(hold, 20s, [&] { return me.work || me.stop; });
+                        if (me.stop) return;
+                        me.work = false;
+                    }
+                    while (!stopping) {
+                        const auto next = db.query("SELECT id, object_id FROM core_job WHERE object_type_id = ?1 AND (status = 'pending' OR (status = 'scheduled' AND scheduled <= ?2)) ORDER BY created LIMIT 1", {type, now_text()});
+                        if (next.empty()) break;
+                        const Json job = next[0]["id"], source = next[0]["object_id"];
+                        db.query("UPDATE core_job SET status = 'running', started = ?1 WHERE id = ?2", {now_text(), job});
+                        const auto begun = std::chrono::steady_clock::now();
+                        std::string error;
+                        try { sync_source(db, cat, source, me.database, me.root); } catch (const std::exception& why) { error = why.what(); }
+                        finish(job, source, error, std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - begun).count());
+                    }
                 }
-                while (!stopping) {
-                    const auto next = db.query("SELECT id, object_id FROM core_job WHERE object_type_id = ?1 AND (status = 'pending' OR (status = 'scheduled' AND scheduled <= ?2)) ORDER BY created LIMIT 1", {type, now_text()});
-                    if (next.empty()) break;
-                    const Json job = next[0]["id"], source = next[0]["object_id"];
-                    db.query("UPDATE core_job SET status = 'running', started = ?1 WHERE id = ?2", {now_text(), job});
-                    const auto begun = std::chrono::steady_clock::now();
-                    std::string error;
-                    try { sync_source(db, cat, source, me.database, me.root); } catch (const std::exception& why) { error = why.what(); }
-                    finish(job, source, error, std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - begun).count());
-                }
-            }
-        } catch (const std::exception& why) { std::println(stderr, "data sources: {}", why.what()); }
+            } catch (const std::exception& why) { std::println(stderr, "data sources: {}", why.what()); }
+            std::unique_lock hold(me.lock);
+            if (me.changed.wait_for(hold, 1s, [&] { return me.stop; })) return;
+            me.work = true;  // what waited is looked at again at once
+        }
     });
 }
 SourceSyncer::~SourceSyncer() {

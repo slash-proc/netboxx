@@ -71,6 +71,8 @@ RIGHT = {"var_price": "1.50", "var_day": "2026-12-23", "var_when": "2026-12-23T1
 WRONG = [
     ("var_price", "2.345", "no more than 2 decimal places"),
     ("var_price", "11", "less than or equal to 10"),
+    ("var_price", "1e-3", "no more than 2 decimal places"),
+    ("var_price", "123.4", "no more than 2 digits before the decimal point"),
     ("var_price", "abc", "Enter a number."),
     ("var_day", "2026-02-30", "Enter a valid date"),
     ("var_when", "2026-12-23T25:00", "Enter a valid date and time."),
@@ -102,6 +104,11 @@ with web.Site(sys.argv[1], conf="scripts = on\n") as s:
         same(status, 200, f"{name} = {value!r} is refused with the form")
         yes(message in text, f"{name} = {value!r} shows: {message}")
         same(newest(s.db, sid), before, f"{name} = {value!r} starts no run")
+
+    # through the API a number is what Python's str() makes of it, here 1e-06: a decimal like any other
+    data = {k.removeprefix("var_"): v for k, v in RIGHT.items()}
+    status, body = s.api("POST", f"/api/extras/scripts/{sid}/", {"data": {**data, "price": 0.000001}, "commit": False})
+    same((status, body.get("data")), (400, {"price": ["Ensure that there are no more than 4 digits in total."]}), "a small number is a number")
 
     status, text = post(s, PAGE, {**RIGHT, "var_price": "1.50", "commit": "1"})
     same(status, 303, "the right values start a run " + str(re.findall(r'notice error">([^<]*)', text)))

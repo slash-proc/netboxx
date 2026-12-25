@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% for p in plugins %}
+<div class="card">
+  <h2>{{ p.title }} <small>{{ p.version }}</small></h2>
+  <dl>
+    <dt>May use</dt><dd>{% if p.may != "" %}{{ p.may }}{% else %}only its own types{% endif %}</dd>
+    {% if p.types != "" %}<dt>Types</dt><dd>{{ p.types }}</dd>{% endif %}
+    {% if p.mistake != "" %}<dt>Last mistake</dt><dd>{{ p.mistake }}</dd>{% endif %}
+  </dl>
+</div>
+{% endfor %}
+{% if length(plugins) == 0 %}<p>No plugin is on.</p>{% endif %}
+{% endblock %}

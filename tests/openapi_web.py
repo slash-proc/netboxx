@@ -21,7 +21,7 @@ with web.Site(sys.argv[1]) as s:
     for path, item in d["paths"].items():
         ids += [op["operationId"] for op in item.values() if isinstance(op, dict)]
     same(len(ids), len(set(ids)), "operations have names of their own")
-    lists = [p for p in d["paths"] if "{" not in p]
+    lists = [p for p, item in d["paths"].items() if "{" not in p and "get" in item]
     same([p for p in lists if s.ask("GET", p + "?limit=1")[0] != 200], [], "every list described exists")
     apps = [a for a in s.api("GET", "/api/")[1] if a not in ("status", "plugins")]
     known = {"/api/dcim/connected-device/", "/api/core/background-queues/", "/api/core/background-tasks/", "/api/core/background-workers/"}
@@ -42,6 +42,25 @@ with web.Site(sys.argv[1]) as s:
     status, html = s.page("/core/api/?type=dcim.site")
     yes(status == 200 and "time_zone" in html and "decommissioning" in html, "one type")
     same(s.page("/core/api/?type=nothing")[0], 404, "an unknown one")
+
+    # Routes with a handler of their own: the description names the methods that are answered, and no others
+    methods = ["get", "post", "put", "patch", "delete"]
+    special = {p: item for p, item in d["paths"].items() if p.startswith(("/api/extras/scripts/", "/api/extras/script-modules/"))}
+    same(sorted(special), ["/api/extras/scripts/", "/api/extras/scripts/upload/", "/api/extras/scripts/upload/{id}/", "/api/extras/scripts/{id}/"], "the routes of scripts and their modules")
+    same(s.api("GET", "/api/extras/script-modules/")[0], 404, "there is no other route for modules")
+    for path, item in special.items():
+        real, said = path.replace("{id}", "1"), [m for m in methods if m in item]
+        answered, allow = [], None
+        for m in methods:
+            status = s.ask(m.upper(), real, body=None if m == "get" else "{}", headers={"Content-Type": "application/json"})[0]
+            if status != 405:
+                answered.append(m)
+            else:
+                allow = s.headers.get("allow")
+        same(answered, said, f"{path}: the methods described are those answered")
+        status = s.ask("OPTIONS", real)[0]
+        want = ", ".join(x for m in said for x in ([m.upper(), "HEAD"] if m == "get" else [m.upper()])) + ", OPTIONS"
+        same((status, s.headers.get("allow"), allow), (200, want, want), f"{path}: OPTIONS and a refusal say the same")
 
     # OPTIONS: what a client may write, and which values it may choose
     status, d = s.api("OPTIONS", "/api/dcim/sites/")

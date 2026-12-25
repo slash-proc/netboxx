@@ -1,0 +1,27 @@
+<form class="edit tv-options" method="post" action="{{ plugin.href }}individualoptions/" data-csrf>
+  {% if data.message != "" %}<p class="notice{% if data.wrong %} error{% endif %}" role="status">{{ data.message }}</p>{% endif %}
+  <div class="card" role="group" aria-label="Show">
+    <h2>Show</h2>
+    <div class="tv-ticks">
+      {% for o in data.show %}<label class="tick" title="{{ o.help }}"><input type="checkbox" name="{{ o.name }}" value="True"{% if o.checked %} checked{% endif %}>{{ o.label }}</label>{% endfor %}
+      {% for o in data.other %}<label class="tick" title="{{ o.help }}"><input type="checkbox" name="{{ o.name }}" value="True"{% if o.checked %} checked{% endif %}>{{ o.label }}</label>{% endfor %}
+    </div>
+  </div>
+  <div class="card" role="group" aria-label="Draw">
+    <h2>Draw</h2>
+    <div class="tv-ticks">
+      {% for o in data.draw %}<label class="tick"><input type="checkbox" name="{{ o.name }}" value="True"{% if o.checked %} checked{% endif %}>{{ o.label }}</label>{% endfor %}
+    </div>
+    <label class="tv-grid">Grid <input type="number" name="grid_size" min="0" max="1000" value="{{ data.grid_size }}" required></label>
+  </div>
+  {% for f in data.lists %}<div class="card" role="group" aria-label="{{ f.label }}">
+    <h2>{{ f.label }}</h2>
+    <div class="tv-ticks">
+      {% for c in f.choices %}<label class="tick"><input type="checkbox" name="{{ f.name }}" value="{{ c.value }}"{% if c.checked %} checked{% endif %}>{{ c.label }}</label>{% endfor %}
+    </div>
+  </div>{% endfor %}
+  <div class="actions">
+    <a class="ghost" href="{{ plugin.href }}topology/">Cancel</a>
+    <button type="submit" class="main">Save</button>
+  </div>
+</form>

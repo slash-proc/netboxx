@@ -1,6 +1,7 @@
 #include "web/server.hpp"
 
 #include <filesystem>
+#include <fstream>
 #include <atomic>
 #include <chrono>
 #include <csignal>
@@ -65,7 +66,7 @@ static std::string asset_version(const std::string& root, const std::string& nam
     return error ? "" : std::format("{:x}", std::uint64_t(at.time_since_epoch().count()));
 }
 
-static std::string rendered(const std::string& root, const std::string& name, const Json& data, const Config& config) {
+static std::string rendered(const std::string& root, const std::string& name, const Json& data, const Config& config, const std::string& first = {}) {
     inja::Environment env(root + "/web/templates/");  // read from disk each time, so edits show at once
     env.set_html_autoescape(true);
     // Not trim_blocks or lstrip_blocks: they also eat the space between two blocks on one line, and run attributes together.
@@ -88,7 +89,22 @@ static std::string rendered(const std::string& root, const std::string& name, co
         ready.push_back([&env, &cell_template, cell = nlohmann::json{{"cell", *in[0]}}] { return env.render(cell_template, cell); });
         return mark + std::to_string(ready.size() - 1) + "@";
     });
-    const std::string page = env.render_file(name, nlohmann::json(data));
+    // A plugin's template and what it includes come from its own folder first; names are plain, so none leads elsewhere.
+    int included = 0;
+    const auto own = [&](const std::string& file) {
+        if (file.contains("..") || file.contains('/')) throw std::runtime_error("template names have no folders: " + file);
+        std::ifstream in(std::filesystem::exists(first + file) ? first + file : root + "/web/templates/" + file, std::ios::binary);
+        if (!in) throw std::runtime_error("there is no template " + file);
+        return std::string(std::istreambuf_iterator<char>(in), {});
+    };
+    if (!first.empty()) {
+        env.set_search_included_templates_in_files(false);
+        env.set_include_callback([&](const std::filesystem::path&, const std::string& file) {
+            if (++included > 50) throw std::runtime_error("templates include each other without end");
+            return env.parse(own(file));
+        });
+    }
+    const std::string page = first.empty() ? env.render_file(name, nlohmann::json(data)) : env.render(env.parse(own(name)), nlohmann::json(data));
     std::string html;
     size_t at = 0;
     for (size_t found; (found = page.find(mark, at)) != std::string::npos;) {
@@ -118,7 +134,7 @@ static void send_page(httplib::Response& res, int status, const std::string& htm
     res.set_content(html, "text/html; charset=utf-8");
 }
 
-std::string Visit::text(const std::string& name, const Json& from) const { return rendered(root, name, from, store.config); }
+std::string Visit::text(const std::string& name, const Json& from, const std::string& first) const { return rendered(root, name, from, store.config, first); }
 
 void Visit::render(int status, const std::string& name) {
     const std::string html = text(name, data), open = "<!--slot ", close = "-->";
@@ -652,6 +668,7 @@ private:
             remember(req, v.res, "");
             return v.go("/login/");
         }
+        if (plugin_file(v)) return;
         if (!path.ends_with('/') && !v.posted && !path.starts_with("//")) {
             std::string query;
             for (const auto& [k, x] : req.params) query += (query.empty() ? "?" : "&") + url_encode(k) + "=" + url_encode(x);

@@ -3,7 +3,8 @@
 # BINARY picks the program, DATA the database to copy.
 set -eu
 cd "$(dirname "$0")/.."
-port=$1; shift
+port=${1:?usage: tools/try.sh PORT /path [...]}; shift
+[ -e "${DATA:-reference/demo.sqlite}" ] || { echo "$0: no database to copy: set DATA, or make reference/demo.sqlite with tools/import_reference.py" >&2; exit 2; }
 dir=$(mktemp -d); trap 'kill $server 2>/dev/null || true; rm -rf "$dir"' EXIT
 cp "${DATA:-reference/demo.sqlite}" "$dir/d.sqlite"
 export NBX_ADMIN_PASSWORD=Only-For-This-Check-1

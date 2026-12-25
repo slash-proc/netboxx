@@ -15,6 +15,7 @@
 #include "dcim/trace.hpp"
 #include "dcim/elevation.hpp"
 #include "ipam/space.hpp"
+#include "plugins/describe.hpp"
 
 namespace nbx {
 namespace {
@@ -117,7 +118,7 @@ Json View::navigation(string_view path) const {
         for (const MenuGroup& g : m.groups) {
             Json items = Json::array();
             for (const MenuItem& i : g.items) {
-                const Entry* e = s_.cat.by_list_path(i.path);  // only pages that exist so far
+                const Entry* e = s_.cat.by_list_path(i.path);  // only pages that exist
                 if (const auto key = connection_type(i.path); !key.empty()) e = s_.cat.find(key);
                 if (i.path == "/dcim/rack-elevations/") e = s_.cat.by_list_path("/dcim/racks/");  // shown to whoever may see racks
                 const bool ours = i.path == "/core/system/" || i.path == "/core/background-queues/";
@@ -125,6 +126,11 @@ Json View::navigation(string_view path) const {
                 const bool active = path.starts_with(i.path);
                 open |= active;
                 items.push_back({{"label", i.label}, {"path", i.path}, {"active", active}});
+                if (i.path == "/core/system/") {  // NetBox's "Plugins" follows it: the list of those that are on, for whoever may see System
+                    const bool here = path == "/plugins/";
+                    open |= here;
+                    items.push_back({{"label", "Plugins"}, {"path", "/plugins/"}, {"active", here}});
+                }
             }
             if (scripts) {  // Scripts comes first in Customization, only while the setting is on and the viewer may view them
                 const bool active = path.starts_with("/extras/scripts/");
@@ -134,6 +140,26 @@ Json View::navigation(string_view path) const {
         }
         if (!groups.empty()) out.push_back({{"label", m.label}, {"groups", groups}, {"open", open}, {"hue", hue(m.label)}});
     }
+    // The menus of plugins: a type's item for who may view it, a page's item for who has all it needs.
+    for (const Plugin& p : plugins())
+        for (const Json& m : p.manifest["menu"]) {
+            Json groups = Json::array();
+            bool open = false;
+            for (const Json& g : m["groups"]) {
+                Json items = Json::array();
+                for (const Json& i : g["items"]) {
+                    const Entry* e = i.contains("model") ? s_.cat.find(p.type(i["model"].get<std::string>())) : nullptr;
+                    if (i.contains("model") && (!e || !s_.viewer.can("view", *e))) continue;
+                    if (i.contains("needs") && !std::ranges::all_of(i["needs"], [&](const Json& n) { return has_permission(s_.viewer, s_.cat, n.get<std::string>()); })) continue;
+                    const std::string to = e ? e->list_path : "/plugins/" + p.name + "/" + i["page"].get<std::string>();
+                    const bool active = path.starts_with(to);
+                    open |= active;
+                    items.push_back({{"label", i["label"]}, {"path", to}, {"active", active}});
+                }
+                if (!items.empty()) groups.push_back({{"label", g.value("label", "")}, {"items", items}});
+            }
+            if (!groups.empty()) out.push_back({{"label", m["label"]}, {"groups", groups}, {"open", open}, {"hue", "coral"}});
+        }
     return out;
 }
 

@@ -79,7 +79,7 @@ struct Rules {
     Step validate;  // of requests only; the rest also applies to changes made by other rules
     Step clean, before_save, after_save, before_delete, after_delete;
     std::function<void(Writer&, Object&, const std::string& relation, const Ids& added, const Ids& removed)> many_changed;
-    std::string refusal;       // set when we cannot yet do everything NetBox does on a change
+    std::string refusal;       // set for types that are not changed as objects: the program keeps them, or they have pages of their own
     bool delete_only = false;  // the refusal does not apply to deleting
 };
 const Rules& rules_for(const std::string& key);
@@ -90,6 +90,12 @@ struct ClassRefusal {
 };
 using ClassValidator = std::function<std::optional<ClassRefusal>(Writer&, const Object&, const std::string& name, bool deleting)>;
 extern ClassValidator class_validator;
+
+// Hooks of plugins (web/plugins.cpp); empty without them. For BeforeSave: the fields to change, as a REST client would send them.
+enum class Hook { BeforeSave, AfterSave, BeforeDelete };
+using PluginHooks = std::function<Json(Writer&, Hook, Object&)>;
+extern PluginHooks plugin_hooks;
+void use_plugin_hooks();  // sets it when a plugin is on; after use_plugins()
 
 struct Actor {
     const User& user;
@@ -110,6 +116,7 @@ public:
     void check_allowed(const Entry& e, const Json& id, string_view action);
     Json input_errors(const Entry& e, const Json& input);  // what is wrong with these fields by themselves; null when nothing is
     bool defer_check = false;  // bulk requests check all objects at the end
+    const Entry* unchecked = nullptr;  // the next create, update or remove of this type asks for no permission: a private type of a plugin
 
     // For rules
     Object blank(const Entry& e) const;
@@ -140,12 +147,14 @@ public:
     std::map<std::int64_t, std::string> token_secrets;  // of tokens made by this request; shown once
 
     Files files;  // uploads on their way in or out
+    std::shared_ptr<void> hook_state;  // of plugin_hooks, for this writer
 
     Store& s;
     Db& db;
     Actor actor;
 
 private:
+    friend class Savepoint;  // extras/scripts.cpp: takes back what a rolled back change noted
     void parse(Object& o, const Json& input, bool partial);
     void unique_checks(const Object& o, Json& errors, const std::set<std::string>& skip);
     void custom_validators(Object& o, const char* setting);

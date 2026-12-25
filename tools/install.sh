@@ -17,7 +17,7 @@ mkdir -p "$home/data" "$home/backups" "$(dirname "$unit")"
 if [ -e "$home/data/netbox.sqlite" ]; then
   copy="$home/backups/$(date +%Y-%m-%d-%H%M%S).sqlite"
   NBX_ROOT="$new/share/netbox-cxx" "$new/bin/netbox-cxx" backup "$home/data/netbox.sqlite" "$copy"
-  ls -1 "$home/backups" | grep -E '^[0-9-]+\.sqlite$' | sort -r | tail -n +6 | while read -r old; do rm -rf "$home/backups/$old" "$home/backups/$old.pepper" "$home/backups/$old.conf" "$home/backups/$old.media" "$home/backups/$old.scripts" "$home/backups/$old.validators"; done
+  ls -1 "$home/backups" | grep -E '^[0-9-]+\.sqlite$' | sort -r | tail -n +6 | while read -r old; do rm -rf "$home/backups/$old" "$home/backups/$old.pepper" "$home/backups/$old.conf" "$home/backups/$old.media" "$home/backups/$old.scripts" "$home/backups/$old.validators" "$home/backups/$old.plugins"; done
   echo "saved a copy: $copy"
 fi
 if systemctl --user --quiet is-active netbox-cxx; then systemctl --user stop netbox-cxx; fi

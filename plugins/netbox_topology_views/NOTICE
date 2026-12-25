@@ -1,0 +1,11 @@
+Topology Views for this program is a port of netbox-topology-views 5.0.3
+(https://github.com/netbox-community/netbox-topology-views), by Mattijs Vanhaverbeke and contributors,
+licensed under the Apache License, Version 2.0. The behaviour follows the original; the code was written anew
+in Luau and JavaScript.
+
+The pictures in static/img are taken unchanged from the original and are licensed under
+Creative Commons Attribution-ShareAlike 4.0 International (static/img/LICENSE).
+
+static/vis-network.min.js is vis-network 10.3.7 (https://visjs.github.io/vis-network/),
+(c) 2011-2017 Almende B.V. and (c) 2017-2019 visjs contributors, dual licensed under the Apache License 2.0
+and the MIT License (static/vis-network.LICENSE-*.txt).

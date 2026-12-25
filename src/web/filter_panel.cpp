@@ -7,6 +7,7 @@
 #include <set>
 #include <stdexcept>
 
+#include "plugins/describe.hpp"
 #include "web/view.hpp"
 
 namespace nbx {
@@ -17,7 +18,9 @@ const Json& filter_forms(const std::string& root) {
     static const Json all = [&] {
         std::ifstream in(root + "/spec/filter_forms.json");
         if (!in) throw std::runtime_error("cannot read spec/filter_forms.json");
-        return Json::parse(in)["models"];
+        Json forms = Json::parse(in)["models"];
+        add_plugin_filter_forms(forms);
+        return forms;
     }();
     return all;
 }

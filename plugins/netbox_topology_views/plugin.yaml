@@ -1,0 +1,160 @@
+# A port of netbox-topology-views 5.0.3 (Apache-2.0); see NOTICE.
+name: netbox_topology_views
+title: Topology Views
+version: 5.0.3
+description: Draws devices, cables and other connections as a map
+settings:
+  allow_coordinates_saving: false
+  always_save_coordinates: false
+may:
+  view:
+    - circuits.circuit
+    - circuits.circuittermination
+    - circuits.circuittype
+    - circuits.provider
+    - dcim.cable
+    - dcim.cabletermination
+    - dcim.consoleport
+    - dcim.consoleserverport
+    - dcim.device
+    - dcim.devicerole
+    - dcim.devicetype
+    - dcim.frontport
+    - dcim.interface
+    - dcim.location
+    - dcim.manufacturer
+    - dcim.platform
+    - dcim.powerfeed
+    - dcim.poweroutlet
+    - dcim.powerpanel
+    - dcim.powerport
+    - dcim.rack
+    - dcim.rearport
+    - dcim.region
+    - dcim.site
+    - dcim.sitegroup
+    - dcim.virtualchassis
+    - extras.tag
+    - ipam.ipaddress
+    - tenancy.tenant
+    - wireless.wirelesslink
+  # Only the Images page: who may change a role may give it a picture.
+  add: [dcim.devicerole]
+  change: [dcim.devicerole]
+models:
+  coordinategroup:
+    label: coordinate group
+    label_plural: coordinate groups
+    path: coordinate-groups
+    display: "{name}"
+    order: [name]
+    fields:
+      name: {type: text, max: 100, required: true, unique: true}
+      description: {type: text, max: 255}
+    columns: [name, description]
+    search: {name: 100, description: 500}
+  coordinate:
+    label: coordinate
+    label_plural: coordinates
+    path: coordinate
+    display: "{x};{y}"
+    order: [group, device]
+    unique: [[device, group]]
+    fields:
+      group: {type: link, to: netbox_topology_views.coordinategroup, required: true, on_delete: cascade}
+      device: {type: link, to: dcim.device, required: true, on_delete: cascade}
+      x: {type: integer, required: true, min: -2147483648, max: 2147483647, help: Horizontal position. Smaller is further left.}
+      y: {type: integer, required: true, min: -2147483648, max: 2147483647, help: Vertical position. Smaller is further up.}
+    columns: [group, device, x, y]
+  circuitcoordinate:
+    label: circuit coordinate
+    label_plural: circuit coordinates
+    path: circuitcoordinate
+    display: "{x};{y}"
+    order: [group, device]
+    unique: [[device, group]]
+    fields:
+      group: {type: link, to: netbox_topology_views.coordinategroup, required: true, on_delete: cascade}
+      device: {type: link, to: circuits.circuit, required: true, on_delete: cascade}
+      x: {type: integer, required: true, min: -2147483648, max: 2147483647, help: Horizontal position. Smaller is further left.}
+      y: {type: integer, required: true, min: -2147483648, max: 2147483647, help: Vertical position. Smaller is further up.}
+    columns: [group, device, x, y]
+  powerpanelcoordinate:
+    label: power panel coordinate
+    label_plural: power panel coordinates
+    path: powerpanelcoordinate
+    display: "{x};{y}"
+    order: [group, device]
+    unique: [[device, group]]
+    fields:
+      group: {type: link, to: netbox_topology_views.coordinategroup, required: true, on_delete: cascade}
+      device: {type: link, to: dcim.powerpanel, required: true, on_delete: cascade}
+      x: {type: integer, required: true, min: -2147483648, max: 2147483647, help: Horizontal position. Smaller is further left.}
+      y: {type: integer, required: true, min: -2147483648, max: 2147483647, help: Vertical position. Smaller is further up.}
+    columns: [group, device, x, y]
+  powerfeedcoordinate:
+    label: power feed coordinate
+    label_plural: power feed coordinates
+    path: powerfeedcoordinate
+    display: "{x};{y}"
+    order: [group, device]
+    unique: [[device, group]]
+    fields:
+      group: {type: link, to: netbox_topology_views.coordinategroup, required: true, on_delete: cascade}
+      device: {type: link, to: dcim.powerfeed, required: true, on_delete: cascade}
+      x: {type: integer, required: true, min: -2147483648, max: 2147483647, help: Horizontal position. Smaller is further left.}
+      y: {type: integer, required: true, min: -2147483648, max: 2147483647, help: Vertical position. Smaller is further up.}
+    columns: [group, device, x, y]
+  roleimage:
+    label: role image
+    label_plural: role images
+    private: true
+    fields:
+      image: {type: text, max: 255, required: true}
+      content_type: {type: text, max: 100, required: true}
+      object_id: {type: integer, min: 0}
+  individualoptions:
+    label: individual options
+    label_plural: individual options
+    private: true
+    fields:
+      user: {type: link, to: users.user, required: true, unique: true, on_delete: cascade}
+      ignore_cable_type: {type: json}
+      preselected_device_roles: {type: links, to: dcim.devicerole}
+      preselected_tags: {type: links, to: extras.tag}
+      save_coords: {type: boolean, default: false}
+      show_unconnected: {type: boolean, default: false}
+      show_cables: {type: boolean, default: false}
+      show_logical_connections: {type: boolean, default: false}
+      show_single_cable_logical_conns: {type: boolean, default: false}
+      show_neighbors: {type: boolean, default: false}
+      show_circuit: {type: boolean, default: false}
+      show_power: {type: boolean, default: false}
+      show_wireless: {type: boolean, default: false}
+      group_sites: {type: boolean, default: false}
+      group_locations: {type: boolean, default: false}
+      group_racks: {type: boolean, default: false}
+      group_virtualchassis: {type: boolean, default: false}
+      draw_default_layout: {type: boolean, default: false}
+      straight_cables: {type: boolean, default: false}
+      draw_termination_labels: {type: boolean, default: false}
+      draw_cable_labels: {type: boolean, default: false}
+      grid_size: {type: integer, min: 0, max: 1000, default: 0}
+      node_label_items: {type: json}
+menu:
+  - label: Topology Views
+    groups:
+      - label: Topology
+        items:
+          - {label: Topology, page: topology/, needs: [dcim.view_site, dcim.view_device]}
+      - label: Coordinates
+        items:
+          - {label: Coordinate Groups, model: coordinategroup}
+          - {label: Device Coordinates, model: coordinate}
+          - {label: Power Feed Coords, model: powerfeedcoordinate}
+          - {label: Power Panel Coords, model: powerpanelcoordinate}
+          - {label: Circuit Coordinates, model: circuitcoordinate}
+      - label: Preferences
+        items:
+          - {label: Images, page: images/, needs: [dcim.view_site, dcim.view_devicerole]}
+          - {label: Individual Options, page: individualoptions/, needs: [netbox_topology_views.change_individualoptions]}

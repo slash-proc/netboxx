@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Asks our server every address and every filter of the original NetBox (reference/addresses/ref.json, from PARITY-ref.json).
+"""Asks our server every address and every filter of the original NetBox (reference/addresses/ref.json, which is local data, not in the repository).
 
 Before asking, one object of every type that has none is made through our REST API, with the objects it requires (made the
 same way). Everything runs on a copy of reference/demo.sqlite, so no user data is touched.
