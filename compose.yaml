@@ -15,7 +15,9 @@ services:
       NBX_PORT: ${NETBOXX_PORT:-8080}
       NBX_ADMIN_PASSWORD:  # taken from your shell; read only when the database is made
     volumes:
-      - data:/etc/netboxx
+      # A Docker volume, or the folder NETBOXX_DATA names; that one must belong to NETBOXX_USER.
+      - ${NETBOXX_DATA:-data}:/etc/netboxx
+    user: ${NETBOXX_USER:-10001:10001}
     restart: unless-stopped
     init: true
     stop_grace_period: 30s

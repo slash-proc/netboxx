@@ -8,6 +8,7 @@ dir=/etc/netboxx
 db=$dir/netbox.sqlite
 version=$(cat /usr/local/share/netboxx.version)
 [ -n "${NBX_ADMIN_PASSWORD:-}" ] || unset NBX_ADMIN_PASSWORD  # empty means none was given
+[ -w "$dir" ] || { echo "$dir cannot be written by user $(id -u): a data folder must exist and belong to NETBOXX_USER" >&2; exit 1; }
 mkdir -p "$dir/backups"  # "netboxx backup" wants the folder to be there
 if [ ! -e "$db" ]; then
   # Under another name first, so that a start that was cut short does not leave half a database.

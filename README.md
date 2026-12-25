@@ -27,7 +27,7 @@ See [Differences from NetBox](#differences-from-netbox) for the smaller ones.
 
 ## Running it
 
-netboxx runs as a container; you need Docker with Compose. Everything it keeps is in `/etc/netboxx` inside the container, which on the computer is the volume `netboxx_data`.
+netboxx runs as a container; you need Docker with Compose. Everything it keeps is in `/etc/netboxx` inside the container, which on the computer is the volume `netboxx_data`, or a folder you choose.
 
 ```sh
 docker compose up -d --build     # in this folder; the first build takes a while
@@ -36,7 +36,19 @@ docker compose logs netboxx      # at the first start: the made-up password of a
 
 Then open `http://127.0.0.1:8080/`. To choose the password yourself, start the first time with `NBX_ADMIN_PASSWORD='...' docker compose up -d`. For another port set `NETBOXX_PORT`, best in a file `.env` beside `compose.yaml` so that later commands keep it. The build compiles four files at a time, up to 2 GB of memory each; `JOBS` changes that.
 
-**Update:** get the new source, then `docker compose up -d --build`. Before another version first serves the database, a copy of everything goes to `backups/` in the volume; the last five of those are kept.
+**Update:** get the new source, then `docker compose up -d --build`. Before another version first serves the database, a copy of everything goes to `backups/` beside the database; the last five of those are kept.
+
+**A folder instead of the volume.** Make it before the first start, `mkdir -m 700 /path/to/netboxx-data`, and name it and its owner in `.env` beside `compose.yaml`:
+
+```sh
+NETBOXX_DATA=/path/to/netboxx-data   # a full path
+NETBOXX_USER=1000:1000               # the folder's owner: the output of  id -u  and  id -g
+```
+
+The server runs as that user, and refuses to start if it cannot write there. A volume you already use is not copied into the folder by itself.
+
+> [!WARNING]
+> `docker compose down -v` deletes the volume, and so does `docker volume prune -a` once `docker compose down` has removed the container: the database and the backups in it are gone. Neither touches a data folder.
 
 **Password:** `docker compose exec netboxx netboxx password netbox.sqlite admin` makes a new one and shows it.
 
@@ -55,7 +67,7 @@ Or add variables under `environment:` in `compose.yaml`, such as `NBX_ALLOWED_HO
 tar -cf - NAME | docker compose run --rm -T netboxx sh -c 'mkdir -p netbox.sqlite.plugins && tar -xf - -C netbox.sqlite.plugins'
 ```
 
-**Backup**, also while it runs, and then out of the volume:
+**Backup**, also while it runs. The second command copies the backups out; with a data folder they are already in its `backups/`:
 
 ```sh
 docker compose exec netboxx netboxx backup netbox.sqlite backups/mine.sqlite
@@ -73,7 +85,7 @@ docker compose run --rm netboxx sh -ec 'old=replaced-$(date +%s); mkdir $old; mv
 docker compose up -d
 ```
 
-A copy from outside goes into the volume first: `tar -cf - mine.sqlite* | docker compose run --rm -T netboxx tar -xf - -C backups`.
+This is the same with the volume and with a data folder. A copy from outside goes into `backups/` first: `tar -cf - mine.sqlite* | docker compose run --rm -T netboxx tar -xf - -C backups`.
 
 **Moving in a database** from a netboxx that runs directly on a computer, before the first start here. The keys, settings, uploads, scripts and plugins come along, and so do the accounts:
 
@@ -95,7 +107,14 @@ docker network inspect netboxx_default --format '{{(index .IPAM.Config 0).Gatewa
 
 It can change after `docker compose down`. Other containers on the same network reach the server directly. A directory server or identity provider on the computer is not "this computer" for the container, so it needs TLS.
 
-The image has `git` and `python3` but no SSH client, so data sources from Git use https.
+**Git over SSH.** Data sources take addresses like `git@host:owner/repo.git` and `ssh://`. The key and the list of known hosts are in `ssh/` beside the database. Make a key and give the server the public half, which the first command shows; then add the server's host key, and compare the fingerprint shown with the one its owner publishes:
+
+```sh
+docker compose exec netboxx sh -c 'mkdir -p ssh && ssh-keygen -q -t ed25519 -N "" -C netboxx -f ssh/id_ed25519 && cat ssh/id_ed25519.pub'
+docker compose exec netboxx sh -c 'ssh-keyscan HOST >> ssh/known_hosts && ssh-keygen -lf ssh/known_hosts'
+```
+
+A host that is not in the list, or shows another key, is refused. Backups do not hold `ssh/`, and restoring leaves it as it is. SSH needs `NETBOXX_USER` to be `10001` (the default) or `1000`: the image has no account for other numbers, and `ssh` does not run without one.
 
 ## The program
 
@@ -216,6 +235,8 @@ Set `scripts = on` and restart.
 
 Scripts are written as for NetBox (`from extras.scripts import Script`) and run from the web UI, the API, a schedule, an event rule or the command line. Each runs in a separate process with the rights of the person who started it, for at most `script_time_limit` seconds (300) and `script_memory` MB (1024). Without "commit", every change is undone at the end. While a script is changing data, other people's saves wait, and after five seconds are told to try again.
 
+In the container they can also import `requests`, `yaml`, `jinja2` and `netaddr`; other packages are added in the `Dockerfile`.
+
 They work with a stand-in for Django's models, not with Django itself:
 
 | | |
@@ -247,7 +268,7 @@ Building by hand needs:
 - A C and C++23 compiler (developed with GCC 15), CMake 3.25 or newer with Make or Ninja, OpenSSL with its headers
 - Python 3, because CMake looks for it to set up the tests
 - Internet access for the first configure: CMake fetches SQLite 3.55.0, `nlohmann/json` 3.12.0, `inja` 3.5.0, `cpp-httplib` 0.72.0 and Luau 0.751 and checks their checksums
-- When running: `git` for data sources from Git, Python 3 for custom scripts
+- When running: `git` (and `ssh` for SSH addresses) for data sources from Git, Python 3 for custom scripts
 
 Developed and tested on Linux.
 
