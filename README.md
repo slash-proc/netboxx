@@ -1,6 +1,6 @@
 # netboxx
 
-Formerly netbox-cxx; `tools/install.sh` moves an installation of that name over, data included.
+Formerly netbox-cxx.
 
 **netboxx** is an independent C++23 port of [NetBox](https://github.com/netbox-community/netbox), tracking **NetBox 4.7.7** as a single native binary backed by an embedded SQLite database.
 
@@ -25,37 +25,81 @@ GraphQL, SAML, databases other than SQLite, and languages other than English. Ne
 
 See [Differences from NetBox](#differences-from-netbox) for the smaller ones.
 
-## Requirements
-
-- A C and C++23 compiler (developed with GCC 15), CMake 3.25 or newer with Make or Ninja, OpenSSL with its headers
-- Python 3 at build time, because CMake looks for it to set up the tests
-- Internet access for the first configure: CMake fetches SQLite 3.55.0, `nlohmann/json` 3.12.0, `inja` 3.5.0, `cpp-httplib` 0.72.0 and Luau 0.751 and checks their checksums
-- When running: `git` for data sources from Git, Python 3 for custom scripts
-
-Developed and tested on Linux.
-
-## Build and start
-
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j4 --target netboxx
-./build/netboxx init netbox.sqlite
-./build/netboxx serve netbox.sqlite 8001
-```
-
-`init` creates the administrator `admin` and prints a made-up password, or uses the one in `NBX_ADMIN_PASSWORD`. Then open `http://127.0.0.1:8001/`.
-
-`cmake --install build --prefix /usr/local` installs the binary and the files it needs.
-
-### As a service for yourself
-
-```sh
-tools/install.sh 8080
-```
-
-This builds, installs to `~/.local/share/netboxx/` and starts a `systemd --user` service. Run it again to update: your data stays, and a copy is saved first (the last five are kept). It also needs Ninja, and waits until 12 GB of memory are free, because it builds with limits that keep the computer usable.
-
 ## Running it
+
+netboxx runs as a container; you need Docker with Compose. Everything it keeps is in `/etc/netboxx` inside the container, which on the computer is the volume `netboxx_data`.
+
+```sh
+docker compose up -d --build     # in this folder; the first build takes a while
+docker compose logs netboxx      # at the first start: the made-up password of admin
+```
+
+Then open `http://127.0.0.1:8080/`. To choose the password yourself, start the first time with `NBX_ADMIN_PASSWORD='...' docker compose up -d`. For another port set `NETBOXX_PORT`, best in a file `.env` beside `compose.yaml` so that later commands keep it. The build compiles four files at a time, up to 2 GB of memory each; `JOBS` changes that.
+
+**Update:** get the new source, then `docker compose up -d --build`. Before another version first serves the database, a copy of everything goes to `backups/` in the volume; the last five of those are kept.
+
+**Password:** `docker compose exec netboxx netboxx password netbox.sqlite admin` makes a new one and shows it.
+
+**Settings** are lines of `name = value` in `netbox.sqlite.conf`, read at the start:
+
+```sh
+docker compose run --rm -T netboxx sh -c 'cat > netbox.sqlite.conf' < my.conf
+docker compose restart
+```
+
+Or add variables under `environment:` in `compose.yaml`, such as `NBX_ALLOWED_HOSTS`; they win over the file. The `sso_` and `plugin_` settings go in the file only. Everything else is in the web UI under Admin → Configuration History.
+
+**Your own plugins** go in the folder `netbox.sqlite.plugins/NAME/`, and are switched on like the others (see [Plugins](#plugins)):
+
+```sh
+tar -cf - NAME | docker compose run --rm -T netboxx sh -c 'mkdir -p netbox.sqlite.plugins && tar -xf - -C netbox.sqlite.plugins'
+```
+
+**Backup**, also while it runs, and then out of the volume:
+
+```sh
+docker compose exec netboxx netboxx backup netbox.sqlite backups/mine.sqlite
+docker compose cp netboxx:/etc/netboxx/backups ./backups
+```
+
+A name made of digits and dashes only counts as one of the automatic copies and is removed in its turn.
+
+**Restore** a copy that is in `backups/`, here `mine.sqlite`. What was there before is moved aside, not deleted:
+
+```sh
+docker compose stop
+docker compose run --rm netboxx sh -ec 'old=replaced-$(date +%s); mkdir $old; mv netbox.sqlite* $old/
+    for f in backups/mine.sqlite*; do cp -a "$f" "netbox.sqlite${f#backups/mine.sqlite}"; done'
+docker compose up -d
+```
+
+A copy from outside goes into the volume first: `tar -cf - mine.sqlite* | docker compose run --rm -T netboxx tar -xf - -C backups`.
+
+**Moving in a database** from a netboxx that runs directly on a computer, before the first start here. The keys, settings, uploads, scripts and plugins come along, and so do the accounts:
+
+```sh
+mkdir move && netboxx backup /path/to/netbox.sqlite move/netbox.sqlite   # with the old program, also while it runs
+# stop the old server now: it holds the port
+docker compose build
+(cd move && tar -cf - netbox.sqlite*) | docker compose run --rm -T netboxx tar -xf -
+docker compose up -d
+```
+
+Then remove `move/`, which holds a copy of everything. Settings and local data sources that name files of the old computer do not find them inside the container.
+
+**Opening it to others.** Only the computer it runs on reaches the published port. Put a proxy that speaks HTTPS in front and set `allowed_hosts` and `https = on`. Behind a published port, requests from this computer arrive from the gateway of the Docker network, not from `127.0.0.1`; that is the address for `trusted_proxies` and `remote_auth_trusted_proxies`, and the one a token's allowed addresses see:
+
+```sh
+docker network inspect netboxx_default --format '{{(index .IPAM.Config 0).Gateway}}'
+```
+
+It can change after `docker compose down`. Other containers on the same network reach the server directly. A directory server or identity provider on the computer is not "this computer" for the container, so it needs TLS.
+
+The image has `git` and `python3` but no SSH client, so data sources from Git use https.
+
+## The program
+
+The container runs `netboxx`, which also works by itself:
 
 ```text
 netboxx init <database> [name]                 make a new database with an administrator
@@ -76,11 +120,7 @@ netboxx                                        list all commands and server sett
 | `netbox.sqlite.validators` | Your own validation classes |
 | `netbox.sqlite.plugins` | Your own plugins |
 
-Server settings are lines of `name = value` in the `.conf` file, or variables such as `NBX_LISTEN`; the `sso_` and `plugin_` settings go in the file only. They are read at the start. Everything else is in the web UI under Admin → Configuration History.
-
 `NBX_ROOT` names the folder with `web/`, `spec/`, `generated/`, `python/` and `plugins/`, if the program does not find it by itself.
-
-**Opening it to others:** by default only the computer it runs on can reach the server. Put a proxy that speaks HTTPS in front and set `allowed_hosts`, `trusted_proxies` and `https`.
 
 ## LDAP and Active Directory
 
@@ -190,7 +230,7 @@ A script that uses something missing stops with an error that names it, and its 
 ## API
 
 ```sh
-curl -H "Authorization: Bearer nbt_KEY.TOKEN" http://127.0.0.1:8001/api/dcim/devices/
+curl -H "Authorization: Bearer nbt_KEY.TOKEN" http://127.0.0.1:8080/api/dcim/devices/
 ```
 
 ## Differences from NetBox
@@ -202,10 +242,24 @@ curl -H "Authorization: Bearer nbt_KEY.TOKEN" http://127.0.0.1:8001/api/dcim/dev
 
 ## Development
 
+Building by hand needs:
+
+- A C and C++23 compiler (developed with GCC 15), CMake 3.25 or newer with Make or Ninja, OpenSSL with its headers
+- Python 3, because CMake looks for it to set up the tests
+- Internet access for the first configure: CMake fetches SQLite 3.55.0, `nlohmann/json` 3.12.0, `inja` 3.5.0, `cpp-httplib` 0.72.0 and Luau 0.751 and checks their checksums
+- When running: `git` for data sources from Git, Python 3 for custom scripts
+
+Developed and tested on Linux.
+
 ```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j4
 ctest --test-dir build --output-on-failure
+./build/netboxx init netbox.sqlite
+./build/netboxx serve netbox.sqlite 8001
 ```
+
+`init` creates the administrator `admin` and prints a made-up password, or uses the one in `NBX_ADMIN_PASSWORD`. `cmake --install build --prefix /usr/local` installs the program and the files it needs. `tests/container.py`, run by hand, tries the container image.
 
 | | |
 |---|---|
@@ -218,7 +272,8 @@ ctest --test-dir build --output-on-failure
 | `python/` | What custom scripts import |
 | `spec/`, `generated/` | NetBox's definitions, and the C++ and SQL that `tools/generate.py` makes from them |
 | `tests/` | Unit tests and tests over HTTP; `browser_*.py` and `real_*.py` need a browser or Docker and run by hand |
-| `tools/` | Building, installing, and comparing with the original |
+| `tools/` | Building, and comparing with the original |
+| `Dockerfile`, `compose.yaml`, `docker/` | The container |
 | `dev/netbox-ref/` | The original NetBox 4.7.7 in Docker, for comparison |
 
 `tools/build.sh` builds and tests within limits on memory and processor cores, here or on a second computer; its first lines explain it.

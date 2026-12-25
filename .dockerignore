@@ -1,0 +1,19 @@
+# Only what the Dockerfile needs goes into the build; everything else, with its databases and secrets, stays out.
+*
+!CMakeLists.txt
+!LICENSE
+!LICENSE-APACHE
+!NOTICE
+!docker/
+!generated/
+!plugins/
+!python/
+!spec/
+!src/
+!tests/*.cpp
+!tests/*.hpp
+!web/
+**/__pycache__
+**/.env
+**/*.pepper
+**/*.sqlite*

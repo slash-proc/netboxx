@@ -2,3 +2,7 @@ dev/netbox-ref/.env
 reference/
 build/
 __pycache__/
+# Beside compose.yaml: your settings for it, and copies of your data
+.env
+/backups/
+/move/

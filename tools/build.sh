@@ -2,7 +2,6 @@
 # The only way to build and test. Spreads the work over two computers and never overloads either:
 #   tools/build.sh build [target...]     compile; the program ends up in build/bin/netboxx
 #   tools/build.sh test [ctest options]  compile and run the tests, for example: test -R filters
-#   tools/build.sh release               the optimised program with all its files, ready to be copied, in build/stage (for tools/install.sh)
 #   tools/build.sh run COMMAND...        something else that is heavy, in the source folder; the program is build/dev/netboxx there
 #   tools/build.sh status                who is building where
 # Slots, handed out in this order; when all are taken, you wait:
@@ -20,7 +19,7 @@ name=$(basename "$here")
 there=netboxx-build
 slots=${XDG_RUNTIME_DIR:?}/netboxx-slots
 mkdir -p "$slots"
-what=${1:?build, test, release, run or status}; shift
+what=${1:?build, test, run or status}; shift
 case ${WHERE:-} in ''|main|main-[12]|laptop) ;; *) echo "WHERE is main or laptop, not $WHERE" >&2; exit 2 ;; esac
 [ -n "$host" ] || case ${WHERE:-} in main*) echo "no remote build host is named, see the top of $0" >&2; exit 2 ;; esac
 if [ "$what" = status ]; then
@@ -37,7 +36,7 @@ others() {  # is something else being compiled on this computer? Then we take le
   for p in $(pgrep -x 'cc1plus|cc1|rustc|clang|clang\+\+'); do grep -qs nbxlight "/proc/$p/cgroup" || { [ -e "/proc/$p" ] && return 0; }; done
   return 1
 }
-slot= waited=0 sqlite=
+slot= waited=0
 while [ -z "$slot" ]; do
   for s in main-1 main-2 laptop; do
     case $s in ${WHERE:-}*) ;; *) continue ;; esac
@@ -66,7 +65,6 @@ esac
 case $what in
   build) inside="$prepare && ninja -C build/dev -j$compile${1:+$(quote "$@")} && $keep" ;;
   test)  inside="$prepare && ninja -C build/dev -j$compile && $keep && ctest --test-dir build/dev -j$tests --output-on-failure${1:+$(quote "$@")}" ;;
-  release) inside="cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release $sqlite > /dev/null && ninja -C build/release -j$compile netboxx && cmake --install build/release --prefix build/stage --strip > /dev/null" ;;
   run)   inside=$(quote "$@") ;;
   *)     echo "unknown: $what" >&2; exit 2 ;;
 esac
@@ -96,6 +94,5 @@ status=0
 printf '%s\n' "$inside" | say "docker rm -f netboxx-$slot > /dev/null 2>&1; docker run --rm -i --init --name netboxx-$slot --user \$(id -u):\$(id -g) \
   --cpus 6 --cpu-shares 128 --memory 8g --memory-swap 8g --pids-limit 600 \
   -e NBX_SLOT=$slot -e HOME=/ccache -e CCACHE_DIR=/ccache -e CCACHE_BASEDIR=/src -v \$HOME/$there/ccache:/ccache -v \$HOME/$there/$name:/src -v \$HOME/$there/shared/reference:/src/reference -w /src netboxx-build sh" || status=$?
-if [ "$what" = release ] && [ $status = 0 ]; then mkdir -p build/stage; rsync -a "$host:$there/$name/build/stage/" build/stage/; fi
-if [ "$what" != run ] && [ "$what" != release ]; then mkdir -p build/bin; rsync -az "$host:$there/$name/build/bin/netboxx" build/bin/netboxx 2>/dev/null || true; fi
+if [ "$what" != run ]; then mkdir -p build/bin; rsync -az "$host:$there/$name/build/bin/netboxx" build/bin/netboxx 2>/dev/null || true; fi
 exit $status
